@@ -23,7 +23,6 @@ from core.exceptions import (
     MenuItemUnavailableException,
     MinimumOrderNotMetException,
     NotTenantOwnerException,
-    PermissionDeniedException,
     OrderingDisabledException,
     OrderNotCancellableException,
     OrderNotEditableException,
@@ -425,7 +424,7 @@ class OrdersBusinessLogicLayer:
                 )
             ]
             if not branch_ids:
-                raise PermissionDeniedException()
+                raise NotTenantOwnerException()  # same 403 code as before
 
         return self.dal.list_orders_for_console_tenant(
             tenant_id=tenant_id,
