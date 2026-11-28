@@ -435,7 +435,11 @@ class OrdersBusinessLogicLayer:
 
     @staticmethod
     def _assert_console_tenant_owner(*, user, tenant) -> None:
-        if tenant.owner.user_id != user.id:
+        """Owner-level console access: the tenant's (not suspended) owner, or
+        a platform superuser — the same rule as the rest of the console."""
+        from access.authorization.tenant_access import TenantOwnerChecker
+
+        if not TenantOwnerChecker().is_owner(user=user, tenant_id=tenant.id):
             raise NotTenantOwnerException()
 
     # ------------------------------------------------------------------
