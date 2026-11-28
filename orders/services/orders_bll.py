@@ -23,6 +23,7 @@ from core.exceptions import (
     MenuItemUnavailableException,
     MinimumOrderNotMetException,
     NotTenantOwnerException,
+    PermissionDeniedException,
     OrderingDisabledException,
     OrderNotCancellableException,
     OrderNotEditableException,
@@ -337,15 +338,19 @@ class OrdersBusinessLogicLayer:
         tenant_id: UUID,
         branch_id: UUID,
     ):
-        branch = self.dal.get_branch_for_console(
+        from access.authorization.console_workspace import (
+            ORDERS_CONSOLE_PERMISSIONS,
+            authorize_console_branch,
+        )
+
+        # Owner, platform superuser, or staff with orders.view at this branch
+        # (the same rule as the pending-order count).
+        authorize_console_branch(
+            user=user,
             tenant_id=tenant_id,
             branch_id=branch_id,
+            permission_slugs=ORDERS_CONSOLE_PERMISSIONS,
         )
-        if branch is None:
-            raise BranchNotFoundException()
-
-        self._assert_console_tenant_owner(user=user, tenant=branch.tenant)
-
         return self.dal.list_orders_for_console(
             tenant_id=tenant_id,
             branch_id=branch_id,
@@ -383,17 +388,51 @@ class OrdersBusinessLogicLayer:
         status: Optional[str] = None,
         search: Optional[str] = None,
     ):
+        from access.authorization.console_workspace import (
+            ORDERS_CONSOLE_PERMISSIONS,
+            authorize_console_branch,
+            user_has_console_permissions,
+            user_is_tenant_owner,
+        )
+        from tenants.models import Branch
+
         tenant = self.dal.get_tenant_for_console(tenant_id=tenant_id)
         if tenant is None:
             raise TenantNotFoundException()
 
-        self._assert_console_tenant_owner(user=user, tenant=tenant)
+        branch_ids = None
+        if branch_id:
+            try:
+                branch_id = UUID(str(branch_id))
+            except ValueError:
+                raise BranchNotFoundException()
+            authorize_console_branch(
+                user=user,
+                tenant_id=tenant_id,
+                branch_id=branch_id,
+                permission_slugs=ORDERS_CONSOLE_PERMISSIONS,
+            )
+        elif not user_is_tenant_owner(user=user, tenant_id=tenant_id):
+            # Staff see the branches where they hold orders.view, nothing else.
+            branch_ids = [
+                b_id
+                for b_id in Branch.objects.filter(tenant_id=tenant_id).values_list("id", flat=True)
+                if user_has_console_permissions(
+                    user=user,
+                    tenant_id=tenant_id,
+                    branch_id=b_id,
+                    permission_slugs=ORDERS_CONSOLE_PERMISSIONS,
+                )
+            ]
+            if not branch_ids:
+                raise PermissionDeniedException()
 
         return self.dal.list_orders_for_console_tenant(
             tenant_id=tenant_id,
-            branch_id=branch_id,
+            branch_id=branch_id or None,
             status=status,
             search=search,
+            branch_ids=branch_ids,
         )
 
     def list_customers_for_console_tenant(

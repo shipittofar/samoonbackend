@@ -174,7 +174,8 @@ class OrderStatusUpdateView(APIView):
     summary="Console Orders List (all branches)",
     description=(
         "List all orders across every branch of a tenant. "
-        "Only the tenant owner can access."
+        "The owner and platform superusers see every branch; staff see only "
+        "the branches where they hold orders.view."
     ),
     parameters=[
         OpenApiParameter(
@@ -232,7 +233,7 @@ class ConsoleTenantOrdersListView(generics.ListAPIView):
         "List distinct customer users associated with a tenant through orders "
         "or reservations. Optional `branch_id` narrows the list to one branch "
         "of that tenant. Guest (null-customer) activity is excluded. "
-        "Only the tenant owner can access. "
+        "Only the tenant owner (or a platform superuser) can access. "
         "Sorted by last activity (order or reservation created_at) descending."
     ),
     parameters=[
@@ -288,7 +289,7 @@ class ConsoleTenantCustomersListView(generics.ListAPIView):
 @extend_schema(
     tags=["Orders - Console"],
     summary="Console Orders List",
-    description="List all orders for a branch. Only tenant owner can access.",
+    description="List all orders for a branch. Owner, platform superuser, or staff with orders.view at that branch.",
 )
 class ConsoleOrderListView(generics.ListAPIView):
     permission_classes = [permissions.IsAuthenticated]

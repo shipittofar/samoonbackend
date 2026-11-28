@@ -120,11 +120,14 @@ class OrdersDataAccessLayer:
         branch_id: Optional[str] = None,
         status: Optional[str] = None,
         search: Optional[str] = None,
+        branch_ids=None,
     ):
         queryset = Order.objects.filter(branch__tenant_id=tenant_id)
 
         if branch_id is not None:
             queryset = queryset.filter(branch_id=branch_id)
+        if branch_ids is not None:  # staff: only the branches they may see
+            queryset = queryset.filter(branch_id__in=branch_ids)
 
         if status:
             queryset = queryset.filter(status=status)
