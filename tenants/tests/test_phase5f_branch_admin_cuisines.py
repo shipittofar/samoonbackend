@@ -60,6 +60,9 @@ def admin_form_data(tenant, **overrides):
         "scheduled_delivery_enabled": "on",
         "cash_on_delivery_enabled": "on",
         "marketplace_visible": "on",
+        # Shown with their defaults on the admin page, so always submitted.
+        "order_warn_minutes": "10",
+        "order_auto_cancel_minutes": "30",
         "cuisines": json.dumps(["Persian", "Italian"]),
         "amenities": json.dumps(["WiFi", "Parking"]),
         "settings": json.dumps({}),
