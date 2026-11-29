@@ -197,6 +197,8 @@ class BranchDTO:
     marketplace_visible: bool
     reservations_enabled: bool
     max_capacity: int | None
+    order_warn_minutes: int
+    order_auto_cancel_minutes: int
     cuisines: list
     amenities: list
     settings: dict
@@ -274,6 +276,8 @@ class BranchDTO:
             marketplace_visible=branch.marketplace_visible,
             reservations_enabled=branch.reservations_enabled,
             max_capacity=branch.max_capacity,
+            order_warn_minutes=branch.order_warn_minutes,
+            order_auto_cancel_minutes=branch.order_auto_cancel_minutes,
             cuisines=list(branch.cuisines or []),
             amenities=list(branch.amenities or []),
             settings=dict(branch.settings or {}),
@@ -310,6 +314,9 @@ class BranchDTO:
         payload.setdefault("hero_image", None)
         payload.setdefault("hero_image_url", None)
         payload.setdefault("qr_code", None)
+        # Entries cached before these fields existed.
+        payload.setdefault("order_warn_minutes", 10)
+        payload.setdefault("order_auto_cancel_minutes", 30)
         return cls(**payload)
 
 

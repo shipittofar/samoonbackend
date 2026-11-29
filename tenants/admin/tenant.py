@@ -313,6 +313,7 @@ class BranchAdmin(admin.ModelAdmin):
         }),
         (_("Marketplace"), {"fields": ("marketplace_visible", "cuisines", "amenities")}),
         (_("Reservation"), {"fields": ("reservations_enabled", "max_capacity")}),
+        (_("Unaccepted orders"), {"fields": ("order_warn_minutes", "order_auto_cancel_minutes")}),
         (_("Advanced"), {"fields": ("settings", "metadata")}),
         (_("Timestamps"), {"fields": ("created_at", "updated_at")}),
     )

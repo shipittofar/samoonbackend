@@ -90,3 +90,18 @@ class NotificationPreference(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user_id} {self.tenant_id or '-'} {self.category}"
+
+
+class PushDevice(models.Model):
+    """A browser or phone that receives push notifications (FCM token)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="push_devices")
+    token = models.CharField(max_length=512, unique=True)
+    platform = models.CharField(max_length=10, default="web")
+    # Language the pushes are written in (the site language when registered).
+    language = models.CharField(max_length=5, default="fa")
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_seen_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return f"{self.platform} device of {self.user_id}"

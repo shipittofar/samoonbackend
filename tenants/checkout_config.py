@@ -43,6 +43,8 @@ CHECKOUT_CAMEL_TO_SNAKE = {
     "marketplaceVisible": "marketplace_visible",
     "reservationsEnabled": "reservations_enabled",
     "maxCapacity": "max_capacity",
+    "orderWarnMinutes": "order_warn_minutes",
+    "orderAutoCancelMinutes": "order_auto_cancel_minutes",
 }
 
 BRANCH_CHECKOUT_MODEL_FIELDS = tuple(CHECKOUT_CAMEL_TO_SNAKE.values())

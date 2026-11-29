@@ -264,6 +264,24 @@ class OrdersBusinessLogicLayer:
             notification_events.order_status_changed(locked)
         return self.dal.get_order_by_id(locked.id)
 
+    def auto_cancel_unaccepted(self, *, order_id, minutes: int) -> bool:
+        """Cancel an order nobody accepted within ``minutes`` (scheduled job).
+        Refunds wallet payments; tells the customer and the staff. False when
+        the order is no longer pending."""
+        with transaction.atomic():
+            order = self.dal.get_order_by_public_id_for_update(order_id)
+            if order is None or order.status != OrderStatus.PENDING:
+                return False
+            self.dal.update_order_fields(order, status=OrderStatus.CANCELLED)
+            self.dal.create_status_history(
+                order, OrderStatus.CANCELLED, note=f"Cancelled automatically: not accepted within {minutes} minutes"
+            )
+            self._refund_wallet(order)
+            schedule_console_order_changed(order)
+            transaction.on_commit(lambda: notify_order_status_change(order))
+            notification_events.order_auto_cancelled(order, minutes=minutes)
+        return True
+
     # ------------------------------------------------------------------
     # Status update (tenant owner only)
     # ------------------------------------------------------------------

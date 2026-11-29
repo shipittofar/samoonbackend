@@ -270,6 +270,10 @@ class Branch(WebPImageMixin, models.Model):
     marketplace_visible = models.BooleanField(default=True)
     reservations_enabled = models.BooleanField(default=False)
     max_capacity = models.PositiveIntegerField(null=True, blank=True)
+    # Orders nobody accepted: warn the staff after this many minutes, cancel
+    # (and refund wallet payments) after that many. 0 turns either off.
+    order_warn_minutes = models.PositiveIntegerField(default=10)
+    order_auto_cancel_minutes = models.PositiveIntegerField(default=30)
 
     cuisines = models.JSONField(default=list, blank=True)
     amenities = models.JSONField(default=list, blank=True)

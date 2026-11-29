@@ -177,6 +177,8 @@ class Order(models.Model):
         blank=True,
         help_text="Estimated preparation/delivery time in minutes",
     )
+    # Set once the staff were warned that this order is still waiting.
+    pending_warned_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

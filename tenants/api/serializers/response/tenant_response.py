@@ -134,6 +134,8 @@ class BranchCheckoutResponseMixin(serializers.Serializer):
     marketplaceVisible = serializers.BooleanField(source="marketplace_visible", read_only=True)
     reservationsEnabled = serializers.BooleanField(source="reservations_enabled", read_only=True)
     maxCapacity = serializers.IntegerField(source="max_capacity", read_only=True, allow_null=True)
+    orderWarnMinutes = serializers.IntegerField(source="order_warn_minutes", read_only=True)
+    orderAutoCancelMinutes = serializers.IntegerField(source="order_auto_cancel_minutes", read_only=True)
 
 
 # ---------------------------------------------------------------------------

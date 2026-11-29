@@ -164,6 +164,9 @@ def _create(*, recipients, type_: str, tenant=None, branch=None, actor=None, dat
         )
     for notification in created:
         _push(notification)
+    from notifications import delivery
+
+    delivery.schedule(created)  # push / email copies, when wanted
     return created
 
 

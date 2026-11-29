@@ -102,6 +102,46 @@ def order_status_changed(order, *, actor=None) -> None:
     )
 
 
+@_safe
+def order_pending_warning(order, *, minutes: int) -> None:
+    """Staff: this order has been waiting ``minutes`` for someone to accept it."""
+    tenant = order.branch.tenant
+    notify(
+        recipients=tenant_staff_with(tenant, ORDER_STAFF_PERMISSIONS, branch=order.branch),
+        type_="order_pending_warning",
+        tenant=tenant,
+        branch=order.branch,
+        data={**_order_data(order), "minutes": minutes},
+        link_id=order.id,
+        link_href=f"/console/orders/{order.id}",
+    )
+
+
+@_safe
+def order_auto_cancelled(order, *, minutes: int) -> None:
+    """Nobody accepted the order in time: tell the staff and the customer."""
+    tenant = order.branch.tenant
+    data = {**_order_data(order), "minutes": minutes}
+    notify(
+        recipients=tenant_staff_with(tenant, ORDER_STAFF_PERMISSIONS, branch=order.branch),
+        type_="order_auto_cancelled",
+        tenant=tenant,
+        branch=order.branch,
+        data=data,
+        link_id=order.id,
+        link_href=f"/console/orders/{order.id}",
+    )
+    customer = getattr(order, "customer", None)
+    if customer is not None:
+        notify(
+            recipients=[customer],
+            type_="order_auto_cancelled_customer",
+            data={**data, "tenant_id": str(order.branch.tenant_id)},
+            link_id=order.id,
+            link_href=f"/order/{order.id}/track",
+        )
+
+
 # ── Reservations ─────────────────────────────────────────────────────────────
 
 
@@ -154,6 +194,20 @@ def reservation_status_changed(reservation, *, actor=None) -> None:
         recipients=[customer],
         type_=type_,
         actor=actor,
+        data=_reservation_data(reservation),
+        link_id=reservation.id,
+        link_href="/dashboard/reservations",
+    )
+
+
+@_safe
+def reservation_reminder(reservation) -> None:
+    customer = getattr(reservation, "customer", None)
+    if customer is None:
+        return
+    notify(
+        recipients=[customer],
+        type_="reservation_reminder",
         data=_reservation_data(reservation),
         link_id=reservation.id,
         link_href="/dashboard/reservations",

@@ -14,6 +14,7 @@ from django.utils.dateparse import parse_date
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from notifications import catalog
@@ -23,6 +24,7 @@ from notifications.models import (
     NotificationPreference,
     NotificationPriority,
     NotificationStatus,
+    PushDevice,
 )
 from notifications.services import serialize
 
@@ -325,6 +327,33 @@ class PreferenceResetView(APIView):
         return Response(_pref_list(request.user, tenant_id))
 
 
+class RegisterDeviceView(APIView):
+    """POST {token, platform} — this browser/phone gets push notifications for
+    the signed-in user (a token used before by someone else moves over).
+    DELETE {token} — stop pushes to this device (sign-out)."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "notifications_device"
+
+    def post(self, request):
+        token = str(request.data.get("token") or "").strip()
+        platform = str(request.data.get("platform") or "web").strip().lower()
+        if not token or len(token) > 512:
+            return Response({"token": "A device token is required."}, status=400)
+        if platform not in ("web", "ios", "android"):
+            return Response({"platform": "One of web, ios, android."}, status=400)
+        PushDevice.objects.update_or_create(
+            token=token, defaults={"user": request.user, "platform": platform, "language": _lang(request)}
+        )
+        return Response({"ok": True}, status=201)
+
+    def delete(self, request):
+        token = str(request.data.get("token") or request.query_params.get("token") or "").strip()
+        PushDevice.objects.filter(user=request.user, token=token).delete()
+        return Response(status=204)
+
+
 app_name = "notifications"
 
 urlpatterns = [
@@ -335,6 +364,7 @@ urlpatterns = [
     path("statistics/", NotificationStatisticsView.as_view(), name="statistics"),
     path("read-all/", NotificationReadAllView.as_view(), name="read-all"),
     path("preferences/", PreferenceListView.as_view(), name="preferences"),
+    path("register-device/", RegisterDeviceView.as_view(), name="register-device"),
     path("preferences/reset/", PreferenceResetView.as_view(), name="preferences-reset"),
     path("preferences/<str:category>/", PreferenceDetailView.as_view(), name="preference"),
     path("<uuid:notification_id>/", NotificationDetailView.as_view(), name="detail"),

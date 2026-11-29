@@ -3,7 +3,7 @@ site language (fa, en, ar). Text is rendered when a notification is read, in
 the reader's language, from its ``data`` (``{name}`` placeholders)."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 LANGUAGES = ("fa", "en", "ar")
 DEFAULT_LANGUAGE = "fa"
@@ -21,7 +21,9 @@ class NotificationType:
     title: dict[str, str]
     message: dict[str, str]
     link_type: str = ""
-    channels: tuple[str, ...] = field(default=("in_app",))
+    # in_app always; push for every type (the user can turn it off per
+    # category); email only for the types in EMAIL_TYPES below.
+    channels: tuple[str, ...] = field(default=("in_app", "push"))
 
 
 ORDER_STATUS = {
@@ -71,6 +73,33 @@ TYPES: dict[str, NotificationType] = {
             "ar": "طلبك #{order_number} في {branch}: {status_label}",
         },
     ),
+    "order_pending_warning": NotificationType(
+        category="order", priority="urgent", link_type="order",
+        title={"fa": "سفارش منتظر تأیید", "en": "Order waiting", "ar": "طلب بانتظار التأكيد"},
+        message={
+            "fa": "سفارش #{order_number} در {branch} {minutes} دقیقه است منتظر تأیید است",
+            "en": "Order #{order_number} at {branch} has been waiting {minutes} minutes for you to accept it",
+            "ar": "الطلب #{order_number} في {branch} ينتظر القبول منذ {minutes} دقيقة",
+        },
+    ),
+    "order_auto_cancelled": NotificationType(
+        category="order", priority="high", link_type="order",
+        title={"fa": "سفارش لغو شد", "en": "Order cancelled", "ar": "تم إلغاء الطلب"},
+        message={
+            "fa": "سفارش #{order_number} در {branch} چون {minutes} دقیقه تأیید نشد خودکار لغو شد",
+            "en": "Order #{order_number} at {branch} was cancelled automatically: not accepted within {minutes} minutes",
+            "ar": "أُلغي الطلب #{order_number} في {branch} تلقائيًا: لم يُقبل خلال {minutes} دقيقة",
+        },
+    ),
+    "order_auto_cancelled_customer": NotificationType(
+        category="order", priority="high", link_type="order",
+        title={"fa": "سفارش لغو شد", "en": "Order cancelled", "ar": "تم إلغاء الطلب"},
+        message={
+            "fa": "{branch} سفارش #{order_number} شما را تأیید نکرد و لغو شد. اگر از کیف پول پرداخت کرده بودید، مبلغ برگشت داده شد",
+            "en": "{branch} did not accept your order #{order_number}, so it was cancelled. Wallet payments are refunded",
+            "ar": "لم يقبل {branch} طلبك #{order_number} فأُلغي. تُعاد المدفوعات من المحفظة",
+        },
+    ),
     # ── Reservations ──────────────────────────────────────────────────────
     "reservation_created": NotificationType(
         category="reservation", priority="high", link_type="reservation",
@@ -115,6 +144,15 @@ TYPES: dict[str, NotificationType] = {
             "fa": "رزرو شما در {branch} برای {when} لغو شد",
             "en": "Your booking at {branch} for {when} was cancelled",
             "ar": "تم إلغاء حجزك في {branch} بتاريخ {when}",
+        },
+    ),
+    "reservation_reminder": NotificationType(
+        category="reservation", priority="high", link_type="reservation",
+        title={"fa": "یادآوری رزرو", "en": "Reservation reminder", "ar": "تذكير بالحجز"},
+        message={
+            "fa": "یادآوری: رزرو شما در {branch} برای {party_size} نفر، {when}",
+            "en": "Reminder: your booking at {branch} for {party_size}, {when}",
+            "ar": "تذكير: حجزك في {branch} لـ {party_size} أشخاص، {when}",
         },
     ),
     # ── Business registration ─────────────────────────────────────────────
@@ -290,6 +328,19 @@ def pick_language(raw: str | None) -> str:
         if code in LANGUAGES:
             return code
     return DEFAULT_LANGUAGE
+
+
+# Account and money events also go out by email (when the user keeps email on
+# for that category; payment and business emails are on by default).
+EMAIL_TYPES = {
+    "business_request_approved", "business_request_rejected",
+    "wallet_refund", "wallet_topup", "wallet_adjustment",
+    "settlement_account_approved", "settlement_account_rejected",
+    "settlement_payout_paid", "settlement_payout_rejected",
+    "password_changed",
+}
+for _name in EMAIL_TYPES:
+    TYPES[_name] = replace(TYPES[_name], channels=("in_app", "push", "email"))
 
 
 def render(type_: str, data: dict, language: str) -> tuple[str, str]:

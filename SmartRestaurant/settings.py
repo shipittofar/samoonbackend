@@ -260,6 +260,8 @@ REST_FRAMEWORK = {
         'wallet_topup': '30/hour',
         # Each booking holds seats and notifies the business.
         'reservation_create': '20/hour',
+        # Push device registration (once per browser sign-in).
+        'notifications_device': '60/hour',
         'auth_otp_verify': '30/hour',
         'auth_register': '10/hour',
         'auth_password_login': '20/hour',
@@ -277,6 +279,17 @@ MAX_USER_ADDRESSES = int(os.getenv("MAX_USER_ADDRESSES", "20"))
 # Frontend origin used when QR resolution redirects to storefront paths.
 PUBLIC_SITE_URL = os.getenv("PUBLIC_SITE_URL", "http://localhost:3000").rstrip("/")
 PUBLIC_API_URL = os.getenv("PUBLIC_API_URL", "").rstrip("/")
+
+# -- Email (notifications). Set in the server .env; without EMAIL_HOST no
+# email is sent. --
+EMAIL_HOST = os.getenv("EMAIL_HOST", "")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_SSL = os.getenv("EMAIL_USE_SSL", "false").lower() in ("1", "true", "yes")
+EMAIL_USE_TLS = not EMAIL_USE_SSL and os.getenv("EMAIL_USE_TLS", "true").lower() in ("1", "true", "yes")
+EMAIL_TIMEOUT = 15
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "no-reply@localhost")
 ADDRESSES_SUPPORT_STAFF_READ_ONLY = os.getenv(
     "ADDRESSES_SUPPORT_STAFF_READ_ONLY", "true"
 ).lower() in ("1", "true", "yes")
@@ -438,6 +451,21 @@ CELERY_BEAT_SCHEDULE = {
     "wallet-expire-topups": {
         "task": "wallet.tasks.expire_stale_topups",
         "schedule": 300.0,
+    },
+    # Warn about, then cancel, orders nobody accepted.
+    "orders-unaccepted": {
+        "task": "orders.tasks.handle_unaccepted_orders",
+        "schedule": 60.0,
+    },
+    # Remind customers before their reservation.
+    "reservation-reminders": {
+        "task": "reservations.tasks.send_reservation_reminders",
+        "schedule": 300.0,
+    },
+    # No-show / completed / cancelled for reservations whose time has passed.
+    "reservation-close-past": {
+        "task": "reservations.tasks.close_past_reservations",
+        "schedule": 600.0,
     },
 }
 

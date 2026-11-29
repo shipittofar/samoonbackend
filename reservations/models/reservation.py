@@ -42,6 +42,9 @@ class Reservation(models.Model):
     # reserved_at + duration_minutes, kept by save() for overlap queries.
     ends_at = models.DateTimeField(editable=False)
     notes = models.TextField(blank=True, default="")
+    # Set when the customer was reminded (or the reminder was skipped), so
+    # each reservation gets at most one.
+    reminder_sent_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     status = models.CharField(
         max_length=20,
@@ -84,6 +87,8 @@ class BranchReservationRules(models.Model):
     lead_minutes = models.PositiveIntegerField(null=True, blank=True)
     max_days_ahead = models.PositiveIntegerField(null=True, blank=True)
     max_concurrent = models.PositiveIntegerField(null=True, blank=True)
+    # Minutes before the reservation the customer is reminded; 0 = no reminder.
+    reminder_minutes = models.PositiveIntegerField(null=True, blank=True)
     updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     updated_at = models.DateTimeField(auto_now=True)
 

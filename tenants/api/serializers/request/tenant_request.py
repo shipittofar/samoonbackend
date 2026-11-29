@@ -142,6 +142,8 @@ class BranchCheckoutConfigSerializer(serializers.Serializer):
     marketplaceVisible = serializers.BooleanField(required=False)
     reservationsEnabled = serializers.BooleanField(required=False)
     maxCapacity = serializers.IntegerField(required=False, allow_null=True, min_value=0)
+    orderWarnMinutes = serializers.IntegerField(required=False, min_value=0, max_value=1440)
+    orderAutoCancelMinutes = serializers.IntegerField(required=False, min_value=0, max_value=1440)
 
 
 WEEKDAY_LABEL_TO_VALUE = {
@@ -237,6 +239,8 @@ class BranchConsoleCreateSerializer(serializers.Serializer):
     marketplaceVisible = serializers.BooleanField(required=False)
     reservationsEnabled = serializers.BooleanField(required=False)
     maxCapacity = serializers.IntegerField(required=False, allow_null=True, min_value=0)
+    orderWarnMinutes = serializers.IntegerField(required=False, min_value=0, max_value=1440)
+    orderAutoCancelMinutes = serializers.IntegerField(required=False, min_value=0, max_value=1440)
     cuisines = serializers.ListField(child=serializers.CharField(), required=False, default=list)
     amenities = serializers.ListField(child=serializers.CharField(), required=False, default=list)
     # Where the branch serves customers; null clears it (see tenants.service_area).
@@ -450,6 +454,8 @@ class BranchCreateSerializer(serializers.Serializer):
     marketplace_visible = serializers.BooleanField(required=False)
     reservations_enabled = serializers.BooleanField(required=False)
     max_capacity = serializers.IntegerField(required=False, allow_null=True, min_value=0)
+    order_warn_minutes = serializers.IntegerField(required=False, min_value=0, max_value=1440)
+    order_auto_cancel_minutes = serializers.IntegerField(required=False, min_value=0, max_value=1440)
 
     cuisines = serializers.ListField(
         child=serializers.CharField(), required=False, default=list,

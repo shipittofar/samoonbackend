@@ -25,6 +25,8 @@ LIMITS = {
     "max_days_ahead": (1, 365),
     # Reservations at the same time (chairs, rooms, specialists). Empty = no limit.
     "max_concurrent": (1, 1000),
+    # Minutes before a reservation the customer is reminded; 0 = no reminder.
+    "reminder_minutes": (0, 10080),
 }
 FIELDS = tuple(LIMITS)
 
@@ -35,6 +37,7 @@ BUILT_IN = {
     "lead_minutes": 60,
     "max_days_ahead": 60,
     "max_concurrent": None,
+    "reminder_minutes": 60,
 }
 BUILT_IN_BY_TYPE = {
     "beauty_salon": {"slot_minutes": 60, "duration_minutes": 60, "last_before_close_minutes": 60},
