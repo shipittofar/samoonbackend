@@ -129,8 +129,12 @@ def process_upload_asset(self, asset_id: str):
 @shared_task
 def expire_orphan_uploads():
     """Hourly Celery Beat task. Same queue as process_upload_asset (default)."""
+    from core.utils.task_lock import single_run
     from uploads.services.upload_bll import expire_unattached_assets
 
-    count = expire_unattached_assets()
+    with single_run("expire-orphan-uploads", ttl=3000) as mine:
+        if not mine:
+            return 0
+        count = expire_unattached_assets()
     logger.info("upload_expire_orphans expired_count=%s", count)
     return count

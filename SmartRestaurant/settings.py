@@ -410,8 +410,16 @@ CACHES = {
 # -------------------------------------------------------------------
 
 # -- Docker (Redis container) --
-CELERY_BROKER_URL = "redis://redis:6379/0"
-CELERY_RESULT_BACKEND = "redis://redis:6379/0"
+# Same Redis as the cache (REDIS_HOST / REDIS_PORT), database 0. Set
+# CELERY_BROKER_URL to point somewhere else.
+CELERY_BROKER_URL = os.getenv(
+    "CELERY_BROKER_URL",
+    f"redis://{os.getenv('REDIS_HOST') or 'redis'}:{os.getenv('REDIS_PORT') or '6379'}/0",
+)
+CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", CELERY_BROKER_URL)
+# Nothing reads task results; do not keep them in Redis.
+CELERY_TASK_IGNORE_RESULT = True
+CELERY_RESULT_EXPIRES = 3600
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
@@ -425,6 +433,11 @@ CELERY_BEAT_SCHEDULE = {
     "settlement-run": {
         "task": "settlement.tasks.run_settlement",
         "schedule": 900.0,
+    },
+    # Gateway top-ups nobody finished are marked expired.
+    "wallet-expire-topups": {
+        "task": "wallet.tasks.expire_stale_topups",
+        "schedule": 300.0,
     },
 }
 
