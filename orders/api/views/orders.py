@@ -137,12 +137,13 @@ class OrderCancelView(APIView):
 @extend_schema(
     tags=["Orders - Orders"],
     summary="Update Order Status",
-    description="Update the status of an order. Only the owner of the tenant may perform this action.",
+    description="Update the status of an order. Owner, platform superuser, or staff of that branch with orders.manage (orders.cancel to cancel).",
 )
 class OrderStatusUpdateView(APIView):
     """
     PATCH /orders/{public_id}/status/ -> update the order status.
-    Restricted to the owner of the tenant the order belongs to.
+    The owner, a platform superuser, or staff of the order's branch with
+    orders.manage (orders.cancel to cancel).
     """
 
     permission_classes = [permissions.IsAuthenticated]
@@ -154,7 +155,7 @@ class OrderStatusUpdateView(APIView):
     @extend_schema(
         tags=["Orders - Orders"],
         summary="Update Order Status",
-        description="Update the status of an order. Only the owner of the tenant may perform this action.",
+        description="Update the status of an order. Owner, platform superuser, or staff of that branch with orders.manage (orders.cancel to cancel).",
     )
     def patch(self, request, public_id, *args, **kwargs):
         serializer = UpdateOrderStatusRequestSerializer(data=request.data)

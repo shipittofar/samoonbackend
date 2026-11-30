@@ -129,7 +129,7 @@ class OrderStatusUpdateTests(TestCase):
         )
 
     def test_status_update_denied_without_ownership(self):
-        """Staff membership alone is not enough — status update is owner-gated."""
+        """Staff membership without a role (no orders.manage) is not enough."""
         staffer = make_user()
         make_staff_membership(staffer, self.tenant, role_slug=None)
 
@@ -170,8 +170,8 @@ class OrderStatusUpdateTests(TestCase):
         self.order.refresh_from_db()
         self.assertEqual(self.order.status, OrderStatus.PENDING)
 
-    def test_status_update_denied_for_manager_assignment_without_ownership(self):
-        """Manager StaffAssignment does not bypass tenant-owner gate."""
+    def test_status_update_denied_for_manager_of_another_branch(self):
+        """A manager of a different branch cannot change this branch's orders."""
         other_branch = make_branch(self.tenant)
         staffer = make_user()
         make_staff_membership(
@@ -191,7 +191,8 @@ class OrderStatusUpdateTests(TestCase):
         )
         self.assertEqual(response.status_code, 403)
 
-    def test_status_update_denied_for_manager_on_order_branch_without_ownership(self):
+    def test_status_update_allowed_for_manager_on_order_branch(self):
+        """Staff with orders.manage at the order's branch accept and advance it."""
         staffer = make_user()
         make_staff_membership(
             staffer,
@@ -208,7 +209,38 @@ class OrderStatusUpdateTests(TestCase):
             {"status": OrderStatus.CONFIRMED},
             format="json",
         )
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 200, response.data)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, OrderStatus.CONFIRMED)
+
+    def test_cancel_needs_orders_cancel(self):
+        """Staff who may move orders along but not cancel them get 403 on cancel."""
+        from access.models import Role
+
+        def slugs(role):
+            return set(role.role_permissions.values_list("permission__slug", flat=True))
+
+        role = next((r for r in Role.objects.all() if "orders.manage" in slugs(r) and "orders.cancel" not in slugs(r)), None)
+        if role is None:
+            self.skipTest("no seeded role with orders.manage but without orders.cancel")
+        staffer = make_user()
+        make_staff_membership(staffer, self.tenant, role_slug=role.slug, all_locations=False, branch=self.branch)
+        client = APIClient()
+        client.force_authenticate(user=staffer)
+
+        denied = client.patch(f"/api/orders/{self.order.id}/status/", {"status": OrderStatus.CANCELLED}, format="json")
+        self.assertEqual(denied.status_code, 403, denied.data)
+        allowed = client.patch(f"/api/orders/{self.order.id}/status/", {"status": OrderStatus.CONFIRMED}, format="json")
+        self.assertEqual(allowed.status_code, 200, allowed.data)
+
+    def test_status_update_allowed_for_platform_superuser(self):
+        root = make_user(is_superuser=True, is_staff=True)
+        client = APIClient()
+        client.force_authenticate(user=root)
+        response = client.patch(
+            f"/api/orders/{self.order.id}/status/", {"status": OrderStatus.CONFIRMED}, format="json"
+        )
+        self.assertEqual(response.status_code, 200, response.data)
 
     def test_status_update_guest_order_with_null_customer(self):
         """Nullable customer FK must not break FOR UPDATE select_related."""

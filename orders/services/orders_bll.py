@@ -283,16 +283,25 @@ class OrdersBusinessLogicLayer:
         return True
 
     # ------------------------------------------------------------------
-    # Status update (tenant owner only)
+    # Status update: owner, platform superuser, or staff of that branch
+    # with orders.manage (orders.cancel to cancel)
     # ------------------------------------------------------------------
     def update_order_status(self, *, user, public_id: UUID, new_status: str) -> Order:
+        from access.authorization.console_workspace import user_has_console_permissions
+
         with transaction.atomic():
             order = self.dal.get_order_by_public_id_for_update(public_id)
             if order is None:
                 raise OrderNotFoundException()
 
-            if order.branch.tenant.owner.user.id != user.id:
-                raise NotTenantOwnerException()
+            needed = ("orders.cancel",) if new_status == OrderStatus.CANCELLED else ("orders.manage",)
+            if not user_has_console_permissions(
+                user=user,
+                tenant_id=order.branch.tenant_id,
+                branch_id=order.branch_id,
+                permission_slugs=needed,
+            ):
+                raise NotTenantOwnerException()  # same 403 code as before
 
             allowed_next_statuses = STATUS_TRANSITIONS.get(order.status, set())
             if new_status not in allowed_next_statuses:
