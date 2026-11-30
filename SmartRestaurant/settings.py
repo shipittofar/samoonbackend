@@ -422,6 +422,8 @@ CACHES = {
 # CELERY
 # -------------------------------------------------------------------
 
+from celery.schedules import crontab  # noqa: E402
+
 # -- Docker (Redis container) --
 # Same Redis as the cache (REDIS_HOST / REDIS_PORT), database 0. Set
 # CELERY_BROKER_URL to point somewhere else.
@@ -466,6 +468,15 @@ CELERY_BEAT_SCHEDULE = {
     "reservation-close-past": {
         "task": "reservations.tasks.close_past_reservations",
         "schedule": 600.0,
+    },
+    # Daily, at quiet hours (UTC; about 03:00 and 03:30 in Tehran).
+    "daily-cleanup": {
+        "task": "core.tasks.daily_cleanup",
+        "schedule": crontab(hour=23, minute=30),
+    },
+    "wallet-health": {
+        "task": "wallet.tasks.check_wallet_health",
+        "schedule": crontab(hour=0, minute=0),
     },
 }
 

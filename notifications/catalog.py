@@ -313,6 +313,16 @@ TYPES: dict[str, NotificationType] = {
             "ar": "تم تغيير كلمة مرورك وتسجيل الخروج من جميع الأجهزة. إن لم تكن أنت، أعد تعيينها فوراً.",
         },
     ),
+    # ── Platform health ───────────────────────────────────────────────────
+    "wallet_health_problem": NotificationType(
+        category="system", priority="urgent",
+        title={"fa": "مشکل در دفتر کیف پول", "en": "Wallet ledger problem", "ar": "مشكلة في دفتر المحفظة"},
+        message={
+            "fa": "بررسی روزانه‌ی کیف پول {count} مشکل پیدا کرد. اولی: {first}. با دستور wallet_check جزئیات را ببینید.",
+            "en": "The daily wallet check found {count} problem(s). First: {first}. Run wallet_check for details.",
+            "ar": "وجد الفحص اليومي للمحفظة {count} مشكلة. أولها: {first}. شغّل wallet_check للتفاصيل.",
+        },
+    ),
 }
 
 
@@ -337,7 +347,7 @@ EMAIL_TYPES = {
     "wallet_refund", "wallet_topup", "wallet_adjustment",
     "settlement_account_approved", "settlement_account_rejected",
     "settlement_payout_paid", "settlement_payout_rejected",
-    "password_changed",
+    "password_changed", "wallet_health_problem",
 }
 for _name in EMAIL_TYPES:
     TYPES[_name] = replace(TYPES[_name], channels=("in_app", "push", "email"))

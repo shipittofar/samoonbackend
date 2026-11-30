@@ -14,3 +14,22 @@ def expire_stale_topups() -> dict:
         if not mine:
             return {"skipped": True}
         return {"expired": expire_stale()}
+
+
+@shared_task
+def check_wallet_health() -> dict:
+    """Daily ledger check (same as `manage.py wallet_check`); superusers are
+    alerted when it finds a problem."""
+    import logging
+
+    from notifications import events as notification_events
+    from wallet.services import health
+
+    with single_run("wallet-health", ttl=1800) as mine:
+        if not mine:
+            return {"skipped": True}
+        report = health()
+        if not report["ok"]:
+            logging.getLogger(__name__).error("wallet health check failed: %s", report["problems"][:10])
+            notification_events.wallet_health_problem(report)
+        return {"ok": report["ok"], "problems": len(report["problems"])}

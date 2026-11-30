@@ -290,6 +290,20 @@ def password_changed(user) -> None:
     notify(recipients=[user], type_="password_changed", actor=user, data={})
 
 
+@_safe
+def wallet_health_problem(report: dict) -> None:
+    """Superusers: the daily ledger check found problems."""
+    problems = report.get("problems") or []
+    if not problems:
+        return
+    notify(
+        recipients=platform_superusers(),
+        type_="wallet_health_problem",
+        data={"count": len(problems), "first": str(problems[0])[:200]},
+        link_href="/console/platform/wallets",
+    )
+
+
 # ── Wallet ───────────────────────────────────────────────────────────────────
 
 
