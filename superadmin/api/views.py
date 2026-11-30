@@ -52,6 +52,63 @@ class OverviewView(APIView):
         })
 
 
+class PlatformStatsView(APIView):
+    """Live numbers for the platform dashboard (/platform-admin). "Today" is
+    the platform's business day (BUSINESS_TIME_ZONE, Tehran by default)."""
+
+    permission_classes = SUPERUSER
+
+    def get(self, request):
+        from decimal import Decimal
+        from zoneinfo import ZoneInfo
+
+        from django.conf import settings
+
+        from notifications import delivery, push
+        from wallet.models import TopUp, TopUpStatus
+
+        zone = ZoneInfo(settings.BUSINESS_TIME_ZONE)
+        now = timezone.now()
+        day_start = timezone.localtime(now, zone).replace(hour=0, minute=0, second=0, microsecond=0)
+        week_ago = now - timedelta(days=7)
+
+        orders_today = Order.objects.filter(created_at__gte=day_start).exclude(status="cancelled")
+        revenue: dict[str, Decimal] = {}
+        for currency, branch_currency, total in orders_today.values_list("currency", "branch__currency", "total"):
+            code = (currency or branch_currency or "").upper() or "—"
+            revenue[code] = revenue.get(code, Decimal("0")) + (total or Decimal("0"))
+
+        top = (
+            Order.objects.filter(created_at__gte=week_ago)
+            .exclude(status="cancelled")
+            .values("branch__tenant__name")
+            .annotate(orders=Count("id"))
+            .order_by("-orders")[:3]
+        )
+        return Response({
+            "today_starts_at": day_start.isoformat(),
+            "active_businesses": Tenant.objects.filter(is_active=True, status="active").count(),
+            "pending_business_requests": BusinessRequest.objects.filter(status=BusinessRequestStatus.PENDING).count(),
+            "new_users_7d": User.objects.filter(created_at__gte=week_ago).count(),
+            "new_businesses_7d": Tenant.objects.filter(created_at__gte=week_ago).count(),
+            "orders_today": orders_today.count(),
+            "revenue_today": [{"currency": c, "amount": str(a)} for c, a in sorted(revenue.items())],
+            "reservations_today": Reservation.objects.filter(
+                reserved_at__gte=day_start, reserved_at__lt=day_start + timedelta(days=1)
+            ).exclude(status="cancelled").count(),
+            "failed_topups_today": TopUp.objects.filter(
+                created_at__gte=day_start, status__in=[TopUpStatus.FAILED, TopUpStatus.EXPIRED]
+            ).count(),
+            "top_businesses_7d": [{"name": r["branch__tenant__name"], "orders": r["orders"]} for r in top],
+            # What the server is actually set up to send (keys in .env).
+            "delivery": {
+                "push": push.is_configured(),
+                "email": delivery.email_configured(),
+                "sms": False,  # no SMS provider is connected yet
+            },
+        })
+
+
 class TenantListView(generics.ListAPIView):
     """Search: ?search= (name, slug, owner phone/email/name, branch city),
     ?business_type=, ?status=active|inactive|closed, ?owner_status=."""

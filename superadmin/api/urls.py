@@ -6,6 +6,7 @@ app_name = "superadmin"
 
 urlpatterns = [
     path("overview/", views.OverviewView.as_view(), name="overview"),
+    path("stats/", views.PlatformStatsView.as_view(), name="stats"),
     path("tenants/", views.TenantListView.as_view(), name="tenant-list"),
     path("tenants/<uuid:tenant_id>/", views.TenantDetailView.as_view(), name="tenant-detail"),
     path("business-requests/", views.BusinessRequestListView.as_view(), name="business-request-list"),
