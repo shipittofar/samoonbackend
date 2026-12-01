@@ -49,14 +49,16 @@ class PhoneVerificationBusinessLogicLayer:
 class EmailVerificationBusinessLogicLayer:
 
     @classmethod
-    def request_verification(cls, user: User, email: str) -> None:
+    def request_verification(cls, user: User, email: str) -> str:
+        """Returns how the code went out: "email", or "admin" (no email
+        service: an administrator reads it in Django admin -> OTP codes)."""
         if user.email:
             raise EmailAlreadyVerifiedException()
 
         if user_dal.exists_by_email(email, exclude_user_id=user.id):
             raise EmailAlreadyExistsException()
 
-        otp_bll.generate(identifier=email, otp_type=OTPType.VERIFY_EMAIL)
+        return otp_bll.generate(identifier=email, otp_type=OTPType.VERIFY_EMAIL).delivery
 
     @classmethod
     def confirm_verification(cls, user: User, email: str, code: str) -> User:

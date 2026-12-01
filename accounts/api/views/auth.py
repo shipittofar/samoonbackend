@@ -340,7 +340,11 @@ class ConfirmPhoneVerificationView(CreateAPIView):
 @extend_schema(
     tags=["Auth - verification"],
     summary="Request Email Verification",
-    description="Send a verification code to register an email. If the user already has an email set, it cannot be changed.",
+    description=(
+        "Send a verification code to register an email. If the user already has an email set, it cannot be changed. "
+        "Returns {delivery, expires_in_minutes}: delivery is \"email\" when the code was emailed, or \"admin\" "
+        "when the server has no email service yet (an administrator reads the code in Django admin -> OTP codes)."
+    ),
 )
 class RequestEmailVerificationView(CreateAPIView):
     serializer_class = EmailVerificationRequestInputSerializer
@@ -349,8 +353,10 @@ class RequestEmailVerificationView(CreateAPIView):
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        email_verification_bll.request_verification(user=request.user, **serializer.validated_data)
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        delivery = email_verification_bll.request_verification(user=request.user, **serializer.validated_data)
+        # "email": sent; "admin": no email service yet, the code is in Django
+        # admin -> Accounts -> OTP codes. The page tells the person which.
+        return Response({"delivery": delivery, "expires_in_minutes": otp_bll.EMAIL_OTP_EXPIRY_MINUTES})
 
 
 @extend_schema(

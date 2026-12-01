@@ -17,6 +17,9 @@ class OTPBusinessLogiclayer:
 
     OTP_LENGTH = 6
     OTP_EXPIRY_MINUTES = 2
+    # Email can take a minute to arrive (or an admin reads the code when no
+    # email service is set up), so email codes live longer.
+    EMAIL_OTP_EXPIRY_MINUTES = 10
     MAX_ATTEMPTS = OTPCode.MAX_ATTEMPTS
 
     RATE_LIMIT_WINDOW_MINUTES = 15
@@ -36,14 +39,25 @@ class OTPBusinessLogiclayer:
         ).update(is_used=True)
 
         code = cls._generate_code()
-        expires_at = timezone.now() + timedelta(minutes=cls.OTP_EXPIRY_MINUTES)
+        minutes = cls.expiry_minutes(identifier)
+        expires_at = timezone.now() + timedelta(minutes=minutes)
 
-        return OTPCode.objects.create(
+        otp = OTPCode.objects.create(
             identifier=identifier,
             otp_type=otp_type,
             code=code,
             expires_at=expires_at,
         )
+        # Email it when SMTP is set up; otherwise it stays readable in Django
+        # admin (OTP codes). The caller can tell which via otp.delivery.
+        from accounts.services.code_delivery import deliver_code
+
+        otp.delivery = deliver_code(identifier, code, otp_type, minutes)
+        return otp
+
+    @classmethod
+    def expiry_minutes(cls, identifier: str) -> int:
+        return cls.EMAIL_OTP_EXPIRY_MINUTES if "@" in (identifier or "") else cls.OTP_EXPIRY_MINUTES
 
     @classmethod
     def verify(
