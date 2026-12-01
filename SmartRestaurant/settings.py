@@ -18,6 +18,13 @@ from botocore.config import Config
 from corsheaders.defaults import default_headers
 
 
+def _bool_setting(env_name: str, default: bool) -> bool:
+    raw = os.getenv(env_name, "").strip().lower()
+    if not raw:
+        return default
+    return raw in ("1", "true", "yes", "on")
+
+
 def _csv_setting(env_name: str, defaults: list[str]) -> list[str]:
     raw = os.getenv(env_name, "").strip()
     if not raw:
@@ -91,6 +98,33 @@ _DEFAULT_BROWSER_ORIGINS = [
 CSRF_TRUSTED_ORIGINS = _csv_setting("CSRF_TRUSTED_ORIGINS", _DEFAULT_BROWSER_ORIGINS)
 CORS_ALLOWED_ORIGINS = _csv_setting("CORS_ALLOWED_ORIGINS", _DEFAULT_BROWSER_ORIGINS)
 CORS_ALLOW_CREDENTIALS = True
+
+# -------------------------------------------------------------------
+# HTTPS behind the reverse proxy, and cookies
+# -------------------------------------------------------------------
+# Request path in production: browser --HTTPS--> samoon-nginx (TLS ends here)
+# --HTTP--> daphne on smartrestaurant-web:8000. Port 8000 is published only on
+# 127.0.0.1 and the docker networks, so nginx is the only client, and nginx
+# OVERWRITES X-Forwarded-Proto with the real scheme ($scheme) on every Django
+# route. Trusting that header makes request.is_secure() true for HTTPS
+# requests, which the CSRF Referer check and secure redirects rely on.
+# Turn off (DJANGO_TRUST_PROXY_HTTPS=False) only if Django is ever exposed
+# directly, without that proxy in front.
+if _bool_setting("DJANGO_TRUST_PROXY_HTTPS", True):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+# Secure cookies are on whenever DEBUG is off (the site is always served over
+# HTTPS, even on a bare IP with a self-signed certificate). The installer
+# writes DJANGO_SECURE_COOKIES=True; False exists only for local HTTP testing.
+SECURE_COOKIES = _bool_setting("DJANGO_SECURE_COOKIES", not DEBUG)
+CSRF_COOKIE_SECURE = SECURE_COOKIES
+SESSION_COOKIE_SECURE = SECURE_COOKIES
+CSRF_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SAMESITE = "Lax"
+# The frontend reads csrftoken to send X-CSRFToken, so it must stay readable.
+CSRF_COOKIE_HTTPONLY = False
+# No CSRF_COOKIE_DOMAIN / SESSION_COOKIE_DOMAIN: host-only cookies, so a
+# cookie from another host (or an old install) can never shadow this one.
 CORS_ALLOW_HEADERS = (
     *default_headers,
     "x-tenant-slug",
