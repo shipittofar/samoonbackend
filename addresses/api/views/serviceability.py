@@ -1,7 +1,8 @@
 from uuid import UUID
 
 from drf_spectacular.utils import OpenApiExample, OpenApiParameter, extend_schema
-from rest_framework.permissions import IsAuthenticated
+from rest_framework import serializers
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -12,7 +13,8 @@ from addresses.api.serializers.response.serviceability import (
     BranchResolutionResponseSerializer,
     ServiceabilityResponseSerializer,
 )
-from addresses.api.throttling import AddressReadThrottle
+from addresses.api.throttling import AddressGeocodeThrottle, AddressReadThrottle
+from addresses.domain.geocoder.reverse import reverse_geocode
 from addresses.services.address_domain_service import AddressDomainService
 
 
@@ -177,3 +179,31 @@ class AddressSuggestionsView(APIView):
             language=request.query_params.get("language", ""),
         )
         return Response({"suggestions": suggestions})
+
+
+class ReverseGeocodeRequestSerializer(serializers.Serializer):
+    latitude = serializers.FloatField(min_value=-90, max_value=90)
+    longitude = serializers.FloatField(min_value=-180, max_value=180)
+
+
+class ReverseGeocodeView(APIView):
+    """Map point -> city / area / street. Open to visitors: the "near you"
+    label works before sign-in. Never fails because of the geocoding service;
+    an unknown place comes back with empty fields."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [AddressGeocodeThrottle]
+
+    @extend_schema(
+        tags=["Users - Addresses"],
+        summary="Reverse geocode a map point",
+        request=ReverseGeocodeRequestSerializer,
+        responses={200: None},
+    )
+    def post(self, request):
+        data = ReverseGeocodeRequestSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        language = request.headers.get("Accept-Language", "") or getattr(request, "LANGUAGE_CODE", "fa")
+        return Response(
+            reverse_geocode(data.validated_data["latitude"], data.validated_data["longitude"], language)
+        )

@@ -307,12 +307,19 @@ REST_FRAMEWORK = {
         'address_update': '120/hour',
         'address_delete': '60/hour',
         'address_read': '180/hour',
+        # Coordinates -> city/area label (cached per place; signed-out visitors too).
+        'address_geocode': '300/hour',
     },
 }
 # IP-to-country database (DB-IP Lite .mmdb, downloaded by deploy/backend-up.sh);
 # preselects the phone country code on sign-in. Missing file = no guess.
 GEOIP_COUNTRY_DB = os.getenv("GEOIP_COUNTRY_DB", str(BASE_DIR / "geoip" / "country.mmdb"))
 MAX_USER_ADDRESSES = int(os.getenv("MAX_USER_ADDRESSES", "20"))
+# Reverse geocoding (map point -> city / area). An OpenStreetMap Nominatim-
+# compatible /reverse URL; empty turns it off (no city label, nothing breaks).
+GEOCODER_REVERSE_URL = os.getenv("GEOCODER_REVERSE_URL", "https://nominatim.openstreetmap.org/reverse").strip()
+GEOCODER_USER_AGENT = os.getenv("GEOCODER_USER_AGENT", "Samoon/1.0 (restaurant platform; reverse geocoding)")
+GEOCODER_TIMEOUT_SECONDS = float(os.getenv("GEOCODER_TIMEOUT_SECONDS", "4"))
 # Frontend origin used when QR resolution redirects to storefront paths.
 PUBLIC_SITE_URL = os.getenv("PUBLIC_SITE_URL", "http://localhost:3000").rstrip("/")
 PUBLIC_API_URL = os.getenv("PUBLIC_API_URL", "").rstrip("/")

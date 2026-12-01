@@ -11,12 +11,14 @@ from addresses.api.views.serviceability import (
     AddressServiceabilityView,
     AddressSuggestionsView,
     CheckServiceabilityView,
+    ReverseGeocodeView,
 )
 
 app_name = "addresses"
 
 urlpatterns = [
     path("suggestions/", AddressSuggestionsView.as_view(), name="address-suggestions"),
+    path("reverse-geocode/", ReverseGeocodeView.as_view(), name="address-reverse-geocode"),
     path(
         "check-serviceability/",
         CheckServiceabilityView.as_view(),
