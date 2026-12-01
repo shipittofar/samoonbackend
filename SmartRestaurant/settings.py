@@ -125,6 +125,9 @@ SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_HTTPONLY = False
 # No CSRF_COOKIE_DOMAIN / SESSION_COOKIE_DOMAIN: host-only cookies, so a
 # cookie from another host (or an old install) can never shadow this one.
+# Same 403 as Django's, but it tells the person to reload and refreshes a
+# stale service worker of the site (see core/csrf.py).
+CSRF_FAILURE_VIEW = "core.csrf.csrf_failure"
 CORS_ALLOW_HEADERS = (
     *default_headers,
     "x-tenant-slug",

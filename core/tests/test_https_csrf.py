@@ -136,3 +136,32 @@ class AdminLoginCsrfTests(TestCase):
             HTTP_REFERER="https://evil.example/", HTTP_ORIGIN="https://evil.example", **self.HTTPS,
         )
         self.assertEqual(res.status_code, 403)
+
+
+@override_settings(**PRODUCTION)
+class CsrfFailurePageTests(TestCase):
+    def test_rejection_stays_403_with_help_and_no_cache(self):
+        client = Client(enforce_csrf_checks=True)
+        client.get("/admin/login/", HTTP_X_FORWARDED_PROTO="https", HTTP_HOST="shop.example.com")
+        res = client.post(
+            "/admin/login/?next=/admin/", {"csrfmiddlewaretoken": "y" * 64, "username": "a", "password": "b"},
+            HTTP_X_FORWARDED_PROTO="https", HTTP_HOST="shop.example.com",
+            HTTP_REFERER="https://shop.example.com/admin/login/", HTTP_ORIGIN="https://shop.example.com",
+        )
+        self.assertEqual(res.status_code, 403)
+        self.assertEqual(res["Cache-Control"], "no-store")
+        body = res.content.decode()
+        self.assertIn("CSRF, 403", body)
+        self.assertIn('href="/admin/login/"', body)  # POST: retry the form page without the query
+        self.assertIn("serviceWorker", body)
+
+    def test_retry_link_is_always_a_local_path(self):
+        from django.test import RequestFactory
+
+        from core.csrf import csrf_failure
+
+        import re as _re
+
+        for path in ("//evil.example/x", "/admin/login/?next=//evil.example"):
+            href = _re.search(r'class="button" href="([^"]+)"', csrf_failure(RequestFactory().get(path)).content.decode()).group(1)
+            self.assertTrue(href.startswith("/") and not href.startswith("//"), href)
