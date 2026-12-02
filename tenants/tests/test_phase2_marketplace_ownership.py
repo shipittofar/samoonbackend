@@ -9,6 +9,7 @@ from rest_framework.test import APIClient
 
 from accounts.models import User
 from tenants.models import Branch, BranchStatus, Owner, Tenant, TenantStatus
+from tenants.tests.direct_create import allow_direct_create
 
 
 def make_user():
@@ -56,6 +57,7 @@ def make_branch(tenant, **kwargs):
     return Branch.objects.create(tenant=tenant, **defaults)
 
 
+@allow_direct_create
 class Phase2WriteSanitizationTests(TestCase):
     def test_create_strips_branch_owned_marketplace_keys_and_keeps_listing_keys(self):
         user = make_user()

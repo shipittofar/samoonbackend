@@ -15,6 +15,7 @@ from tenants.branding import (
 )
 from tenants.models import Branch, Owner, Tenant
 from tenants.services.tenant_activation import enforce_tenant_activation_status
+from tenants.tests.direct_create import allow_direct_create
 
 
 class BrandingModuleArchitectureTests(SimpleTestCase):
@@ -171,6 +172,7 @@ def make_user(**kwargs):
     return user
 
 
+@allow_direct_create
 class TenantBrandingCrudTests(TestCase):
     def test_valid_theme_accepted(self):
         user = make_user()

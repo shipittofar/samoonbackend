@@ -19,6 +19,7 @@ from tenants.settings_cleanup import (
     validate_tenant_settings_contract,
 )
 from tenants.branding import build_tenant_branding
+from tenants.tests.direct_create import allow_direct_create
 
 
 VALID_SETTINGS = {
@@ -127,6 +128,7 @@ class SettingsContractUnitTests(SimpleTestCase):
         self.assertTrue(stored["legacyExtra"])
 
 
+@allow_direct_create
 class SettingsContractAPITests(TestCase):
     def test_create_persists_allowed_settings(self):
         user = make_user()

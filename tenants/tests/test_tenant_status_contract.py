@@ -12,6 +12,7 @@ from menu.models import MenuCategory, MenuItem
 from orders.models import Order
 from tenants.models import Branch, Owner, Tenant, TenantStatus
 from tenants.services import BranchBusinessLogicLayer, TenantBusinessLogicLayer
+from tenants.tests.direct_create import allow_direct_create
 
 
 def make_user(**kwargs):
@@ -35,6 +36,7 @@ def make_owner_user():
     return user, owner
 
 
+@allow_direct_create
 class TenantStatusContractTests(TestCase):
     def setUp(self):
         cache.clear()

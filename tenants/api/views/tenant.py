@@ -42,8 +42,8 @@ class TenantCreateAPIView(CreateAPIView):
     def create(self, request, *args, **kwargs):
         from tenants.services.business_request_bll import may_create_business_directly
 
-        # New businesses come through a registration request that a platform
-        # superuser approves; only superusers and approved owners create directly.
+        # Every new business comes through a registration request that a
+        # platform superuser approves; only superusers create directly.
         if not may_create_business_directly(request.user):
             raise PermissionDeniedException(
                 "Send a business registration request (POST /api/tenants/business-requests/)."

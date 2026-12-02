@@ -16,11 +16,10 @@ from tenants.models.tenant import OwnerStatus
 
 
 def may_create_business_directly(user) -> bool:
-    """Who may skip the request: platform superusers and approved owners
-    (an owner profile that is not suspended). Everyone else files a request."""
-    if is_platform_superuser(user):
-        return True
-    return Owner.objects.filter(user_id=user.id).exclude(status=OwnerStatus.SUSPENDED).exists()
+    """Only platform superusers skip the request. Everyone else, including
+    owners whose earlier business was approved, files a request for each new
+    business so a superuser reviews it."""
+    return is_platform_superuser(user)
 
 
 def file_request(*, user, **data) -> BusinessRequest:

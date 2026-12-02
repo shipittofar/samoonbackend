@@ -12,6 +12,7 @@ from rest_framework.test import APIClient
 
 from accounts.models import User
 from tenants.models import Branch, Owner, Tenant, TenantStatus
+from tenants.tests.direct_create import allow_direct_create
 
 
 def _jpeg_bytes(color=(200, 100, 50), size=(8, 8)) -> bytes:
@@ -58,6 +59,7 @@ def make_tenant_with_owner(**kwargs):
     return user, tenant
 
 
+@allow_direct_create
 class TenantImageArchitectureAPITests(TestCase):
     def setUp(self):
         cache.clear()

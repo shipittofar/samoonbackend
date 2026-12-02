@@ -33,6 +33,27 @@ class SuperadminFlowTests(TestCase):
         me = self.client.get("/api/auth/me/").json()
         self.assertEqual(me["user"]["accountType"], "business")
 
+    def test_approved_owner_second_business_also_needs_review(self):
+        # The bug: after the first approval the console created the next
+        # business directly, so it never reached the superusers' requests.
+        applicant = make_user()
+        self.client.force_authenticate(applicant)
+        first = self.client.post("/api/tenants/business-requests/", {"name": "First", "business_type": "cafe"}, format="json")
+        self.client.force_authenticate(self.root)
+        self.assertEqual(self.client.post(f"/api/superadmin/business-requests/{first.json()['id']}/approve/").status_code, 200)
+        self.client.force_authenticate(applicant)
+        for path in ("/api/tenants/create/", "/api/tenants/provision/"):
+            self.assertEqual(self.client.post(path, {"name": "Second"}, format="json").status_code, 403, path)
+        self.assertFalse(Tenant.objects.filter(name="Second").exists())
+        second = self.client.post("/api/tenants/business-requests/", {"name": "Second", "business_type": "restaurant"}, format="json")
+        self.assertEqual(second.status_code, 201, second.content)
+        self.client.force_authenticate(self.root)
+        pending = self.client.get("/api/superadmin/business-requests/", {"status": "pending"}).json()
+        rows = pending["results"] if isinstance(pending, dict) else pending
+        self.assertIn("Second", [r["name"] for r in rows])
+        # A platform superuser still creates directly.
+        self.assertEqual(self.client.post("/api/tenants/create/", {"name": "Root Co"}, format="json").status_code, 201)
+
     def test_superuser_search_detail_and_open_any_business(self):
         _, tenant = make_tenant()
         make_branch(tenant)

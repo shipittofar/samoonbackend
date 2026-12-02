@@ -8,6 +8,7 @@ from rest_framework.test import APIClient
 
 from accounts.models import User
 from tenants.models import Owner, Tenant
+from tenants.tests.direct_create import allow_direct_create
 
 
 def make_user(**kwargs):
@@ -57,12 +58,13 @@ FULL_SETTINGS = {
 }
 
 
+@allow_direct_create
 class TenantSettingsCreateTests(TestCase):
     def test_create_with_full_settings_payload_round_trips_exactly(self):
         user = make_user()
         client = APIClient()
         client.force_authenticate(user=user)
-        Owner.objects.get_or_create(user=user)  # approved owners create businesses directly
+        Owner.objects.get_or_create(user=user)  # owner profile (direct create allowed by @allow_direct_create)
 
         response = client.post(
             "/api/tenants/create/",
@@ -82,7 +84,7 @@ class TenantSettingsCreateTests(TestCase):
         user = make_user()
         client = APIClient()
         client.force_authenticate(user=user)
-        Owner.objects.get_or_create(user=user)  # approved owners create businesses directly
+        Owner.objects.get_or_create(user=user)  # owner profile (direct create allowed by @allow_direct_create)
 
         response = client.post(
             "/api/tenants/create/", data={"name": "No Settings Tenant"}, format="json"
@@ -95,7 +97,7 @@ class TenantSettingsCreateTests(TestCase):
         user = make_user()
         client = APIClient()
         client.force_authenticate(user=user)
-        Owner.objects.get_or_create(user=user)  # approved owners create businesses directly
+        Owner.objects.get_or_create(user=user)  # owner profile (direct create allowed by @allow_direct_create)
 
         response = client.post(
             "/api/tenants/create/",
@@ -110,7 +112,7 @@ class TenantSettingsCreateTests(TestCase):
         user = make_user()
         client = APIClient()
         client.force_authenticate(user=user)
-        Owner.objects.get_or_create(user=user)  # approved owners create businesses directly
+        Owner.objects.get_or_create(user=user)  # owner profile (direct create allowed by @allow_direct_create)
 
         unconventional_settings = {
             "marketplace": {"rating": "4.7", "somethingNew": {"nested": True}},
@@ -129,7 +131,7 @@ class TenantSettingsCreateTests(TestCase):
         user = make_user()
         client = APIClient()
         client.force_authenticate(user=user)
-        Owner.objects.get_or_create(user=user)  # approved owners create businesses directly
+        Owner.objects.get_or_create(user=user)  # owner profile (direct create allowed by @allow_direct_create)
 
         payload = {
             "currency": "EUR",
@@ -247,6 +249,7 @@ class TenantSettingsUpdateTests(TestCase):
         self.assertNotIn("featureFlags", response.data["settings"])
 
 
+@allow_direct_create
 class TenantSettingsResponseContractTests(TestCase):
     def test_public_list_returns_settings_unchanged(self):
         make_tenant(name="Public Settings Tenant", settings=FULL_SETTINGS)
@@ -297,7 +300,7 @@ class TenantSettingsResponseContractTests(TestCase):
         user = make_user()
         client = APIClient()
         client.force_authenticate(user=user)
-        Owner.objects.get_or_create(user=user)  # approved owners create businesses directly
+        Owner.objects.get_or_create(user=user)  # owner profile (direct create allowed by @allow_direct_create)
 
         create_response = client.post(
             "/api/tenants/create/",

@@ -15,6 +15,7 @@ from access.services.rbac_bll import rbac_bll
 from access.tests.helpers import make_tenant as make_access_tenant
 from accounts.models import User
 from tenants.models import Branch, BranchStatus, Owner, Tenant, TenantStatus
+from tenants.tests.direct_create import allow_direct_create
 
 
 def make_user():
@@ -46,6 +47,7 @@ def plant_settings(tenant, settings):
     tenant.refresh_from_db()
 
 
+@allow_direct_create
 class Phase4AFeaturesStripTests(TestCase):
     def test_create_does_not_persist_features_and_keeps_feature_flags(self):
         user = make_user()

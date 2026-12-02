@@ -7,6 +7,7 @@ from rest_framework.test import APIClient
 from accounts.models import User
 from tenants.models import Branch, BranchStatus, Owner, Tenant, TenantStatus
 from tenants.services.discover_marketplace import build_marketplace_metadata
+from tenants.tests.direct_create import allow_direct_create
 
 
 def make_user():
@@ -54,6 +55,7 @@ class QuerySetUpdateBypassTests(TestCase):
         self.assertEqual(tenant.settings["websiteBuilder"]["status"], "draft")
 
 
+@allow_direct_create
 class SettingsIsolationTests(TestCase):
     def test_branch_fields_are_not_read_from_tenant_settings_by_discover(self):
         tenant = Tenant.objects.create(

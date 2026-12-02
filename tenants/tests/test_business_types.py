@@ -14,6 +14,7 @@ from tenants.models import Branch, Owner, Tenant
 from tenants.services.tenant_activation import enforce_tenant_activation_status
 
 from accounts.models import User
+from tenants.tests.direct_create import allow_direct_create
 
 
 def make_user(**kwargs):
@@ -58,6 +59,7 @@ class BusinessTypeConstantsTests(TestCase):
         self.assertEqual(validate_business_types(["cafe"]), ["cafe"])
 
 
+@allow_direct_create
 class BusinessTypesApiValidationTests(TestCase):
     def setUp(self):
         self.user = make_user()

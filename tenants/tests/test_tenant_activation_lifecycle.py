@@ -9,6 +9,7 @@ from accounts.models import User
 from tenants.models import Branch, BranchStatus, Owner, Tenant, TenantStatus
 from tenants.services import BranchBusinessLogicLayer, TenantBusinessLogicLayer
 from tenants.services.tenant_activation import lifecycle_branches_exist
+from tenants.tests.direct_create import allow_direct_create
 
 
 def make_user(**kwargs):
@@ -55,6 +56,7 @@ def assert_activation_invariant(test_case, tenant):
         test_case.assertEqual(tenant.status, TenantStatus.ACTIVE)
 
 
+@allow_direct_create
 class TenantActivationLifecycleTests(TestCase):
     def setUp(self):
         self.client = APIClient()
