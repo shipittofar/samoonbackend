@@ -35,6 +35,8 @@ class MenuCategory(WebPImageMixin, models.Model):
         "uploads.UploadAsset", on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
     )
 
+    # Platform catalog entry this was copied from (owner may edit it freely).
+    source_catalog_id = models.UUIDField(null=True, blank=True, db_index=True, editable=False)
     sort_order = models.PositiveIntegerField(
         default=0
     )

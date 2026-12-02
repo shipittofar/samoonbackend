@@ -79,6 +79,8 @@ class Tag(models.Model):
         help_text="Inactive tags are hidden from public storefront endpoints.",
     )
     display_order = models.PositiveIntegerField(default=0)
+    # Platform catalog entry this was copied from (owner may edit it freely).
+    source_catalog_id = models.UUIDField(null=True, blank=True, db_index=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -160,6 +162,8 @@ class MenuItem(WebPImageMixin, models.Model):
         "uploads.UploadAsset", on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
     )
 
+    # Platform catalog entry this was copied from (owner may edit it freely).
+    source_catalog_id = models.UUIDField(null=True, blank=True, db_index=True, editable=False)
     calories = models.PositiveIntegerField(null=True, blank=True)
 
     preparation_time = models.PositiveIntegerField(

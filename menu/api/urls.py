@@ -13,6 +13,7 @@ Sections:
 from django.urls import path
 
 from menu.api.views import *
+from menu.api.views.catalog import BranchCatalogImportView, BranchCatalogSuggestionsView
 from tenants.api.views.qr_manage import (
     MenuQrDisableAPIView,
     MenuQrEnableAPIView,
@@ -23,6 +24,17 @@ from tenants.api.views.qr_manage import (
 app_name = "menu"
 
 urlpatterns = [
+    # Platform catalog: pick ready-made categories / items / tags / option groups
+    path(
+        "branches/<uuid:branch_id>/catalog/import/",
+        BranchCatalogImportView.as_view(),
+        name="menu-branch-catalog-import",
+    ),
+    path(
+        "branches/<uuid:branch_id>/catalog/<str:kind>/",
+        BranchCatalogSuggestionsView.as_view(),
+        name="menu-branch-catalog",
+    ),
     # Ready-made menus (prepared by platform superusers per business type)
     path(
         "branches/<uuid:branch_id>/templates/",

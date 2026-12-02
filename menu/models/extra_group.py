@@ -36,6 +36,8 @@ class ExtraGroup(models.Model):
     min_selection = models.PositiveIntegerField(default=0)
     max_selection = models.PositiveIntegerField(default=1)
     order = models.PositiveIntegerField(default=0)
+    # Platform catalog entry this was copied from (owner may edit it freely).
+    source_catalog_id = models.UUIDField(null=True, blank=True, db_index=True, editable=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

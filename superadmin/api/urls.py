@@ -1,5 +1,7 @@
 from django.urls import path
 
+from menu.api.views.catalog import CatalogDetailView, CatalogListCreateView
+
 from . import views
 
 app_name = "superadmin"
@@ -26,4 +28,7 @@ urlpatterns = [
         views.MenuTemplateDetailView.as_view(),
         name="menu-template-detail",
     ),
+    # Platform catalog (kind: categories | items | tags | extra-groups)
+    path("catalog/<str:kind>/", CatalogListCreateView.as_view(), name="catalog-list"),
+    path("catalog/<str:kind>/<uuid:entry_id>/", CatalogDetailView.as_view(), name="catalog-detail"),
 ]
