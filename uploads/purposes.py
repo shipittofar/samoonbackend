@@ -123,6 +123,15 @@ PURPOSE_REGISTRY: dict[str, PurposePolicy] = {
         authz="menu",
         **_IMAGE_POLICY,
     ),
+    # Platform menu catalog pictures (superusers only, no tenant). Owners get
+    # their own copy when they add an entry (uploads.services.copy).
+    "catalog_image": PurposePolicy(
+        purpose="catalog_image",
+        tenant_required=False,
+        permission_slug=None,
+        authz="platform",
+        **_IMAGE_POLICY,
+    ),
     "website_media": PurposePolicy(
         purpose="website_media",
         # Tenant-scoped usage still requires tenant_id + settings.edit.

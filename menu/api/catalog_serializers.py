@@ -63,22 +63,71 @@ class CatalogEntrySerializer(serializers.ModelSerializer):
         return list(dict.fromkeys(value or []))
 
 
-class CatalogCategorySerializer(CatalogEntrySerializer):
+class CatalogImageMixin(serializers.Serializer):
+    """Picture by upload id (purpose catalog_image); null removes it."""
+
+    image_asset_id = serializers.UUIDField(write_only=True, required=False, allow_null=True)
+    image_url = serializers.SerializerMethodField()
+
+    def get_image_url(self, obj) -> str | None:
+        asset = getattr(obj, "image_asset", None)
+        return asset.public_url() if asset else None
+
+    def _save_image(self, instance, provided: bool, asset_id) -> None:
+        if not provided:
+            return
+        from uploads.services.attach import _mark, detach_asset, get_ready_asset
+        from uploads.state import UploadAssetStatus
+
+        previous = instance.image_asset
+        if asset_id is None:
+            if previous:
+                detach_asset(previous)
+            instance.image_asset = None
+        else:
+            ready = get_ready_asset(
+                asset_id=asset_id, user=self.context["request"].user, purpose="catalog_image", instance=instance
+            )
+            if previous and previous.id != ready.id:
+                detach_asset(previous)
+            instance.image_asset = ready
+            _mark(ready, UploadAssetStatus.ATTACHED, attached_to_type=instance._meta.label, attached_to_id=str(instance.pk))
+        instance.save(update_fields=["image_asset", "updated_at"])
+
+    def create(self, validated_data):
+        provided = "image_asset_id" in validated_data
+        asset_id = validated_data.pop("image_asset_id", None)
+        instance = super().create(validated_data)
+        self._save_image(instance, provided, asset_id)
+        return instance
+
+    def update(self, instance, validated_data):
+        provided = "image_asset_id" in validated_data
+        asset_id = validated_data.pop("image_asset_id", None)
+        instance = super().update(instance, validated_data)
+        self._save_image(instance, provided, asset_id)
+        return instance
+
+
+IMAGE_FIELDS = ["image_asset_id", "image_url"]
+
+
+class CatalogCategorySerializer(CatalogImageMixin, CatalogEntrySerializer):
     item_count = serializers.SerializerMethodField()
 
     class Meta:
         model = CatalogCategory
-        fields = BASE_FIELDS + ["item_count"]
+        fields = BASE_FIELDS + IMAGE_FIELDS + ["item_count"]
         read_only_fields = ["id", "created_at", "updated_at"]
 
     def get_item_count(self, obj) -> int:
         return obj.items.count()
 
 
-class CatalogTagSerializer(CatalogEntrySerializer):
+class CatalogTagSerializer(CatalogImageMixin, CatalogEntrySerializer):
     class Meta:
         model = CatalogTag
-        fields = BASE_FIELDS + ["icon", "color"]
+        fields = BASE_FIELDS + IMAGE_FIELDS + ["icon", "color"]
         read_only_fields = ["id", "created_at", "updated_at"]
 
     def validate_color(self, value):
@@ -142,7 +191,7 @@ class CatalogExtraGroupSerializer(CatalogEntrySerializer):
         return attrs
 
 
-class CatalogItemSerializer(CatalogEntrySerializer):
+class CatalogItemSerializer(CatalogImageMixin, CatalogEntrySerializer):
     category = serializers.PrimaryKeyRelatedField(queryset=CatalogCategory.objects.all())
     category_name = serializers.CharField(source="category.name", read_only=True)
     tags = serializers.PrimaryKeyRelatedField(queryset=CatalogTag.objects.all(), many=True, required=False)
@@ -155,7 +204,7 @@ class CatalogItemSerializer(CatalogEntrySerializer):
 
     class Meta:
         model = CatalogItem
-        fields = BASE_FIELDS + [
+        fields = BASE_FIELDS + IMAGE_FIELDS + [
             "category", "category_name", "suggested_price", "calories", "preparation_time",
             "tags", "extra_groups",
         ]

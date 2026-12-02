@@ -117,6 +117,15 @@ def assert_purpose_authorized(
     entity_type: str = "",
     entity_id: str = "",
 ) -> Tenant | Branch | None:
+    if policy.authz == "platform":
+        if tenant_id not in (None, ""):
+            raise UploadValidationException("Catalog images are platform-wide; do not send a tenant.")
+        from access.authorization.platform import is_platform_superuser
+
+        if not is_platform_superuser(user):
+            _deny("Only platform superusers manage catalog images.")
+        return None
+
     if policy.authz == "self":
         if tenant_id:
             raise UploadValidationException("user_avatar must not include a tenant.")

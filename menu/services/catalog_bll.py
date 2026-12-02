@@ -9,10 +9,11 @@ already made by hand with the same name is reused instead of duplicated.
 """
 from __future__ import annotations
 
+import logging
 from decimal import Decimal, InvalidOperation
 
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Max, Q
 from rest_framework.exceptions import ValidationError
 
 from menu.authorization.branch_menu import assert_branch_menu_write
@@ -31,6 +32,8 @@ from menu.selectors.extra_group_dal import ExtraGroupDataAccessLayer
 from menu.selectors.item_dal import ExtraDataAccessLayer, ItemDataAccessLayer
 from menu.selectors.tag_dal import TagDataAccessLayer
 from menu.services.item_bll import MenuItemExtraGroupBusinessLogicLayer
+
+logger = logging.getLogger(__name__)
 
 LANGUAGES = ("fa", "en", "ar")
 MAX_IDS = 200
@@ -74,7 +77,7 @@ def offered(kind: str, business_types) -> list:
     """Active entries of ``kind`` offered to these business types."""
     qs = catalog_model(kind).objects.filter(is_active=True)
     if kind == "items":
-        qs = qs.select_related("category").prefetch_related("tags", "extra_groups")
+        qs = qs.select_related("category", "image_asset", "category__image_asset").prefetch_related("tags__image_asset", "extra_groups")
     return [entry for entry in qs if entry.offered_to(business_types)]
 
 
@@ -98,7 +101,8 @@ def suggestions(*, kind: str, branch, language: str, search: str = "") -> list[d
             "id": str(entry.id),
             "name": name,
             "description": description,
-            "already_added": entry.id in have_sources or name.strip().lower() in have_names,
+            "already_added": entry.id in have_sources or bool(entry.all_names() & have_names),
+            "image_url": entry.image_asset.public_url() if getattr(entry, "image_asset", None) else None,
         }
         if kind == "items":
             row.update(
@@ -132,18 +136,49 @@ def _extra_name(extra: dict, language: str) -> str:
 class _Importer:
     """Copies entries into one branch, reusing what the branch already has."""
 
-    def __init__(self, branch_id, language: str, kind: str):
-        self.branch_id = branch_id
+    def __init__(self, branch, language: str, kind: str, user):
+        self.branch_id = branch.id
+        self.tenant_id = branch.tenant_id
+        self.user = user
         self.language = language
         self.kind = kind  # what the owner picked; only those count as "skipped"
         self.created = {kind: 0 for kind in KINDS}
         self.skipped = {kind: 0 for kind in KINDS}
 
+    def _copy_image(self, row, entry, purpose: str) -> None:
+        """Give the new row its own copy of the entry's picture. Optional:
+        a failure leaves the row without a picture and is logged."""
+        source = getattr(entry, "image_asset", None)
+        if source is None:
+            return
+        from uploads.services.attach import attach_asset_to_instance
+        from uploads.services.copy import copy_asset_for_tenant
+
+        try:
+            with transaction.atomic():
+                asset = copy_asset_for_tenant(
+                    source=source, tenant_id=self.tenant_id, user=self.user, purpose=purpose,
+                    entity_type=purpose, entity_id=str(row.pk),
+                )
+                row.refresh_from_db()
+                fields = attach_asset_to_instance(
+                    instance=row, image_field="image", asset_fk="image_asset", asset=asset, user=self.user,
+                    purpose=purpose, tenant_id=self.tenant_id, attached_to_type=purpose, branch_id=self.branch_id,
+                )
+                row.save(update_fields=fields)
+        except Exception:  # noqa: BLE001 — the entry is still added, just without its picture
+            logger.warning("catalog image copy failed for %s %s", purpose, row.pk, exc_info=True)
+
     def _existing(self, kind: str, entry, name: str, **extra_filter):
         rows = _branch_rows(kind, self.branch_id).filter(**extra_filter)
         if kind == "items":
             rows = rows.filter(deleted_at__isnull=True)
-        found = rows.filter(source_catalog_id=entry.id).first() or rows.filter(name__iexact=name).first()
+        found = rows.filter(source_catalog_id=entry.id).first()
+        if found is None:
+            same_name = Q()
+            for candidate in entry.all_names() | {name.strip().lower()}:
+                same_name |= Q(name__iexact=candidate)
+            found = rows.filter(same_name).first()
         if found is not None and found.source_catalog_id is None:
             type(found).objects.filter(pk=found.pk).update(source_catalog_id=entry.id)
         return found
@@ -160,6 +195,7 @@ class _Importer:
             branch_id=self.branch_id, name=name, description=description, sort_order=last + 1
         )
         MenuCategory.objects.filter(pk=category.pk).update(source_catalog_id=entry.id)
+        self._copy_image(category, entry, "menu_category")
         self.created["categories"] += 1
         return category
 
@@ -175,6 +211,7 @@ class _Importer:
             display_order=entry.sort_order,
         )
         Tag.objects.filter(pk=tag.pk).update(source_catalog_id=entry.id)
+        self._copy_image(tag, entry, "menu_tag")
         self.created["tags"] += 1
         return tag
 
@@ -214,6 +251,7 @@ class _Importer:
             calories=entry.calories, preparation_time=entry.preparation_time, tag_ids=tag_ids,
         )
         MenuItem.all_objects.filter(pk=item.pk).update(source_catalog_id=entry.id)
+        self._copy_image(item, entry, "menu_item")
         group_ids = [self.extra_group(g).id for g in entry.extra_groups.all() if g.is_active]
         if group_ids:
             MenuItemExtraGroupBusinessLogicLayer.assign_extra_groups_to_item(item.id, self.branch_id, group_ids)
@@ -255,7 +293,7 @@ def import_selection(*, user, branch_id, kind: str, ids, branch_ids=None, prices
 
     qs = model.objects.filter(pk__in=ids, is_active=True)
     if kind == "items":
-        qs = qs.select_related("category").prefetch_related("tags", "extra_groups")
+        qs = qs.select_related("category", "image_asset", "category__image_asset").prefetch_related("tags__image_asset", "extra_groups")
     entries = {str(e.id): e for e in qs}
     missing = [i for i in ids if i not in entries]
     if missing:
@@ -267,7 +305,7 @@ def import_selection(*, user, branch_id, kind: str, ids, branch_ids=None, prices
     skipped = {k: 0 for k in KINDS}
     for branch in branches:
         offered_types = branch.tenant.business_types or []
-        importer = _Importer(branch.id, language, kind)
+        importer = _Importer(branch, language, kind, user)
         for entry_id in ids:
             entry = entries[entry_id]
             if not entry.offered_to(offered_types):

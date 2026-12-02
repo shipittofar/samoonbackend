@@ -49,12 +49,28 @@ class CatalogEntry(models.Model):
         entry = (self.translations or {}).get(language or "") or {}
         return (entry.get("name") or self.name, entry.get("description") or self.description)
 
+    def all_names(self) -> set[str]:
+        """Lower-cased names in every language — a branch row with any of
+        them is the same thing (a hand-made "Latte" = the catalog's "لاته")."""
+        names = {self.name}
+        names.update((entry or {}).get("name") or "" for entry in (self.translations or {}).values())
+        return {n.strip().lower() for n in names if n and n.strip()}
+
     def offered_to(self, business_types) -> bool:
         mine = set(self.business_types or [])
         return not mine or not business_types or bool(mine & set(business_types))
 
 
+def _image_field():
+    return models.ForeignKey(
+        "uploads.UploadAsset", on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+        help_text="Picture (purpose catalog_image); owners get their own copy when they add the entry.",
+    )
+
+
 class CatalogCategory(CatalogEntry):
+    image_asset = _image_field()
+
     class Meta(CatalogEntry.Meta):
         db_table = "menu_catalog_category"
 
@@ -62,6 +78,7 @@ class CatalogCategory(CatalogEntry):
 class CatalogTag(CatalogEntry):
     icon = models.CharField(max_length=16, blank=True, default="")
     color = models.CharField(max_length=7, blank=True, default="")
+    image_asset = _image_field()
 
     class Meta(CatalogEntry.Meta):
         db_table = "menu_catalog_tag"
@@ -96,6 +113,7 @@ class CatalogItem(CatalogEntry):
     preparation_time = models.PositiveIntegerField(null=True, blank=True)
     tags = models.ManyToManyField(CatalogTag, blank=True, related_name="items")
     extra_groups = models.ManyToManyField(CatalogExtraGroup, blank=True, related_name="items")
+    image_asset = _image_field()
 
     class Meta(CatalogEntry.Meta):
         db_table = "menu_catalog_item"

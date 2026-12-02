@@ -1,6 +1,6 @@
 """Platform catalog: superusers build it, owners pick from it."""
 from django.core.cache import cache
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from access.tests.helpers import make_branch, make_tenant, make_user
@@ -10,7 +10,7 @@ from tenants.models import Tenant
 ADMIN = "/api/superadmin/catalog"
 
 
-class PlatformCatalogTests(TestCase):
+class CatalogTestBase(TestCase):
     def setUp(self):
         cache.clear()
         self.root = make_user(is_superuser=True, is_staff=True)
@@ -60,6 +60,8 @@ class PlatformCatalogTests(TestCase):
             f"/api/menu/branches/{self.branch.id}/catalog/import/", {"kind": kind, "ids": ids, **extra}, format="json"
         )
 
+
+class PlatformCatalogTests(CatalogTestBase):
     def test_only_superusers_edit_the_catalog(self):
         self.client.force_authenticate(self.owner)
         self.assertEqual(self.client.post(f"{ADMIN}/tags/", {"name": "x"}, format="json").status_code, 403)
@@ -137,3 +139,98 @@ class PlatformCatalogTests(TestCase):
         self.client.patch(f"{ADMIN}/tags/{self.veg['id']}/", {"is_active": False}, format="json")
         self.assertEqual(self.suggestions("tags"), [])
         self.assertEqual(self.add("tags", [self.veg["id"]]).status_code, 400)
+
+
+def _png():
+    import io
+
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (32, 32), (200, 120, 40)).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+@override_settings(CELERY_TASK_ALWAYS_EAGER=True, CELERY_TASK_EAGER_PROPAGATES=True)
+class CatalogImageTests(CatalogTestBase):
+    """Pictures: superusers upload them; owners get their own copy."""
+
+    def upload_catalog_picture(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        from uploads.models import UploadAsset
+        from uploads.object_store import save_bytes
+
+        blob = _png()
+        self.client.force_authenticate(self.root)
+        res = self.client.post("/api/uploads/initiate/", {
+            "purpose": "catalog_image", "filename": "latte.png", "mime_type": "image/png", "byte_size": len(blob),
+        }, format="json")
+        self.assertEqual(res.status_code, 201, res.content)
+        asset = UploadAsset.objects.get(pk=res.data["asset_id"])
+        save_bytes(asset.storage_key, SimpleUploadedFile("x.png", blob, content_type="image/png"), content_type="image/png", public=True)
+        done = self.client.post(f"/api/uploads/{asset.id}/complete/")
+        self.assertEqual(done.data["status"], "ready", done.content)
+        return asset.id
+
+    def test_only_superusers_upload_catalog_pictures(self):
+        self.client.force_authenticate(self.owner)
+        res = self.client.post("/api/uploads/initiate/", {
+            "purpose": "catalog_image", "filename": "x.png", "mime_type": "image/png", "byte_size": 100,
+        }, format="json")
+        self.assertEqual(res.status_code, 403)
+        self.client.force_authenticate(self.root)
+        res = self.client.post("/api/uploads/initiate/", {
+            "purpose": "catalog_image", "filename": "x.png", "mime_type": "image/png", "byte_size": 100,
+            "tenant_id": str(self.tenant.id),
+        }, format="json")
+        self.assertEqual(res.status_code, 400)
+
+    def test_owner_gets_an_own_copy_of_the_picture(self):
+        from uploads.models import UploadAsset
+
+        asset_id = self.upload_catalog_picture()
+        res = self.client.patch(f"{ADMIN}/items/{self.latte['id']}/", {"image_asset_id": str(asset_id)}, format="json")
+        self.assertEqual(res.status_code, 200, res.content)
+        self.assertTrue(res.json()["image_url"])
+        self.assertEqual(UploadAsset.objects.get(pk=asset_id).status, "attached")
+        self.assertTrue(self.suggestions("items")[0]["image_url"])
+
+        self.assertEqual(self.add("items", [self.latte["id"]]).status_code, 200)
+        item = MenuItem.all_objects.get(branch=self.branch, name="لاته")
+        copy = item.image_asset
+        self.assertIsNotNone(copy)
+        self.assertNotEqual(copy.id, asset_id)
+        self.assertEqual(str(copy.tenant_id), str(self.tenant.id))
+        self.assertEqual((copy.purpose, copy.status), ("menu_item", "attached"))
+        self.assertNotEqual(copy.storage_key, UploadAsset.objects.get(pk=asset_id).storage_key)
+        self.assertEqual(item.image.name, copy.public_key)
+
+        # Removing the picture from the library never touches the owner's copy.
+        self.client.force_authenticate(self.root)
+        self.client.patch(f"{ADMIN}/items/{self.latte['id']}/", {"image_asset_id": None}, format="json")
+        self.assertEqual(UploadAsset.objects.get(pk=asset_id).status, "detached")
+        copy.refresh_from_db()
+        self.assertEqual(copy.status, "attached")
+
+    def test_a_failed_copy_still_adds_the_item(self):
+        from unittest import mock
+
+        asset_id = self.upload_catalog_picture()
+        self.client.patch(f"{ADMIN}/items/{self.latte['id']}/", {"image_asset_id": str(asset_id)}, format="json")
+        with mock.patch("uploads.services.copy.open_object", side_effect=OSError("storage down")):
+            self.assertEqual(self.add("items", [self.latte["id"]]).status_code, 200)
+        item = MenuItem.all_objects.get(branch=self.branch, name="لاته")
+        self.assertIsNone(item.image_asset)
+
+
+class CrossLanguageDuplicateTests(CatalogTestBase):
+    def test_a_hand_made_row_in_another_language_counts_as_added(self):
+        category = MenuCategory.objects.create(branch=self.branch, name="Hot drinks")
+        MenuItem.all_objects.create(branch=self.branch, category=category, name="Latte", price=1)
+        latte = next(r for r in self.suggestions("items", language="fa") if r["id"] == self.latte["id"])
+        self.assertTrue(latte["already_added"])
+        res = self.add("items", [self.latte["id"]], language="fa").json()
+        self.assertEqual((res["created"]["items"], res["skipped"]["items"]), (0, 1))
+        self.assertEqual(res["created"]["categories"], 0)  # "Hot drinks" = "نوشیدنی گرم"
+        self.assertEqual(MenuCategory.objects.filter(branch=self.branch).count(), 1)
