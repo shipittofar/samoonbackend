@@ -73,17 +73,29 @@ def _branch_rows(kind: str, branch_id):
     return manager.filter(branch_id=branch_id)
 
 
+def with_relations(kind: str, qs):
+    if kind == "items":
+        return qs.select_related("category", "image_asset", "category__image_asset").prefetch_related(
+            "tags__image_asset", "extra_groups"
+        )
+    return qs
+
+
 def offered(kind: str, business_types) -> list:
     """Active entries of ``kind`` offered to these business types."""
-    qs = catalog_model(kind).objects.filter(is_active=True)
-    if kind == "items":
-        qs = qs.select_related("category", "image_asset", "category__image_asset").prefetch_related("tags__image_asset", "extra_groups")
+    qs = with_relations(kind, catalog_model(kind).objects.filter(is_active=True))
     return [entry for entry in qs if entry.offered_to(business_types)]
 
 
 def suggestions(*, kind: str, branch, language: str, search: str = "") -> list[dict]:
     """What the branch can add, each marked ``already_added`` when the branch
     has it (copied from this entry, or made by hand with the same name)."""
+    return describe(kind=kind, entries=offered(kind, branch.tenant.business_types or []), branch=branch,
+                    language=language, search=search)
+
+
+def describe(*, kind: str, entries, branch, language: str, search: str = "") -> list[dict]:
+    """Rows for the owner's lists, text in ``language``."""
     language = normalize_language(language)
     rows = _branch_rows(kind, branch.id)
     if kind == "items":
@@ -93,7 +105,7 @@ def suggestions(*, kind: str, branch, language: str, search: str = "") -> list[d
     needle = search.strip().lower()
 
     result = []
-    for entry in offered(kind, branch.tenant.business_types or []):
+    for entry in entries:
         name, description = entry.localized(language)
         if needle and needle not in name.lower() and needle not in entry.name.lower():
             continue
@@ -277,7 +289,9 @@ def _clean_prices(prices) -> dict[str, Decimal]:
 
 
 @transaction.atomic
-def import_selection(*, user, branch_id, kind: str, ids, branch_ids=None, prices=None, language="fa") -> dict:
+def import_selection(
+    *, user, branch_id, kind: str, ids, branch_ids=None, prices=None, language="fa", check_business_type=True
+) -> dict:
     """Copy the chosen entries into the branch (and any other ``branch_ids``
     the user may edit). Returns created / skipped counts per kind."""
     model = catalog_model(kind)
@@ -291,9 +305,7 @@ def import_selection(*, user, branch_id, kind: str, ids, branch_ids=None, prices
         raise ValidationError({"branch_ids": f"At most {MAX_BRANCHES} branches at a time."})
     branches = [assert_branch_menu_write(user, target) for target in targets]
 
-    qs = model.objects.filter(pk__in=ids, is_active=True)
-    if kind == "items":
-        qs = qs.select_related("category", "image_asset", "category__image_asset").prefetch_related("tags__image_asset", "extra_groups")
+    qs = with_relations(kind, model.objects.filter(pk__in=ids, is_active=True))
     entries = {str(e.id): e for e in qs}
     missing = [i for i in ids if i not in entries]
     if missing:
@@ -308,7 +320,7 @@ def import_selection(*, user, branch_id, kind: str, ids, branch_ids=None, prices
         importer = _Importer(branch, language, kind, user)
         for entry_id in ids:
             entry = entries[entry_id]
-            if not entry.offered_to(offered_types):
+            if check_business_type and not entry.offered_to(offered_types):
                 raise ValidationError({"ids": f"'{entry.name}' is not offered to this kind of business."})
             if kind == "items":
                 importer.item(entry, price_map.get(entry_id))

@@ -1,7 +1,6 @@
 from rest_framework import serializers
 
-from menu.models import MenuTemplate
-from menu.services.template_bll import validate_content
+from menu.models import CatalogItem, MenuTemplate
 from tenants.constants.business_type import BusinessType
 from tenants.models import BusinessRequest
 
@@ -41,23 +40,28 @@ class PlatformTenantListSerializer(serializers.Serializer):
 
 
 class MenuTemplateSerializer(serializers.ModelSerializer):
+    """A ready-made menu: a set of menu-library items (``item_ids``)."""
+
     business_type = serializers.ChoiceField(choices=BusinessType.choices)
-    category_count = serializers.SerializerMethodField()
+    item_ids = serializers.PrimaryKeyRelatedField(
+        source="catalog_items", many=True, queryset=CatalogItem.objects.all(), required=False
+    )
+    category_count = serializers.IntegerField(read_only=True)
     item_count = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = MenuTemplate
         fields = [
-            "id", "name", "description", "business_type", "is_active", "content",
+            "id", "name", "description", "business_type", "is_active", "item_ids",
             "category_count", "item_count", "created_at", "updated_at",
         ]
         read_only_fields = ["id", "created_at", "updated_at"]
 
-    def get_category_count(self, obj) -> int:
-        return len(obj.categories)
-
-    def validate_content(self, value):
-        return validate_content(value)
+    def validate_name(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("Name is required.")
+        return value
 
 
 class BusinessRequestSerializer(serializers.ModelSerializer):

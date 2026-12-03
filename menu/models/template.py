@@ -1,9 +1,14 @@
 """Ready-made menus that platform superusers prepare per business type.
 
-Owners see the templates for their business type in the console menu page
-and copy one into a branch with one click (categories + items); they then
-edit prices and details as usual. A template is never linked to a branch:
-applying it copies the content.
+A ready-made menu is a chosen set of menu-library items (menu.models.catalog);
+their library categories give it its sections. Owners see the menus for their
+business type in the console menu page, tick what they want, set prices and
+add them to one or more branches. Applying copies the items (with their
+categories, tags, option groups and pictures) exactly like "Suggestions";
+nothing stays linked to the template.
+
+``content`` is the old self-contained JSON form, kept only as a record: the
+migration that introduced ``catalog_items`` turned it into library entries.
 """
 import uuid
 
@@ -19,8 +24,11 @@ class MenuTemplate(models.Model):
     description = models.TextField(blank=True, default="")
     business_type = models.CharField(max_length=30, choices=BusinessType.choices, db_index=True)
     is_active = models.BooleanField(default=True, help_text="Only active templates are offered to owners.")
-    # {"categories": [{"name", "description", "items": [{"name", "description",
-    #   "price", "preparation_time", "calories"}]}]}  (validated by the API)
+    catalog_items = models.ManyToManyField(
+        "menu.CatalogItem", blank=True, related_name="templates",
+        help_text="Menu-library items in this ready-made menu.",
+    )
+    # Legacy (before the menu library): {"categories": [{"name", "items": [...]}]}.
     content = models.JSONField(default=dict, blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
@@ -36,9 +44,9 @@ class MenuTemplate(models.Model):
         return f"{self.name} ({self.get_business_type_display()})"
 
     @property
-    def categories(self) -> list[dict]:
-        return list((self.content or {}).get("categories") or [])
+    def item_count(self) -> int:
+        return self.catalog_items.count()
 
     @property
-    def item_count(self) -> int:
-        return sum(len(c.get("items") or []) for c in self.categories)
+    def category_count(self) -> int:
+        return self.catalog_items.values("category_id").distinct().count()

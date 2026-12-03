@@ -3,10 +3,14 @@ from django.test import TestCase
 from rest_framework.test import APIClient
 
 from access.tests.helpers import make_branch, make_tenant, make_user
-from menu.models import MenuItem, MenuTemplate
+from menu.models import CatalogCategory, CatalogItem, MenuItem, MenuTemplate
 from tenants.models import BusinessRequest, Tenant
 
-CONTENT = {"categories": [{"name": "Coffee", "items": [{"name": "Latte", "price": "3.5"}]}]}
+
+
+def latte_in_library():
+    coffee = CatalogCategory.objects.create(name="Coffee")
+    return CatalogItem.objects.create(name="Latte", category=coffee, suggested_price="3.5")
 
 
 class SuperadminFlowTests(TestCase):
@@ -73,15 +77,17 @@ class SuperadminFlowTests(TestCase):
         Tenant.objects.filter(pk=tenant.pk).update(business_types=["cafe"])
         branch = make_branch(tenant)
         self.client.force_authenticate(self.root)
+        latte = latte_in_library()
         t = self.client.post("/api/superadmin/menu-templates/", {
-            "name": "Basic cafe", "business_type": "cafe", "content": CONTENT}, format="json")
+            "name": "Basic cafe", "business_type": "cafe", "item_ids": [str(latte.id)]}, format="json")
         self.assertEqual(t.status_code, 201, t.content)
+        self.assertEqual((t.json()["item_count"], t.json()["category_count"]), (1, 1))
         self.client.force_authenticate(owner_user)
         listed = self.client.get(f"/api/menu/branches/{branch.id}/templates/").json()
         self.assertEqual(len(listed), 1)
         url = f"/api/menu/branches/{branch.id}/templates/{t.json()['id']}/apply/"
-        self.assertEqual(self.client.post(url).json()["created_items"], 1)
-        self.assertEqual(self.client.post(url).json()["skipped_items"], 1)
+        self.assertEqual(self.client.post(url).json()["created"]["items"], 1)
+        self.assertEqual(self.client.post(url).json()["skipped"]["items"], 1)
         self.assertEqual(MenuItem.all_objects.filter(branch=branch, name="Latte").count(), 1)
 
 
@@ -133,10 +139,10 @@ class SuperadminRulesTests(TestCase):
     def test_template_content_is_validated_and_others_cannot_apply(self):
         self.client.force_authenticate(self.root)
         bad = self.client.post("/api/superadmin/menu-templates/", {
-            "name": "Bad", "business_type": "cafe",
-            "content": {"categories": [{"name": "A", "items": [{"name": "X", "price": "abc"}]}]}}, format="json")
+            "name": "Bad", "business_type": "cafe", "item_ids": ["00000000-0000-0000-0000-000000000000"]}, format="json")
         self.assertEqual(bad.status_code, 400)
-        template = MenuTemplate.objects.create(name="T", business_type="cafe", content=CONTENT)
+        template = MenuTemplate.objects.create(name="T", business_type="cafe")
+        template.catalog_items.add(latte_in_library())
         _, tenant = make_tenant()
         branch = make_branch(tenant)
         stranger = make_user()
