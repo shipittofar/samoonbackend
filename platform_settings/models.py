@@ -87,3 +87,6 @@ class TenantConfigOverride(models.Model):
 
     def __str__(self) -> str:
         return f"{self.tenant_id}: {self.field_id}"
+
+
+from .presets import PlatformPreset  # noqa: E402,F401  (ready-made settings for owners)

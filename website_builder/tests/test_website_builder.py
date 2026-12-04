@@ -100,6 +100,7 @@ def make_branch(tenant, **kwargs):
     return Branch.objects.create(tenant=tenant, **defaults)
 
 
+@override_settings(WEBSITE_BUILDER_LOCKED=False)  # tests the parked builder itself
 class WebsiteBuilderLayoutAPITests(TestCase):
     def setUp(self):
         self.client = APIClient()
@@ -184,6 +185,7 @@ class WebsiteBuilderLayoutAPITests(TestCase):
         self.assertEqual(layout.layout_data["navItems"][1]["label"], "Our Reviews")
 
 
+@override_settings(WEBSITE_BUILDER_LOCKED=False)  # tests the parked builder itself
 class WebsiteBuilderBranchOverridesAPITests(TestCase):
     def setUp(self):
         self.client = APIClient()
@@ -246,6 +248,7 @@ class WebsiteBuilderBranchOverridesAPITests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
 
+@override_settings(WEBSITE_BUILDER_LOCKED=False)  # tests the parked builder itself
 @override_settings(
     STORAGES={
         "default": {

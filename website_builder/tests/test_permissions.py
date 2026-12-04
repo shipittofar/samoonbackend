@@ -75,6 +75,7 @@ def make_staff_assignment(*, user, tenant, role_slug="manager"):
     return membership
 
 
+@override_settings(WEBSITE_BUILDER_LOCKED=False)  # tests the parked builder itself
 class WebsiteBuilderOwnerPermissionTests(TestCase):
     def setUp(self):
         self.client = APIClient()
@@ -137,6 +138,7 @@ class WebsiteBuilderOwnerPermissionTests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
 
+@override_settings(WEBSITE_BUILDER_LOCKED=False)  # tests the parked builder itself
 class WebsiteBuilderStaffPermissionTests(TestCase):
     def setUp(self):
         self.client = APIClient()
@@ -176,6 +178,7 @@ class WebsiteBuilderStaffPermissionTests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
 
+@override_settings(WEBSITE_BUILDER_LOCKED=False)  # tests the parked builder itself
 class WebsiteBuilderUnauthorizedStaffTests(TestCase):
     def setUp(self):
         self.client = APIClient()
@@ -247,3 +250,27 @@ class WebsiteLayoutPublicAccessTests(TestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+
+class WebsiteBuilderLockedTests(TestCase):
+    """Parked (settings.WEBSITE_BUILDER_LOCKED, on by default): the public site
+    still reads layouts, but even the owner cannot save, override or upload."""
+
+    def setUp(self):
+        self.client = APIClient()
+        self.owner_user, self.tenant = make_tenant_with_owner()
+        self.branch = make_branch(self.tenant)
+        self.client.force_authenticate(user=self.owner_user)
+        self.layout_url = LAYOUT_URL.format(tenant_id=self.tenant.id)
+
+    def test_reads_work_and_writes_are_refused(self):
+        self.assertEqual(self.client.get(self.layout_url).status_code, status.HTTP_200_OK)
+        put = self.client.put(self.layout_url, copy.deepcopy(FULL_LAYOUT_PAYLOAD), format="json")
+        self.assertEqual(put.status_code, status.HTTP_403_FORBIDDEN)
+        overrides = OVERRIDES_URL.format(tenant_id=self.tenant.id, branch_id=self.branch.id)
+        self.assertEqual(self.client.put(overrides, {"heroHeadline": "x"}, format="json").status_code, status.HTTP_403_FORBIDDEN)
+        media = MEDIA_URL.format(tenant_id=self.tenant.id)
+        self.assertEqual(self.client.post(media, {}, format="multipart").status_code, status.HTTP_403_FORBIDDEN)
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.get(self.layout_url).status_code, status.HTTP_200_OK)
+

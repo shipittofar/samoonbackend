@@ -22,3 +22,13 @@ class PlatformSettingChangeAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+
+from .presets import PlatformPreset  # noqa: E402
+
+
+@admin.register(PlatformPreset)
+class PlatformPresetAdmin(admin.ModelAdmin):
+    list_display = ("name", "kind", "is_active", "sort_order", "updated_at")
+    list_filter = ("kind", "is_active")
+    search_fields = ("name",)

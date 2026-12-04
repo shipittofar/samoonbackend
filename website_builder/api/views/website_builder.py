@@ -1,3 +1,5 @@
+from django.conf import settings
+from rest_framework.exceptions import PermissionDenied
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -18,6 +20,13 @@ website_bll = WebsiteBuilderBusinessLogicLayer()
 
 
 class WebsiteBuilderPermissionMixin:
+    def initial(self, request, *args, **kwargs):
+        super().initial(request, *args, **kwargs)
+        # Parked until its own phase: reading keeps the public site working,
+        # but nothing can be saved or uploaded (settings.WEBSITE_BUILDER_LOCKED).
+        if request.method not in ("GET", "HEAD", "OPTIONS") and getattr(settings, "WEBSITE_BUILDER_LOCKED", True):
+            raise PermissionDenied("The website builder is not available yet.")
+
     def get_permissions(self):
         method = getattr(self.request, "method", None)
         if method == "GET":

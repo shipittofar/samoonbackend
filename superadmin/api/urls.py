@@ -1,6 +1,7 @@
 from django.urls import path
 
 from menu.api.views.catalog import CatalogDetailView, CatalogListCreateView
+from platform_settings.api.presets import PresetDetailView, PresetListCreateView
 
 from . import views
 
@@ -31,4 +32,7 @@ urlpatterns = [
     # Platform catalog (kind: categories | items | tags | extra-groups)
     path("catalog/<str:kind>/", CatalogListCreateView.as_view(), name="catalog-list"),
     path("catalog/<str:kind>/<uuid:entry_id>/", CatalogDetailView.as_view(), name="catalog-detail"),
+    # Ready-made settings (kind: working_hours | reservation_rules | website_layout)
+    path("presets/<str:kind>/", PresetListCreateView.as_view(), name="preset-list"),
+    path("presets/<str:kind>/<uuid:preset_id>/", PresetDetailView.as_view(), name="preset-detail"),
 ]

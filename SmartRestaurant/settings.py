@@ -117,6 +117,12 @@ if _bool_setting("DJANGO_TRUST_PROXY_HTTPS", True):
 # HTTPS, even on a bare IP with a self-signed certificate). The installer
 # writes DJANGO_SECURE_COOKIES=True; False exists only for local HTTP testing.
 SECURE_COOKIES = _bool_setting("DJANGO_SECURE_COOKIES", not DEBUG)
+
+# Parked features: built, but locked until their own phase. The website builder
+# (owners designing their public page) only serves reads so public sites keep
+# working; saving, branch overrides, media upload and website-design presets are
+# refused. Matches LOCKED_FEATURES in the frontend (src/config/locked-features.ts).
+WEBSITE_BUILDER_LOCKED = _bool_setting("WEBSITE_BUILDER_LOCKED", True)
 CSRF_COOKIE_SECURE = SECURE_COOKIES
 SESSION_COOKIE_SECURE = SECURE_COOKIES
 CSRF_COOKIE_SAMESITE = "Lax"
