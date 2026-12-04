@@ -9,10 +9,12 @@ Owners:      /api/menu/branches/<branch>/catalog/<kind>/  suggestions for this b
 from __future__ import annotations
 
 from django.db.models import ProtectedError
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -22,7 +24,7 @@ from menu.authorization.branch_menu import (
     RequireBranchMenuManagePermission,
     RequireBranchMenuViewPermission,
 )
-from menu.services import catalog_bll
+from menu.services import catalog_bll, catalog_csv
 from superadmin.api.permissions import IsPlatformSuperuser
 from tenants.models import Branch
 
@@ -122,3 +124,41 @@ class BranchCatalogImportView(APIView):
             language=body.get("language") or request.headers.get("Accept-Language", ""),
         )
         return Response(result, status=status.HTTP_200_OK)
+
+
+@extend_schema(
+    tags=["Superadmin - Catalog"],
+    summary="Check or import a CSV of library entries",
+    description=(
+        "multipart: file, dry_run (default true), on_existing (skip | update). A dry run reports "
+        "every row as create / update / skip / error; an import with any error is refused."
+    ),
+)
+class CatalogCsvImportView(APIView):
+    permission_classes = SUPERUSER
+    parser_classes = (MultiPartParser, FormParser)
+
+    def post(self, request, kind):
+        upload = request.FILES.get("file")
+        if upload is None:
+            raise ValidationError({"file": "Choose a CSV file."})
+        report = catalog_csv.check(
+            kind=kind, raw=upload.read(), on_existing=request.data.get("on_existing") or "skip"
+        )
+        if str(request.data.get("dry_run", "true")).lower() in ("1", "true", "yes"):
+            return Response(catalog_csv.public(report))
+        result = catalog_csv.apply(report=report, user=request.user)
+        return Response({**catalog_csv.public(report), "result": result})
+
+
+@extend_schema(tags=["Superadmin - Catalog"], summary="Download library entries (or ?template=1) as CSV")
+class CatalogCsvExportView(APIView):
+    permission_classes = SUPERUSER
+
+    def get(self, request, kind):
+        template = request.query_params.get("template") in ("1", "true")
+        body = catalog_csv.template(kind) if template else catalog_csv.export(kind)
+        name = f"menu-library-{kind}{'-template' if template else ''}.csv"
+        response = HttpResponse(body, content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = f'attachment; filename="{name}"'
+        return response

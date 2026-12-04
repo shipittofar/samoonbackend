@@ -1,6 +1,11 @@
 from django.urls import path
 
-from menu.api.views.catalog import CatalogDetailView, CatalogListCreateView
+from menu.api.views.catalog import (
+    CatalogCsvExportView,
+    CatalogCsvImportView,
+    CatalogDetailView,
+    CatalogListCreateView,
+)
 from platform_settings.api.presets import PresetDetailView, PresetListCreateView
 
 from . import views
@@ -30,6 +35,8 @@ urlpatterns = [
         name="menu-template-detail",
     ),
     # Platform catalog (kind: categories | items | tags | extra-groups)
+    path("catalog/<str:kind>/import/", CatalogCsvImportView.as_view(), name="catalog-csv-import"),
+    path("catalog/<str:kind>/export/", CatalogCsvExportView.as_view(), name="catalog-csv-export"),
     path("catalog/<str:kind>/", CatalogListCreateView.as_view(), name="catalog-list"),
     path("catalog/<str:kind>/<uuid:entry_id>/", CatalogDetailView.as_view(), name="catalog-detail"),
     # Ready-made settings (kind: working_hours | reservation_rules | website_layout)
