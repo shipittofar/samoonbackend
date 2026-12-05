@@ -287,6 +287,10 @@ def write_review(*, user, tenant_id, data: dict) -> tuple[Review, bool]:
     review.order = order or review.order
     review.save()
     refresh_item_rating(item_id)
+    if created:  # editing a review does not notify again
+        from notifications import events
+
+        events.review_created(review)
     return review, created
 
 
@@ -310,12 +314,17 @@ def reply(*, user, tenant_id, review_id, text: str | None) -> Review:
             raise ValidationError({"text": "Write a reply."})
         if len(text) > MAX_COMMENT:
             raise ValidationError({"text": f"At most {MAX_COMMENT} characters."})
-        if review.reply_text:
-            review.reply_updated_at = now
-        else:
+        first_reply = not review.reply_text
+        if first_reply:
             review.replied_at = now
+        else:
+            review.reply_updated_at = now
         review.reply_text, review.reply_by = text, user
     review.save()
+    if text is not None and first_reply:  # the customer hears once, not on every edit
+        from notifications import events
+
+        events.review_replied(review)
     return review
 
 

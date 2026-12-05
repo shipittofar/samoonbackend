@@ -5,7 +5,7 @@ the action themselves (another tab), never stored, and carries only topic
 names. The page refetches those over the normal, permission-checked API.
 
 Topics: session (account type, businesses, roles), orders, reservations,
-wallet, settlement, business_requests.
+wallet, settlement, business_requests, reviews.
 """
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ _PREFIX_TOPICS = (
     ("settlement_", ("settlement",)),
     ("business_request_", ("session", "business_requests")),
     ("staff_", ("session",)),
+    ("review_", ("reviews",)),
 )
 
 

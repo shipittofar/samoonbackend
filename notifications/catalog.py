@@ -10,7 +10,7 @@ DEFAULT_LANGUAGE = "fa"
 
 CATEGORIES = (
     "order", "reservation", "staff", "branch", "promotion", "tenant",
-    "vendor", "loyalty", "payment", "system", "audit",
+    "vendor", "loyalty", "payment", "system", "audit", "review",
 )
 
 
@@ -153,6 +153,35 @@ TYPES: dict[str, NotificationType] = {
             "fa": "یادآوری: رزرو شما در {branch} برای {party_size} نفر، {when}",
             "en": "Reminder: your booking at {branch} for {party_size}, {when}",
             "ar": "تذكير: حجزك في {branch} لـ {party_size} أشخاص، {when}",
+        },
+    ),
+    # ── Reviews ───────────────────────────────────────────────────────────
+    "review_created": NotificationType(
+        category="review", priority="normal", link_type="review",
+        title={"fa": "نظر تازه", "en": "New review", "ar": "تقييم جديد"},
+        message={
+            "fa": "{customer} به {place} {rating} ستاره داد: {excerpt}",
+            "en": "{customer} gave {place} {rating} stars: {excerpt}",
+            "ar": "منح {customer} {place} {rating} نجوم: {excerpt}",
+        },
+    ),
+    # 1–2 stars: raised so it is seen (and answered) sooner.
+    "review_low_rating": NotificationType(
+        category="review", priority="high", link_type="review",
+        title={"fa": "نظر کم‌امتیاز", "en": "Low rating", "ar": "تقييم منخفض"},
+        message={
+            "fa": "{customer} به {place} فقط {rating} ستاره داد: {excerpt}",
+            "en": "{customer} gave {place} only {rating} stars: {excerpt}",
+            "ar": "منح {customer} {place} {rating} نجوم فقط: {excerpt}",
+        },
+    ),
+    "review_replied": NotificationType(
+        category="review", priority="normal", link_type="tenant",
+        title={"fa": "پاسخ به نظر شما", "en": "Reply to your review", "ar": "رد على تقييمك"},
+        message={
+            "fa": "{business} به نظر شما پاسخ داد: {excerpt}",
+            "en": "{business} replied to your review: {excerpt}",
+            "ar": "ردّ {business} على تقييمك: {excerpt}",
         },
     ),
     # ── Business registration ─────────────────────────────────────────────

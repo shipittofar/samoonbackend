@@ -13,6 +13,8 @@ logger = logging.getLogger(__name__)
 
 ORDER_STAFF_PERMISSIONS = ("orders.view", "orders.manage")
 RESERVATION_STAFF_PERMISSIONS = ("reservations.view", "reservations.manage")
+REVIEW_STAFF_PERMISSIONS = ("reviews.view", "reviews.manage")
+LOW_RATING = 2
 
 
 def _safe(fn):
@@ -348,3 +350,55 @@ def wallet_transaction(tx) -> None:
             link_id=getattr(order, "id", "") or tx.id,
             link_href=f"/order/{order.id}/track" if order else "/dashboard/wallet",
         )
+
+
+# ── Reviews ──────────────────────────────────────────────────────────────────
+
+
+def _excerpt(text: str, limit: int = 80) -> str:
+    text = " ".join((text or "").split())
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
+@_safe
+def review_created(review) -> None:
+    """Staff who see reviews: a customer reviewed the business (1–2 stars raised)."""
+    tenant = review.tenant
+    place = review.branch.name if review.branch_id else tenant.name
+    if review.menu_item_id:
+        place = f"{review.menu_item.name} ({place})"
+    notify(
+        recipients=tenant_staff_with(tenant, REVIEW_STAFF_PERMISSIONS, branch=review.branch),
+        type_="review_low_rating" if review.rating <= LOW_RATING else "review_created",
+        tenant=tenant,
+        branch=review.branch,
+        actor=review.customer,
+        data={
+            "review_id": str(review.id),
+            "customer": _person(review.customer, "—"),
+            "place": place,
+            "rating": review.rating,
+            "excerpt": _excerpt(review.comment) or "—",
+        },
+        link_id=review.id,
+        link_href="/console/reviews",
+    )
+
+
+@_safe
+def review_replied(review) -> None:
+    """The customer: the business answered their review."""
+    tenant = review.tenant
+    notify(
+        recipients=[review.customer],
+        type_="review_replied",
+        tenant=None,
+        data={
+            "review_id": str(review.id),
+            "tenant_id": str(tenant.id),
+            "business": tenant.name,
+            "excerpt": _excerpt(review.reply_text),
+        },
+        link_id=review.id,
+        link_href=f"/{tenant.slug}" if tenant.slug else "",
+    )
