@@ -14,13 +14,23 @@ from rest_framework.exceptions import NotFound, PermissionDenied, ValidationErro
 from menu.models import MenuItem
 from orders.models import Order
 from reservations.models import Reservation
-from reviews.models import ExternalPlatform, ExternalReviewLink, Review, ReviewHelpfulVote, ReviewStatus, VisitType
+from reviews.models import (
+    ExternalPlatform,
+    ExternalReviewLink,
+    Review,
+    ReviewHelpfulVote,
+    ReviewPhoto,
+    ReviewStatus,
+    VisitType,
+)
 from tenants.models import Branch, Tenant
 
 FINISHED_ORDER = ("served", "delivered", "completed")
 FINISHED_RESERVATION = ("seated", "completed")
 MAX_COMMENT = 2000
 MAX_EXTERNAL_LINKS = 12
+MAX_PHOTOS = 4
+PHOTO_PURPOSE = "review_photo"
 
 
 # ── who may do what ─────────────────────────────────────────────────────────
@@ -62,7 +72,32 @@ def _name(user) -> str:
     return "Customer"
 
 
-def review_dict(review: Review) -> dict:
+def _storage_url(key: str | None) -> str | None:
+    if not key:
+        return None
+    from django.core.files.storage import default_storage
+
+    try:
+        return default_storage.url(key)
+    except Exception:  # noqa: BLE001 — a missing picture never breaks the list
+        return None
+
+
+def photo_dict(photo: ReviewPhoto) -> dict | None:
+    asset = photo.asset
+    if asset is None:
+        return None
+    variants = asset.variant_keys or {}
+    return {
+        "id": str(photo.id),
+        "url": _storage_url(asset.public_key),
+        "thumbnailUrl": _storage_url(variants.get("thumbnail") or asset.public_key),
+        "hidden": photo.hidden,
+    }
+
+
+def review_dict(review: Review, *, manage: bool = False) -> dict:
+    """``manage``: also the photos the business hid (for the console)."""
     out = {
         "id": str(review.id),
         "tenantId": str(review.tenant_id),
@@ -74,6 +109,7 @@ def review_dict(review: Review) -> dict:
         "title": review.title,
         "comment": review.comment,
         "images": [],
+        "photos": [],
         "visitDate": review.visit_date.isoformat() if review.visit_date else None,
         "visitType": review.visit_type or None,
         "created_at": review.created_at.isoformat(),
@@ -84,6 +120,12 @@ def review_dict(review: Review) -> dict:
         "language": review.language or None,
         "pinned": review.pinned,
     }
+    for photo in review.photos.all():
+        row = photo_dict(photo)
+        if row and row["url"] and (manage or not photo.hidden):
+            out["photos"].append(row)
+            if not photo.hidden:
+                out["images"].append(row["url"])
     if review.reply_text:
         out["ownerReply"] = {
             "id": f"reply-{review.id}",
@@ -159,9 +201,10 @@ def list_reviews(*, tenant_id, user, params) -> dict:
     """Published reviews for everyone; ?status=all (or one status) for those
     who may manage reviews (moderation queue)."""
     tenant_qs = Review.objects.filter(tenant_id=tenant_id)
-    qs = tenant_qs.select_related("customer", "tenant")
+    qs = tenant_qs.select_related("customer", "tenant").prefetch_related("photos__asset")
     wanted = params.get("status", "")
-    if wanted and can(user, tenant_id, "reviews.view"):
+    manage = can(user, tenant_id, "reviews.view")
+    if wanted and manage:
         if wanted != "all":
             qs = qs.filter(status=wanted)
     else:
@@ -173,7 +216,7 @@ def list_reviews(*, tenant_id, user, params) -> dict:
     if params.get("verified") in ("true", "1"):
         qs = qs.filter(verified_visit=True)
     if params.get("with_photos") in ("true", "1"):
-        qs = qs.none()  # photos are not supported yet
+        qs = qs.filter(photos__hidden=False, photos__asset__isnull=False).distinct()
     if params.get("language"):
         qs = qs.filter(language=params["language"])
     if params.get("rating"):
@@ -190,7 +233,7 @@ def list_reviews(*, tenant_id, user, params) -> dict:
     total = qs.count()
     breakdown_qs = tenant_qs.filter(branch_id=params["branch_id"]) if params.get("branch_id") else tenant_qs
     return {
-        "reviews": [review_dict(r) for r in qs[offset:offset + size]],
+        "reviews": [review_dict(r, manage=manage) for r in qs[offset:offset + size]],
         "total": total,
         "breakdown": breakdown(breakdown_qs),
     }
@@ -286,12 +329,50 @@ def write_review(*, user, tenant_id, data: dict) -> tuple[Review, bool]:
     review.verified_visit = verified
     review.order = order or review.order
     review.save()
+    photo_ids = data.get("photoAssetIds", data.get("photo_asset_ids"))
+    if photo_ids is not None or created:
+        set_photos(review=review, user=user, asset_ids=photo_ids or [])
     refresh_item_rating(item_id)
     if created:  # editing a review does not notify again
         from notifications import events
 
         events.review_created(review)
     return review, created
+
+
+def set_photos(*, review: Review, user, asset_ids) -> None:
+    """Make the review's photos exactly ``asset_ids`` (the customer's own
+    review_photo uploads, in this order, at most MAX_PHOTOS)."""
+    from uploads.services.attach import _mark, detach_asset, get_ready_asset
+    from uploads.state import UploadAssetStatus
+
+    if not isinstance(asset_ids, (list, tuple)):
+        raise ValidationError({"photoAssetIds": "Send a list of uploaded photos."})
+    ids = list(dict.fromkeys(str(i) for i in asset_ids))
+    if len(ids) > MAX_PHOTOS:
+        raise ValidationError({"photoAssetIds": f"At most {MAX_PHOTOS} photos."})
+    current = {str(p.asset_id): p for p in review.photos.select_related("asset") if p.asset_id}
+    for order, asset_id in enumerate(ids):
+        if asset_id in current:
+            photo = current.pop(asset_id)
+            if photo.sort_order != order:
+                ReviewPhoto.objects.filter(pk=photo.pk).update(sort_order=order)
+            continue
+        asset = get_ready_asset(asset_id=asset_id, user=user, purpose=PHOTO_PURPOSE)
+        photo = ReviewPhoto.objects.create(review=review, asset=asset, sort_order=order)
+        _mark(asset, UploadAssetStatus.ATTACHED, attached_to_type="reviews.ReviewPhoto", attached_to_id=str(photo.id))
+    for photo in current.values():  # left out: removed
+        detach_asset(photo.asset)
+        photo.delete()
+
+
+def hide_photo(*, user, tenant_id, review_id, photo_id, hidden: bool) -> Review:
+    require(user, tenant_id, "reviews.manage")
+    review = _review(tenant_id, review_id)
+    updated = ReviewPhoto.objects.filter(pk=photo_id, review=review).update(hidden=bool(hidden))
+    if not updated:
+        raise NotFound("Photo not found.")
+    return review
 
 
 def _review(tenant_id, review_id) -> Review:

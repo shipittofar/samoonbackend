@@ -3,7 +3,8 @@
 Business (``/api/tenants/<tenant>/reviews/``):
   GET   ./                     published reviews + rating breakdown (anyone);
                                ?status=all|hidden|spam for those with reviews.view
-  POST  ./                     write or update my review (signed-in customers)
+  POST  ./                     write or update my review (signed-in customers);
+                               photoAssetIds: up to 4 of my review_photo uploads
   GET   ./rating/              rating breakdown
   GET   ./analytics/           numbers for the console (reviews.view)
   GET   ./external/            links to reviews on other sites (anyone)
@@ -11,6 +12,7 @@ Business (``/api/tenants/<tenant>/reviews/``):
   POST|PATCH|DELETE ./<id>/reply/   the business's public reply (reviews.manage)
   POST  ./<id>/helpful/        "this helped me" (signed in, once per person)
   PATCH ./<id>/moderate/       {status: published|hidden|spam, pinned} (reviews.manage)
+  PATCH ./<id>/photos/<photo>/ {hidden} one photo (reviews.manage)
 Branch: GET /api/tenants/<tenant>/branches/<branch>/reviews/rating/
 Menu item: GET /api/menu/items/<item>/reviews/ ; POST /api/reviews/ {menu_item_id, rating, comment}
 """
@@ -92,13 +94,13 @@ class ReviewReplyView(APIView):
 
     def post(self, request, tenant_id, review_id):
         review = services.reply(user=request.user, tenant_id=tenant_id, review_id=review_id, text=str(request.data.get("text") or ""))
-        return Response(services.review_dict(review))
+        return Response(services.review_dict(review, manage=True))
 
     patch = post
 
     def delete(self, request, tenant_id, review_id):
         review = services.reply(user=request.user, tenant_id=tenant_id, review_id=review_id, text=None)
-        return Response(services.review_dict(review))
+        return Response(services.review_dict(review, manage=True))
 
 
 @extend_schema(tags=TAGS, summary="Mark a review as helpful (once per person)")
@@ -119,7 +121,19 @@ class ReviewModerateView(APIView):
             user=request.user, tenant_id=tenant_id, review_id=review_id,
             status=request.data.get("status"), pinned=None if pinned is None else bool(pinned),
         )
-        return Response(services.review_dict(review))
+        return Response(services.review_dict(review, manage=True))
+
+
+@extend_schema(tags=TAGS, summary="Hide or show one photo of a review")
+class ReviewPhotoView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, tenant_id, review_id, photo_id):
+        review = services.hide_photo(
+            user=request.user, tenant_id=tenant_id, review_id=review_id, photo_id=photo_id,
+            hidden=bool(request.data.get("hidden", True)),
+        )
+        return Response(services.review_dict(review, manage=True))
 
 
 @extend_schema(tags=TAGS, summary="Links to the business's reviews on other sites")

@@ -78,6 +78,22 @@ class ReviewHelpfulVote(models.Model):
         constraints = [models.UniqueConstraint(fields=["review", "user"], name="review_helpful_once_per_user")]
 
 
+class ReviewPhoto(models.Model):
+    """A photo the customer added to their review (upload purpose review_photo).
+    The business may hide one photo without hiding the whole review."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    review = models.ForeignKey(Review, on_delete=models.CASCADE, related_name="photos")
+    asset = models.ForeignKey("uploads.UploadAsset", on_delete=models.SET_NULL, null=True, related_name="+")
+    hidden = models.BooleanField(default=False)
+    sort_order = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "review_photo"
+        ordering = ["sort_order", "created_at"]
+
+
 class ExternalPlatform(models.TextChoices):
     GOOGLE = "google", "Google Maps"
     TRIPADVISOR = "tripadvisor", "TripAdvisor"

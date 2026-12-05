@@ -53,6 +53,14 @@ PURPOSE_REGISTRY: dict[str, PurposePolicy] = {
         authz="self",
         **_IMAGE_POLICY,
     ),
+    # A customer's photo on their review: their own upload (no tenant), up to 5 MB.
+    "review_photo": PurposePolicy(
+        purpose="review_photo",
+        tenant_required=False,
+        permission_slug=None,
+        authz="self",
+        **{**_IMAGE_POLICY, "max_bytes": 5 * 1024 * 1024},
+    ),
     "tenant_logo": PurposePolicy(
         purpose="tenant_logo",
         tenant_required=True,

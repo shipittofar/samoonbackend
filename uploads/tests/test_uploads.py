@@ -236,6 +236,7 @@ class UploadApiTests(TestCase):
         self.assertEqual(orphan.status, UploadAssetStatus.EXPIRED)
         self.assertEqual(attached.status, UploadAssetStatus.ATTACHED)
 
+    @override_settings(WEBSITE_BUILDER_LOCKED=False)  # saving is locked by default; this checks the safety rule
     def test_website_rejects_data_url(self):
         payload = {
             "sections": [],
@@ -253,6 +254,7 @@ class UploadApiTests(TestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
+    @override_settings(WEBSITE_BUILDER_LOCKED=False)
     def test_website_unsafe_file_rejected(self):
         response = self.client.post(
             f"/api/tenants/{self.tenant.id}/website/media/",
