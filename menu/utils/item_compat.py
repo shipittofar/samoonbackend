@@ -24,14 +24,14 @@ def compute_is_new(created_at) -> bool:
     return created_at >= timezone.now() - timedelta(days=IS_NEW_DAYS)
 
 
-def compute_rating() -> Decimal:
-    """Placeholder until per-item review aggregation exists."""
-    return Decimal("0.00")
+def compute_rating(item=None) -> Decimal:
+    """Average of the item's published customer reviews (reviews app); 0 without any."""
+    return Decimal(str(getattr(item, "rating_average", None) or "0.00")).quantize(Decimal("0.01"))
 
 
-def compute_rating_count() -> int:
-    """Placeholder until per-item review aggregation exists."""
-    return 0
+def compute_rating_count(item=None) -> int:
+    """How many published customer reviews the item has."""
+    return int(getattr(item, "rating_count", 0) or 0)
 
 
 def build_nutritional_info(calories):

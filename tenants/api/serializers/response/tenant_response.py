@@ -246,7 +246,12 @@ class TenantResponseSerializer(serializers.Serializer):
         if not isinstance(raw, dict):
             raw = {}
         if self.context.get("public_settings"):
-            return project_public_tenant_settings(raw)
+            public = project_public_tenant_settings(raw)
+            if isinstance(public.get("marketplace"), dict):
+                from reviews.services import with_real_rating
+
+                public["marketplace"] = with_real_rating(public["marketplace"], obj.id)
+            return public
         return project_owner_tenant_settings(raw)
 
     def get_qr(self, obj):
@@ -293,7 +298,12 @@ class PublicTenantResponseSerializer(serializers.Serializer):
     qr = serializers.SerializerMethodField()
 
     def get_settings(self, obj):
-        return project_public_tenant_settings(getattr(obj, "settings", None) or {})
+        public = project_public_tenant_settings(getattr(obj, "settings", None) or {})
+        if isinstance(public.get("marketplace"), dict):
+            from reviews.services import with_real_rating
+
+            public["marketplace"] = with_real_rating(public["marketplace"], obj.id)
+        return public
 
     def get_qr(self, obj):
         return serialize_qr(obj, self.context.get("request"))

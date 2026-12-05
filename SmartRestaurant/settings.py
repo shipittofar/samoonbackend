@@ -183,6 +183,7 @@ INSTALLED_APPS = [
     'notifications.apps.NotificationsConfig',
     'currencies.apps.CurrenciesConfig',
     'wallet.apps.WalletConfig',
+    'reviews.apps.ReviewsConfig',
     'settlement.apps.SettlementConfig',
 ]
 
@@ -313,6 +314,8 @@ REST_FRAMEWORK = {
         'address_update': '120/hour',
         'address_delete': '60/hour',
         'address_read': '180/hour',
+        # Writing reviews (create / update), per user.
+        'review_write': '20/hour',
         # Coordinates -> city/area label (cached per place; signed-out visitors too).
         'address_geocode': '300/hour',
     },

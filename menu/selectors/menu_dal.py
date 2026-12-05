@@ -348,7 +348,7 @@ class MenuDataAccessLayer:
             items = [
                 item
                 for item in items
-                if float(compute_rating()) >= float(min_rating)
+                if float(compute_rating(item)) >= float(min_rating)
             ]
 
         if sort == "price_asc":
@@ -357,7 +357,7 @@ class MenuDataAccessLayer:
             items.sort(key=lambda item: item.price, reverse=True)
         elif sort == "rating":
             items.sort(
-                key=lambda item: float(compute_rating()),
+                key=lambda item: float(compute_rating(item)),
                 reverse=True,
             )
         elif sort == "newest":
@@ -433,11 +433,11 @@ class MenuDataAccessLayer:
             items = [
                 item
                 for item in items
-                if float(compute_rating()) >= float(min_rating)
+                if float(compute_rating(item)) >= float(min_rating)
             ]
         if sort == "rating":
             items.sort(
-                key=lambda item: float(compute_rating()),
+                key=lambda item: float(compute_rating(item)),
                 reverse=True,
             )
         return items

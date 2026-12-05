@@ -53,6 +53,9 @@ def api_root(request, format=None):
     })
 
 
+from reviews.urls import tenant_urlpatterns as reviews_tenant_urls
+from reviews.views import BranchRatingView, ItemReviewCreateView, ItemReviewsView
+
 urlpatterns = [
     path("", api_root, name="api-root"),
 
@@ -66,6 +69,11 @@ urlpatterns = [
 
     path('qr/<slug:code>/', include(('tenants.api.urls_qr', 'qr'), namespace='qr')),
     path('api/public/', include('tenants.api.urls_public', namespace='public')),
+    # Reviews (reviews app): before the broader tenant / menu includes below.
+    path('api/tenants/<uuid:tenant_id>/reviews/', include((reviews_tenant_urls, 'reviews'), namespace='reviews')),
+    path('api/tenants/<uuid:tenant_id>/branches/<uuid:branch_id>/reviews/rating/', BranchRatingView.as_view(), name='branch-review-rating'),
+    path('api/menu/items/<uuid:item_id>/reviews/', ItemReviewsView.as_view(), name='item-reviews'),
+    path('api/reviews/', ItemReviewCreateView.as_view(), name='item-review-create'),
     path('api/tenants/<uuid:tenant_id>/', include('platform_settings.api.urls_tenant', namespace='tenant_config')),
     path('api/tenants/', include('tenants.api.urls', namespace='tenants')),
     # Platform superuser console API

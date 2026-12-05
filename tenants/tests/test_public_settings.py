@@ -1,6 +1,7 @@
 """Tenant.settings persist as caller-owned JSON within the Phase 5B contract,
 except Phase 1/2/4A duplicated, computed, and unused keys which are stripped on write.
 """
+import copy
 import uuid
 
 from django.test import TestCase
@@ -249,6 +250,16 @@ class TenantSettingsUpdateTests(TestCase):
         self.assertNotIn("featureFlags", response.data["settings"])
 
 
+def public_view(settings: dict) -> dict:
+    """What the public sees: the marketplace rating is the customers' real one
+    (reviews app); with no review yet there is no rating and reviewCount is 0."""
+    out = copy.deepcopy(settings)
+    if "marketplace" in out:
+        out["marketplace"].pop("rating", None)
+        out["marketplace"]["reviewCount"] = 0
+    return out
+
+
 @allow_direct_create
 class TenantSettingsResponseContractTests(TestCase):
     def test_public_list_returns_settings_unchanged(self):
@@ -258,7 +269,7 @@ class TenantSettingsResponseContractTests(TestCase):
 
         results = response.data["results"] if "results" in response.data else response.data
         item = next(i for i in results if i["name"] == "Public Settings Tenant")
-        self.assertEqual(item["settings"], FULL_SETTINGS)
+        self.assertEqual(item["settings"], public_view(FULL_SETTINGS))
 
     def test_retrieve_returns_settings_unchanged(self):
         tenant = make_tenant(name="Retrieve Settings Tenant", settings=FULL_SETTINGS)
@@ -267,7 +278,7 @@ class TenantSettingsResponseContractTests(TestCase):
         response = APIClient().get(f"/api/tenants/{tenant.id}/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["settings"], FULL_SETTINGS)
+        self.assertEqual(response.data["settings"], public_view(FULL_SETTINGS))
 
     def test_my_tenants_returns_settings_unchanged(self):
         user = make_user()
@@ -314,7 +325,7 @@ class TenantSettingsResponseContractTests(TestCase):
 
         retrieve_response = APIClient().get(f"/api/tenants/{tenant_id}/")
 
-        self.assertEqual(retrieve_response.data["settings"], FULL_SETTINGS)
+        self.assertEqual(retrieve_response.data["settings"], public_view(FULL_SETTINGS))
         self.assertEqual(
             retrieve_response.data["settings"]["marketplace"]["tagline"],
             FULL_SETTINGS["marketplace"]["tagline"],

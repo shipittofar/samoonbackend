@@ -155,7 +155,7 @@ class Phase2DiscoverOwnershipTests(TestCase):
         self.assertEqual(marketplace["description"], "Branch description")
         self.assertNotIn("coverImage", marketplace)
         self.assertEqual(marketplace["tagline"], "Keep tagline")
-        self.assertEqual(marketplace["rating"], 4.1)
+        self.assertNotIn("rating", marketplace)  # real reviews only; none yet
         self.assertNotIn("branches", marketplace)
         self.assertEqual(len(branches), 1)
         self.assertEqual(branches[0]["slug"], "real-slug")
@@ -187,8 +187,10 @@ class Phase2DiscoverOwnershipTests(TestCase):
         self.assertTrue(marketplace["featured"])
         self.assertEqual(marketplace["priceLevel"], 3)
         self.assertEqual(marketplace["gallery"], ["https://example.com/g.jpg"])
-        self.assertEqual(marketplace["rating"], 4.7)
-        self.assertEqual(marketplace["reviewCount"], 634)
+        # rating / reviewCount are the customers' real reviews (reviews app),
+        # never the typed-in numbers: with no review yet there is no rating.
+        self.assertNotIn("rating", marketplace)
+        self.assertEqual(marketplace["reviewCount"], 0)
 
 
 class Phase2SettingsMigrationTests(TestCase):

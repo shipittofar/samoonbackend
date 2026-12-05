@@ -183,7 +183,9 @@ class PublicDiscoverListTests(TestCase):
         self.assertEqual(item["marketplace"]["email"], "branch@example.com")
         self.assertEqual(item["marketplace"]["phone_number"], "+15551001001")
         self.assertNotIn("coverImage", item["marketplace"])
-        self.assertEqual(item["marketplace"]["rating"], 4.5)
+        # rating is the customers' real one (reviews app); typed values are ignored.
+        self.assertNotIn("rating", item["marketplace"])
+        self.assertEqual(item["marketplace"]["reviewCount"], 0)
         self.assertEqual(item["marketplace"]["branchCount"], 1)
         self.assertEqual(item["marketplace"]["primaryBranchSlug"], "main-branch")
         self.assertNotIn("branches", item["marketplace"])
@@ -537,7 +539,9 @@ class PublicDiscoverListTests(TestCase):
 
         self.assertEqual(len(item["branches"]), 2)
         self.assertEqual(item["marketplace"]["branchCount"], 2)
-        self.assertEqual(item["marketplace"]["rating"], 4.2)
+        # rating is the customers' real one (reviews app); typed values are ignored.
+        self.assertNotIn("rating", item["marketplace"])
+        self.assertEqual(item["marketplace"]["reviewCount"], 0)
 
     @patch("tenants.services.branch_availability.django_timezone.now")
     def test_marketplace_open_now_is_computed_not_stored(self, mock_now):

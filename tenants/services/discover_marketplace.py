@@ -84,6 +84,10 @@ def build_marketplace_metadata(
     _apply_primary_branch_listing_fields(marketplace, branches)
 
     marketplace["branchCount"] = len(branches)
+    # The rating customers gave here (reviews app), never a typed-in number.
+    from reviews.services import with_real_rating
+
+    marketplace = with_real_rating(marketplace, tenant.id)
     marketplace["openNow"] = any(is_branch_open(branch) for branch in branches)
 
     primary_branch_slug = resolve_primary_branch_slug(branches)

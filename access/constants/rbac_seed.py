@@ -103,6 +103,9 @@ _ALL_PERMISSION_SLUGS: tuple[str, ...] = (
     "operations.manage",
     # RBAC platform administration
     "rbac.manage_roles",
+    # Reviews
+    "reviews.view",
+    "reviews.manage",
 )
 
 PERMISSION_SLUGS: frozenset[str] = frozenset(_ALL_PERMISSION_SLUGS)
@@ -110,6 +113,8 @@ PERMISSION_SLUGS: frozenset[str] = frozenset(_ALL_PERMISSION_SLUGS)
 # ── Permission descriptions (contract Phase 4 + extensions) ───────────────────
 
 _PERMISSION_DESCRIPTIONS: dict[str, str] = {
+    "reviews.view": "See customer reviews and their numbers",
+    "reviews.manage": "Reply to, hide and pin reviews; manage links to reviews on other sites",
     "orders.view": "View order list/detail",
     "orders.manage": "Update order status/details",
     "orders.create": "Create a new order (POS)",
@@ -299,6 +304,8 @@ ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
                 "branches.view",
                 "notifications.view",
                 "operations.view",
+                "reviews.view",
+                "reviews.manage",
             }
         )
     ),
@@ -364,6 +371,8 @@ ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
                 "loyalty.view",
                 "loyalty.manage",
                 "notifications.view",
+                "reviews.view",
+                "reviews.manage",
             }
         )
     ),
@@ -374,6 +383,7 @@ ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
                 "reservations.view",
                 "branches.view",
                 "notifications.view",
+                "reviews.view",
             }
         )
     ),

@@ -99,10 +99,10 @@ class MenuItemOutputSerializer(serializers.ModelSerializer):
         return discounted
 
     def get_rating(self, obj):
-        return compute_rating()
+        return compute_rating(obj)
 
     def get_rating_count(self, obj):
-        return compute_rating_count()
+        return compute_rating_count(obj)
 
     def get_is_new(self, obj):
         return compute_is_new(obj.created_at)

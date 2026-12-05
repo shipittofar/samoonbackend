@@ -164,6 +164,9 @@ class MenuItem(WebPImageMixin, models.Model):
 
     # Platform catalog entry this was copied from (owner may edit it freely).
     source_catalog_id = models.UUIDField(null=True, blank=True, db_index=True, editable=False)
+    # Customer reviews (reviews app) keep these up to date; published reviews only.
+    rating_average = models.DecimalField(max_digits=3, decimal_places=2, default=0, editable=False)
+    rating_count = models.PositiveIntegerField(default=0, editable=False)
     calories = models.PositiveIntegerField(null=True, blank=True)
 
     preparation_time = models.PositiveIntegerField(
