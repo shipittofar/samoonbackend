@@ -138,3 +138,24 @@ class ValidateDiscountRequestSerializer(serializers.Serializer):
 
 class UpdateOrderStatusRequestSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=OrderStatus.choices)
+
+
+class StaffOrderRequestSerializer(serializers.Serializer):
+    """An order a waiter or cashier takes in the console."""
+
+    order_type = serializers.ChoiceField(choices=["dine_in", "pickup"], default="dine_in")
+    table_number = serializers.IntegerField(min_value=1, required=False, allow_null=True)
+    payment_method = serializers.ChoiceField(choices=["cash", "card"], default="cash")
+    paid = serializers.BooleanField(default=False)
+    customer_id = serializers.UUIDField(required=False, allow_null=True)
+    guest_name = serializers.CharField(max_length=120, required=False, allow_blank=True, default="")
+    notes = serializers.CharField(required=False, allow_blank=True, default="")
+    items = OrderItemRequestSerializer(many=True, allow_empty=False)
+
+
+class StaffOrderItemsRequestSerializer(serializers.Serializer):
+    items = OrderItemRequestSerializer(many=True, allow_empty=False)
+
+
+class StaffOrderPaidRequestSerializer(serializers.Serializer):
+    payment_method = serializers.ChoiceField(choices=["cash", "card"], required=False)

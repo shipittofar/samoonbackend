@@ -51,7 +51,7 @@ class OrdersDataAccessLayer:
     @staticmethod
     def get_order_with_relations(queryset: "QuerySet[Order]") -> "QuerySet[Order]":
         return queryset.select_related(
-            "branch", "branch__tenant", "customer", "delivery_address"
+            "branch", "branch__tenant", "customer", "delivery_address", "taken_by"
         ).prefetch_related("items__menu_item", "items__extras__extra")
 
     @classmethod
@@ -145,6 +145,7 @@ class OrdersDataAccessLayer:
                 "customer",
                 "branch",
                 "branch__tenant",
+                "taken_by",
             )
             .prefetch_related(
                 "items",

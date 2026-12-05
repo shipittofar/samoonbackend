@@ -1,0 +1,89 @@
+"""Orders taken by staff in the console (see orders/services/staff_orders.py).
+
+POST /orders/console-orders/tenants/<t>/branches/<b>/take/         new order (orders.create)
+GET  /orders/console-orders/tenants/<t>/branches/<b>/find-customer/?phone=  account by phone (orders.create)
+GET  /orders/console-orders/<order>/                                one order (orders.view)
+POST /orders/console-orders/<order>/items/                          add items (orders.edit)
+POST /orders/console-orders/<order>/paid/                           paid in person (payments.process)
+"""
+from drf_spectacular.utils import extend_schema
+from rest_framework import permissions, serializers, status
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from orders.api.serializers.request.orders import (
+    StaffOrderItemsRequestSerializer,
+    StaffOrderPaidRequestSerializer,
+    StaffOrderRequestSerializer,
+)
+from orders.api.serializers.response import OrderResponseSerializer
+from orders.services import staff_orders
+
+TAGS = ["Orders - Console"]
+
+
+@extend_schema(tags=TAGS, summary="Take an order (waiter / cashier)", request=StaffOrderRequestSerializer,
+               responses={201: OrderResponseSerializer})
+class StaffTakeOrderView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, tenant_id, branch_id):
+        body = StaffOrderRequestSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        order = staff_orders.take_order(user=request.user, tenant_id=tenant_id, branch_id=branch_id,
+                                        data=dict(body.validated_data))
+        return Response(OrderResponseSerializer(order).data, status=status.HTTP_201_CREATED)
+
+
+@extend_schema(tags=TAGS, summary="Find a customer account by phone (for a staff order)")
+class StaffFindCustomerView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, tenant_id, branch_id):
+        found = staff_orders.find_customer(user=request.user, tenant_id=tenant_id, branch_id=branch_id,
+                                           phone=request.query_params.get("phone", ""))
+        return Response({"customer": found})
+
+
+class ConsoleOrderDetailResponseSerializer(OrderResponseSerializer):
+    status_history = serializers.SerializerMethodField()
+
+    def get_status_history(self, obj):
+        return [{"status": h.status, "timestamp": h.timestamp, "note": h.note} for h in obj.status_history.all()]
+
+    class Meta(OrderResponseSerializer.Meta):
+        fields = [*OrderResponseSerializer.Meta.fields, "status_history"]
+
+
+@extend_schema(tags=TAGS, summary="One order (console)", responses={200: ConsoleOrderDetailResponseSerializer})
+class ConsoleOrderDetailView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, order_id):
+        order = staff_orders.console_order(user=request.user, order_id=order_id)
+        return Response(ConsoleOrderDetailResponseSerializer(order).data)
+
+
+@extend_schema(tags=TAGS, summary="Add items to an open order", request=StaffOrderItemsRequestSerializer,
+               responses={200: OrderResponseSerializer})
+class StaffOrderItemsView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, order_id):
+        body = StaffOrderItemsRequestSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        order = staff_orders.add_items(user=request.user, order_id=order_id, items_data=body.validated_data["items"])
+        return Response(OrderResponseSerializer(order).data)
+
+
+@extend_schema(tags=TAGS, summary="Mark an order paid in person", request=StaffOrderPaidRequestSerializer,
+               responses={200: OrderResponseSerializer})
+class StaffOrderPaidView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, order_id):
+        body = StaffOrderPaidRequestSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        order = staff_orders.mark_paid(user=request.user, order_id=order_id,
+                                       payment_method=body.validated_data.get("payment_method"))
+        return Response(OrderResponseSerializer(order).data)

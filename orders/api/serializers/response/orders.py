@@ -61,6 +61,15 @@ class DeliveryAddressResponseSerializer(serializers.ModelSerializer):
         return obj.title or obj.label or ""
 
 
+def _person_name(user):
+    """A staff member's shown name (first name and last initial), or None."""
+    if user is None:
+        return None
+    first = (user.first_name or "").strip()
+    last = (user.last_name or "").strip()
+    return f"{first} {last[:1]}.".strip() if last else (first or None)
+
+
 class OrderResponseSerializer(serializers.ModelSerializer):
     branch_id = serializers.UUIDField(source="branch.id", read_only=True)
     branch_name = serializers.CharField(source="branch.name", read_only=True)
@@ -75,6 +84,10 @@ class OrderResponseSerializer(serializers.ModelSerializer):
     tenant = serializers.SerializerMethodField()
     items = OrderItemResponseSerializer(many=True, read_only=True)
     delivery_address = DeliveryAddressResponseSerializer(read_only=True)
+    taken_by_name = serializers.SerializerMethodField()
+
+    def get_taken_by_name(self, obj):
+        return _person_name(obj.taken_by)
 
     def get_tenant(self, obj):
         tenant = getattr(getattr(obj, "branch", None), "tenant", None)
@@ -120,6 +133,8 @@ class OrderResponseSerializer(serializers.ModelSerializer):
             "display_total",
             "exchange_rates",
             "notes",
+            "guest_name",
+            "taken_by_name",
             "items",
             "delivery_address",
             "created_at",
@@ -159,6 +174,10 @@ class OrderListItemResponseSerializer(serializers.ModelSerializer):
     tenant_status = serializers.CharField(source="branch.tenant.status", read_only=True)
     tenant = serializers.SerializerMethodField()
     items = OrderItemResponseSerializer(many=True, read_only=True)
+    taken_by_name = serializers.SerializerMethodField()
+
+    def get_taken_by_name(self, obj):
+        return _person_name(obj.taken_by)
 
     def get_tenant(self, obj):
         tenant = getattr(getattr(obj, "branch", None), "tenant", None)
@@ -193,6 +212,10 @@ class OrderListItemResponseSerializer(serializers.ModelSerializer):
             "display_currency",
             "display_total",
             "created_at",
+            "table_number",
+            "payment_method",
+            "guest_name",
+            "taken_by_name",
             "items",
         ]
 

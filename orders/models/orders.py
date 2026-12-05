@@ -172,6 +172,22 @@ class Order(models.Model):
 
     notes = models.TextField(blank=True)
 
+    # Orders taken by a waiter or cashier in the console (no customer account needed).
+    taken_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        help_text="Staff member who took this order in the console; empty for online orders.",
+    )
+    guest_name = models.CharField(
+        max_length=120,
+        blank=True,
+        default="",
+        help_text="Name of a walk-in customer without an account (staff orders).",
+    )
+
     estimated_time = models.PositiveIntegerField(
         null=True,
         blank=True,

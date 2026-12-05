@@ -16,6 +16,13 @@ from orders.api.views import (
     OrderStatusUpdateView,
     ValidateDiscountView,
 )
+from orders.api.views.staff_orders import (
+    ConsoleOrderDetailView,
+    StaffFindCustomerView,
+    StaffOrderItemsView,
+    StaffOrderPaidView,
+    StaffTakeOrderView,
+)
 
 app_name = "orders"
 
@@ -75,5 +82,31 @@ urlpatterns = [
         "console-orders/tenants/<uuid:tenant_id>/branches/<uuid:branch_id>/",
         ConsoleOrderListView.as_view(),
         name="console-order-list",
+    ),
+    # Orders taken by staff (waiter / cashier)
+    path(
+        "console-orders/tenants/<uuid:tenant_id>/branches/<uuid:branch_id>/take/",
+        StaffTakeOrderView.as_view(),
+        name="console-staff-take-order",
+    ),
+    path(
+        "console-orders/tenants/<uuid:tenant_id>/branches/<uuid:branch_id>/find-customer/",
+        StaffFindCustomerView.as_view(),
+        name="console-staff-find-customer",
+    ),
+    path(
+        "console-orders/<uuid:order_id>/",
+        ConsoleOrderDetailView.as_view(),
+        name="console-order-detail",
+    ),
+    path(
+        "console-orders/<uuid:order_id>/items/",
+        StaffOrderItemsView.as_view(),
+        name="console-staff-order-items",
+    ),
+    path(
+        "console-orders/<uuid:order_id>/paid/",
+        StaffOrderPaidView.as_view(),
+        name="console-staff-order-paid",
     ),
 ]
