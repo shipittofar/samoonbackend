@@ -185,6 +185,7 @@ INSTALLED_APPS = [
     'wallet.apps.WalletConfig',
     'reviews.apps.ReviewsConfig',
     'settlement.apps.SettlementConfig',
+    'analytics.apps.AnalyticsConfig',
 ]
 
 MIDDLEWARE = [

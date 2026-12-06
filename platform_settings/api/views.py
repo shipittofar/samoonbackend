@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 from access.authorization import RequirePermission
 from superadmin.api.permissions import IsPlatformSuperuser
 from tenants.models import Tenant
-from platform_settings.services import homepage_hero, platform_config
+from platform_settings.services import homepage_hero, platform_config, site_footer
 
 
 @extend_schema(tags=["Platform - Homepage"])
@@ -130,3 +130,20 @@ class TenantConfigHistoryView(APIView):
             limit = 100
         field_id = request.query_params.get("field") or None
         return Response({"results": platform_config.history(field_id=field_id, limit=limit, tenant_id=tenant.id)})
+
+
+@extend_schema(tags=["Platform - Footer"])
+class SiteFooterView(_PublicReadMixin, APIView):
+    """GET (public): {"footer": the saved footer or null, "stats": live numbers}.
+    With footer null the site shows its built-in footer.
+    PUT (platform superusers): replace the whole footer. DELETE: back to built-in."""
+
+    def get(self, request):
+        return Response({"footer": site_footer.get_footer(), "stats": site_footer.live_stats()})
+
+    def put(self, request):
+        return Response({"footer": site_footer.save_footer(user=request.user, data=request.data), "stats": site_footer.live_stats()})
+
+    def delete(self, request):
+        site_footer.reset_footer()
+        return Response({"footer": None, "stats": site_footer.live_stats()})

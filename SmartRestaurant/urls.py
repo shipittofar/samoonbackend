@@ -83,6 +83,7 @@ urlpatterns = [
     path('api/currencies/', include(('currencies.api', 'currencies'), namespace='currencies')),
     path('api/wallet/', include(('wallet.api', 'wallet'), namespace='wallet')),
     path('api/settlement/', include(('settlement.api', 'settlement'), namespace='settlement')),
+    path('api/admin/analytics/', include('analytics.api.urls', namespace='analytics')),
     path('api/branches/', include('tenants.api.urls_branches', namespace='branches')),
     path('api/menu/', include('menu.api.urls', namespace='menu')),
 
