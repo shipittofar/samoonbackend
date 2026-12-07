@@ -52,6 +52,13 @@ def _coerce_discover_list(cached) -> list[TenantDiscoverDTO] | None:
         if isinstance(item, TenantDiscoverDTO):
             out.append(item)
         elif isinstance(item, dict):
+            # Entries cached before branches carried reservations_enabled
+            # would read every branch as "no reservations": rebuild instead.
+            if any(
+                isinstance(b, dict) and "reservations_enabled" not in b
+                for b in item.get("branches") or []
+            ):
+                return None
             out.append(TenantDiscoverDTO.from_cache_dict(item))
         else:
             return None

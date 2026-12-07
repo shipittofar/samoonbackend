@@ -214,6 +214,7 @@ class PublicDiscoverListTests(TestCase):
                 "locationVerifiedAt",
                 "menuItemNames",
                 "menuCategoryNames",
+                "reservationsEnabled",
                 "qr",
             },
         )

@@ -111,7 +111,9 @@ class BranchSeeder(BaseSeeder):
                     "delivery_radius_km": fake.random_int(min=3, max=15),
                     "pickup_enabled": True,
                     "table_ordering_enabled": is_restaurant,
-                    "reservations_enabled": is_restaurant,
+                    # Each branch's own switch decides; seed both states
+                    # across business types rather than deriving it from one.
+                    "reservations_enabled": i % 2 == 0,
                     "max_capacity": fake.random_int(min=20, max=120),
                 },
             )

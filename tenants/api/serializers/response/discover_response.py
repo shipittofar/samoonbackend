@@ -47,6 +47,10 @@ class DiscoverBranchResponseSerializer(serializers.Serializer):
     menuCategoryNames = serializers.ListField(
         source="menu_category_names", child=serializers.CharField(), read_only=True,
     )
+    # The branch's own reservation switch (Branch.reservations_enabled).
+    reservationsEnabled = serializers.BooleanField(
+        source="reservations_enabled", read_only=True, default=False,
+    )
     qr = serializers.SerializerMethodField()
 
     def get_image(self, obj) -> str | None:

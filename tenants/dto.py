@@ -363,6 +363,9 @@ class BranchDiscoverDTO:
     # tenants.service_area.MAX_MENU_NAMES_PER_BRANCH.
     menu_item_names: list = field(default_factory=list)
     menu_category_names: list = field(default_factory=list)
+    # The branch's own reservation switch: the only rule for "takes
+    # reservations" on public surfaces (cards, picker, ?reservations=true).
+    reservations_enabled: bool = False
 
     @classmethod
     def from_model(cls, branch) -> BranchDiscoverDTO:
@@ -413,6 +416,7 @@ class BranchDiscoverDTO:
                 getattr(branch, "discover_items", [])
             )[:MAX_MENU_NAMES_PER_BRANCH],
             menu_category_names=_names(getattr(branch, "discover_categories", [])),
+            reservations_enabled=bool(branch.reservations_enabled),
         )
 
     def to_cache_dict(self) -> dict[str, Any]:
