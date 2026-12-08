@@ -15,6 +15,7 @@ from reservations.api.serializers import (
     CreateReservationRequestSerializer,
     PendingCountResponseSerializer,
     ReservationResponseSerializer,
+    RescheduleReservationRequestSerializer,
     UpdateReservationDurationRequestSerializer,
     UpdateReservationStatusRequestSerializer,
 )
@@ -208,6 +209,31 @@ class ReservationCancelView(APIView):
         reservation = ReservationsBusinessLogicLayer().cancel_reservation(
             customer=request.user,
             reservation_id=reservation_id,
+        )
+        return Response(ReservationResponseSerializer(reservation).data)
+
+
+@extend_schema(
+    tags=["Reservations"],
+    summary="Move my reservation",
+    description=(
+        "Move an open reservation owned by the authenticated customer to another free time "
+        "(branch local time; same day unless a date is given). The business is notified."
+    ),
+    request=RescheduleReservationRequestSerializer,
+    responses={200: ReservationResponseSerializer},
+)
+class ReservationRescheduleView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, reservation_id, *args, **kwargs):
+        serializer = RescheduleReservationRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        reservation = ReservationsBusinessLogicLayer().reschedule_reservation(
+            customer=request.user,
+            reservation_id=reservation_id,
+            day=serializer.validated_data.get("date"),
+            at=serializer.validated_data["time"],
         )
         return Response(ReservationResponseSerializer(reservation).data)
 

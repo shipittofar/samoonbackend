@@ -10,6 +10,7 @@ from reservations.api.views import (
     PlatformReservationRulesView,
     ReservationCreateView,
     ReservationDurationView,
+    ReservationRescheduleView,
     ReservationStatusUpdateView,
 )
 from tenants.api.views.qr_manage import (
@@ -65,6 +66,11 @@ urlpatterns = [
         "<uuid:reservation_id>/cancel/",
         ReservationCancelView.as_view(),
         name="reservation-cancel",
+    ),
+    path(
+        "<uuid:reservation_id>/reschedule/",
+        ReservationRescheduleView.as_view(),
+        name="reservation-reschedule",
     ),
     path(
         "<uuid:reservation_id>/status/",

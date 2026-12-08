@@ -86,8 +86,11 @@ def _opening(day: date_type, hours: dict, zone: ZoneInfo):
     return start, end
 
 
-def available_slots(branch, day: date_type, *, party_size: int = 1, now=None, rules: dict | None = None) -> list[datetime]:
-    """Bookable start times on the branch's local ``day``, earliest first."""
+def available_slots(
+    branch, day: date_type, *, party_size: int = 1, now=None, rules: dict | None = None, exclude_id=None
+) -> list[datetime]:
+    """Bookable start times on the branch's local ``day``, earliest first.
+    ``exclude_id``: a reservation being moved, which does not block itself."""
     now = now or timezone.now()
     rules = rules or rules_for(branch)
     zone = branch_zone(branch)
@@ -100,7 +103,7 @@ def available_slots(branch, day: date_type, *, party_size: int = 1, now=None, ru
 
     hours = {row.day: row for row in branch.working_hours.all()}
     day_start = datetime.combine(day, time.min, tzinfo=zone)
-    busy = Occupancy(branch, day_start, day_start + timedelta(days=1) + length, rules)
+    busy = Occupancy(branch, day_start, day_start + timedelta(days=1) + length, rules, exclude_id=exclude_id)
     slots: set[datetime] = set()
     # Yesterday too: its opening hours may run past midnight into this day.
     for opening_day in (day - timedelta(days=1), day):

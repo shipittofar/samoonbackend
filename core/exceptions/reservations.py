@@ -55,6 +55,12 @@ class ReservationNotAdjustableException(BaseAppException):
     message = "The length of a finished or cancelled reservation cannot change."
 
 
+class ReservationNotMovableException(BaseAppException):
+    status_code = 400
+    code = "reservation_not_movable"
+    message = "Only an open reservation that has not started can be moved."
+
+
 class PartySizeExceedsCapacityException(BaseAppException):
     status_code = 400
     code = "party_size_exceeds_capacity"

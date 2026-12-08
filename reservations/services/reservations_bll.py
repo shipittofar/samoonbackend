@@ -3,6 +3,7 @@ from typing import Optional
 from uuid import UUID
 
 from django.db import transaction
+from django.utils import timezone
 from django.db.models import Count, Q
 
 from access.authorization.console_workspace import (
@@ -21,6 +22,7 @@ from core.exceptions import (
     PartySizeExceedsCapacityException,
     ReservationNotCancellableException,
     ReservationNotFoundException,
+    ReservationNotMovableException,
     ReservationsDisabledException,
 )
 from core.ws.publisher import RESERVATION_CHANGED, schedule_console_event_on_commit
@@ -185,6 +187,43 @@ class ReservationsBusinessLogicLayer:
             )
             self._schedule_changed(reservation)
             notification_events.reservation_status_changed(reservation, actor=customer)
+
+        return self.dal.get_by_id(reservation.id)
+
+    def reschedule_reservation(self, *, customer, reservation_id: UUID, day=None, at: time) -> Reservation:
+        """The customer moves their own open reservation to another free time
+        (e.g. running late on a day route). Same checks as a new booking; the
+        reservation keeps its status, and the business is told."""
+        with transaction.atomic():
+            reservation = self.dal.get_for_update(reservation_id)
+            if reservation is None or reservation.customer_id != customer.id:
+                raise ReservationNotFoundException()
+            if reservation.status not in CANCELLABLE_STATUSES or reservation.reserved_at <= timezone.now():
+                raise ReservationNotMovableException()
+            branch = reservation.branch
+            if not branch.reservations_enabled:
+                raise ReservationsDisabledException()
+            zone = branch_zone(branch)
+            day = day or reservation.reserved_at.astimezone(zone).date()
+            new_at = datetime.combine(day, at, tzinfo=zone)
+            if new_at == reservation.reserved_at:
+                return self.dal.get_by_id(reservation.id)
+
+            self.dal.lock_branch(branch.id)
+            rules = rules_for(branch)
+            slots = available_slots(branch, day, party_size=reservation.party_size, rules=rules, exclude_id=reservation.id)
+            if new_at not in slots:
+                raise ReservationTimeUnavailableException()
+            if Reservation.objects.filter(
+                customer=customer, branch=branch, status__in=ACTIVE_STATUSES,
+                ends_at__gt=new_at, reserved_at__lt=new_at + timedelta(minutes=reservation.duration_minutes),
+            ).exclude(id=reservation.id).exists():
+                raise ReservationAlreadyBookedException()
+            previous = reservation.reserved_at
+            # A reminder for the old time no longer applies.
+            self.dal.update_reservation_fields(reservation, reserved_at=new_at, reminder_sent_at=None)
+            self._schedule_changed(reservation)
+            notification_events.reservation_moved_by_customer(reservation, previous=previous)
 
         return self.dal.get_by_id(reservation.id)
 

@@ -128,5 +128,11 @@ class UpdateReservationDurationRequestSerializer(serializers.Serializer):
     )
 
 
+class RescheduleReservationRequestSerializer(serializers.Serializer):
+    # The branch's local time; the day defaults to the reservation's own day.
+    time = serializers.TimeField()
+    date = serializers.DateField(required=False)
+
+
 class PendingCountResponseSerializer(serializers.Serializer):
     count = serializers.IntegerField()
