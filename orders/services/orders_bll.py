@@ -115,6 +115,7 @@ class OrdersBusinessLogicLayer:
                 delivery_address=delivery_address,
                 discount_code=validated_data.get("discount_code", ""),
                 notes=validated_data.get("notes", ""),
+                ready_at=validated_data.get("ready_at"),
             )
 
             subtotal = self._create_items_and_extras(

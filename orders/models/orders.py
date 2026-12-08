@@ -193,6 +193,12 @@ class Order(models.Model):
         blank=True,
         help_text="Estimated preparation/delivery time in minutes",
     )
+    # A pickup the customer wants ready when they arrive (day route); null = as soon as possible.
+    ready_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        help_text="When the customer wants a pickup order ready (null = as soon as possible).",
+    )
     # Set once the staff were warned that this order is still waiting.
     pending_warned_at = models.DateTimeField(null=True, blank=True, editable=False)
 

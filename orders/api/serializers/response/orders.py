@@ -134,6 +134,7 @@ class OrderResponseSerializer(serializers.ModelSerializer):
             "exchange_rates",
             "notes",
             "guest_name",
+            "ready_at",
             "taken_by_name",
             "items",
             "delivery_address",
@@ -215,6 +216,7 @@ class OrderListItemResponseSerializer(serializers.ModelSerializer):
             "table_number",
             "payment_method",
             "guest_name",
+            "ready_at",
             "taken_by_name",
             "items",
         ]

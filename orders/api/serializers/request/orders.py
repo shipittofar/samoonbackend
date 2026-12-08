@@ -1,4 +1,7 @@
 # orders/api/serializers/request.py
+from datetime import timedelta
+
+from django.utils import timezone
 from rest_framework import serializers
 
 from orders.models import OrderStatus, OrderType, PaymentMethod
@@ -120,8 +123,29 @@ class OrderRequestSerializerBase(serializers.Serializer):
         return attrs
 
 
+# How far ahead a customer may ask for a pickup to be ready (a day route is one day).
+MAX_READY_AHEAD = timedelta(hours=12)
+# A little slack for the time spent paying.
+READY_AT_PAST_SLACK = timedelta(minutes=5)
+
+
 class CreateOrderRequestSerializer(OrderRequestSerializerBase):
-    pass
+    # Pickup only: have it ready at this moment (e.g. when the customer arrives).
+    ready_at = serializers.DateTimeField(required=False, allow_null=True)
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        ready_at = attrs.get("ready_at")
+        if ready_at is None:
+            return attrs
+        if attrs.get("order_type") != OrderType.PICKUP:
+            raise serializers.ValidationError({"ready_at": "Only a pickup order can have a ready time."})
+        now = timezone.now()
+        if ready_at < now - READY_AT_PAST_SLACK:
+            raise serializers.ValidationError({"ready_at": "The ready time has passed."})
+        if ready_at > now + MAX_READY_AHEAD:
+            raise serializers.ValidationError({"ready_at": "The ready time is too far ahead."})
+        return attrs
 
 
 class UpdateOrderRequestSerializer(OrderRequestSerializerBase):
