@@ -46,6 +46,19 @@ class ItemBusinessLogicLayer:
         item.save(update_fields=["prices", "updated_at"])
 
     @staticmethod
+    def _save_kind(item: MenuItem, item_kind: str | None, attributes: dict | None) -> None:
+        """Store the item kind / attributes when the request carried them."""
+        fields = []
+        if item_kind is not None and item_kind != item.item_kind:
+            item.item_kind = item_kind
+            fields.append("item_kind")
+        if attributes is not None and attributes != item.attributes:
+            item.attributes = attributes
+            fields.append("attributes")
+        if fields:
+            item.save(update_fields=[*fields, "updated_at"])
+
+    @staticmethod
     def create_menu_item(
         branch_id,
         category_id,
@@ -63,6 +76,8 @@ class ItemBusinessLogicLayer:
         is_featured: bool = False,
         tag_ids: list | None = None,
         prices: dict | None = None,
+        item_kind: str | None = None,
+        attributes: dict | None = None,
         user=None,
     ) -> MenuItem:
 
@@ -100,6 +115,7 @@ class ItemBusinessLogicLayer:
         )
         if prices is not None:
             ItemBusinessLogicLayer._save_explicit_prices(item, prices)
+        ItemBusinessLogicLayer._save_kind(item, item_kind, attributes)
         if user is not None and (image is not None or image_asset_id is not None):
             from tenants.models import Branch
 
@@ -203,6 +219,8 @@ class ItemBusinessLogicLayer:
         image_asset_id=None,
         image_asset_id_provided: bool = False,
         prices: dict | None = None,
+        item_kind: str | None = None,
+        attributes: dict | None = None,
         user=None,
     ) -> MenuItem:
 
@@ -271,6 +289,7 @@ class ItemBusinessLogicLayer:
         )
         if prices is not None:
             ItemBusinessLogicLayer._save_explicit_prices(updated_item, prices)
+        ItemBusinessLogicLayer._save_kind(updated_item, item_kind, attributes)
 
         if extra_group_ids_provided:
             MenuItemExtraGroupBusinessLogicLayer.assign_extra_groups_to_item(

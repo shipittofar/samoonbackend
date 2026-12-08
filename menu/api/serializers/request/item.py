@@ -1,8 +1,22 @@
 from rest_framework import serializers
 
+from menu.services.item_kind import ITEM_KINDS, clean_attributes
+
+
+class _KindFields(serializers.Serializer):
+    item_kind = serializers.ChoiceField(choices=ITEM_KINDS, required=False)
+    # JSONField: multipart forms send it as a JSON string.
+    attributes = serializers.JSONField(required=False)
+
+    def validate_attributes(self, value):
+        try:
+            return clean_attributes(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc))
+
 
 # insert one obj
-class MenuItemInputSerializer(serializers.Serializer):
+class MenuItemInputSerializer(_KindFields):
     branch_id = serializers.UUIDField()
     category_id = serializers.UUIDField()
     name = serializers.CharField(max_length=255)
@@ -30,7 +44,7 @@ class MenuItemInputSerializer(serializers.Serializer):
     )
 
 
-class MenuItemUpdateSerializer(serializers.Serializer):
+class MenuItemUpdateSerializer(_KindFields):
     name = serializers.CharField(max_length=255, required=False)
     description = serializers.CharField(allow_blank=True, required=False)
     price = serializers.DecimalField(max_digits=10, decimal_places=2, required=False)

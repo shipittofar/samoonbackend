@@ -71,6 +71,28 @@ class OrderSettlement(models.Model):
         return f"{self.order_id} {self.net} {self.currency} {self.status}"
 
 
+class AppointmentSettlement(models.Model):
+    """One row per completed appointment. Appointments are paid at the
+    business, so only the platform commission moves: it is charged to the
+    business's wallet when the appointment is marked done."""
+
+    appointment = models.OneToOneField("appointments.Appointment", on_delete=models.PROTECT, related_name="settlement")
+    tenant = models.ForeignKey("tenants.Tenant", on_delete=models.PROTECT, related_name="appointment_settlements")
+    currency = models.CharField(max_length=10)
+    gross = models.DecimalField(max_digits=20, decimal_places=4)
+    commission_percent = models.DecimalField(max_digits=5, decimal_places=2)
+    commission = models.DecimalField(max_digits=20, decimal_places=4)
+    net = models.DecimalField(max_digits=20, decimal_places=4)
+    completed_at = models.DateTimeField()
+    commission_tx = models.OneToOneField(
+        "wallet.LedgerTransaction", null=True, blank=True, on_delete=models.PROTECT, related_name="appointment_commission_for"
+    )
+
+    class Meta:
+        ordering = ["-completed_at"]
+        indexes = [models.Index(fields=["tenant", "-completed_at"])]
+
+
 class PayoutAccountKind(models.TextChoices):
     IBAN = "iban", "Bank account (Sheba)"
     CRYPTO = "crypto", "Crypto wallet"

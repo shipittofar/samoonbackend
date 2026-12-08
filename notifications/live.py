@@ -20,6 +20,7 @@ logger = logging.getLogger(__name__)
 _PREFIX_TOPICS = (
     ("order_", ("orders",)),
     ("reservation_", ("reservations",)),
+    ("appointment_", ("appointments",)),
     ("wallet_", ("wallet",)),
     ("settlement_", ("settlement",)),
     ("business_request_", ("session", "business_requests")),

@@ -233,6 +233,8 @@ class ItemDataAccessLayer:
                 available=item.get("available", True),
                 is_popular=item.get("is_popular", False),
                 is_featured=item.get("is_featured", False),
+                item_kind=item.get("item_kind") or "product",
+                attributes=item.get("attributes") or {},
             )
 
             assign_unique_slug(obj, MenuItem)

@@ -185,6 +185,10 @@ class MenuItem(WebPImageMixin, models.Model):
     )
 
     is_popular = models.BooleanField(default=False)
+    # Service businesses (salon, clinic): what this item is, and its typed
+    # attributes, e.g. {"duration_minutes": 45} (menu/services/item_kind.py).
+    item_kind = models.CharField(max_length=20, default="product", blank=True)
+    attributes = models.JSONField(default=dict, blank=True)
 
     is_featured = models.BooleanField(default=False)
 

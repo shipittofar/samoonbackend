@@ -246,6 +246,99 @@ def reservation_duration_changed(reservation, *, actor=None) -> None:
     )
 
 
+# ── Appointments (salon, clinic) ─────────────────────────────────────────────
+
+
+def _appointment_data(row) -> dict:
+    return {
+        "appointment_id": str(row.id),
+        "branch": row.branch.name,
+        "customer": row.guest_name or _person(getattr(row, "customer", None), "—"),
+        "service": row.service_name,
+        "provider": row.provider.name if row.provider_id else "",
+        "when": _when(row.starts_at, row.branch),
+        "status": row.status,
+    }
+
+
+def _appointment_staff(row):
+    tenant = row.branch.tenant
+    return tenant, tenant_staff_with(tenant, RESERVATION_STAFF_PERMISSIONS, branch=row.branch)
+
+
+@_safe
+def appointment_created(row) -> None:
+    tenant, staff = _appointment_staff(row)
+    notify(
+        recipients=staff,
+        type_="appointment_created",
+        tenant=tenant,
+        branch=row.branch,
+        actor=getattr(row, "customer", None),
+        data=_appointment_data(row),
+        link_id=row.id,
+        link_href=f"/console/appointments?id={row.id}",
+    )
+
+
+@_safe
+def appointment_status_changed(row, *, actor=None) -> None:
+    customer = getattr(row, "customer", None)
+    if actor is not None and customer is not None and actor.id == customer.id:
+        tenant, staff = _appointment_staff(row)
+        notify(
+            recipients=staff,
+            type_="appointment_cancelled_by_customer",
+            tenant=tenant,
+            branch=row.branch,
+            actor=actor,
+            data=_appointment_data(row),
+            link_id=row.id,
+            link_href=f"/console/appointments?id={row.id}",
+        )
+        return
+    type_ = {"confirmed": "appointment_confirmed", "cancelled": "appointment_cancelled"}.get(row.status)
+    if customer is None or type_ is None:
+        return
+    notify(
+        recipients=[customer],
+        type_=type_,
+        actor=actor,
+        data=_appointment_data(row),
+        link_id=row.id,
+        link_href="/dashboard/appointments",
+    )
+
+
+@_safe
+def appointment_moved_by_customer(row, *, previous) -> None:
+    tenant, staff = _appointment_staff(row)
+    notify(
+        recipients=staff,
+        type_="appointment_moved_by_customer",
+        tenant=tenant,
+        branch=row.branch,
+        actor=getattr(row, "customer", None),
+        data={**_appointment_data(row), "previous": _when(previous, row.branch)},
+        link_id=row.id,
+        link_href=f"/console/appointments?id={row.id}",
+    )
+
+
+@_safe
+def appointment_reminder(row) -> None:
+    customer = getattr(row, "customer", None)
+    if customer is None:
+        return
+    notify(
+        recipients=[customer],
+        type_="appointment_reminder",
+        data=_appointment_data(row),
+        link_id=row.id,
+        link_href="/dashboard/appointments",
+    )
+
+
 # ── Business registration ────────────────────────────────────────────────────
 
 

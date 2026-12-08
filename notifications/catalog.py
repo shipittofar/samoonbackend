@@ -128,6 +128,60 @@ TYPES: dict[str, NotificationType] = {
             "ar": "نقل {customer} حجز {previous} في {branch} إلى {when}",
         },
     ),
+    "appointment_created": NotificationType(
+        category="reservation", priority="high", link_type="appointment",
+        title={"fa": "نوبت تازه", "en": "New appointment", "ar": "موعد جديد"},
+        message={
+            "fa": "{customer}: {service} با {provider}، {when} در {branch}",
+            "en": "{customer}: {service} with {provider}, {when} at {branch}",
+            "ar": "{customer}: {service} مع {provider}، {when} في {branch}",
+        },
+    ),
+    "appointment_confirmed": NotificationType(
+        category="reservation", priority="normal", link_type="appointment",
+        title={"fa": "نوبت تأیید شد", "en": "Appointment confirmed", "ar": "تم تأكيد الموعد"},
+        message={
+            "fa": "نوبت {service} شما در {branch} برای {when} تأیید شد",
+            "en": "Your {service} at {branch} for {when} is confirmed",
+            "ar": "تم تأكيد موعد {service} في {branch} بتاريخ {when}",
+        },
+    ),
+    "appointment_cancelled": NotificationType(
+        category="reservation", priority="high", link_type="appointment",
+        title={"fa": "نوبت لغو شد", "en": "Appointment cancelled", "ar": "تم إلغاء الموعد"},
+        message={
+            "fa": "نوبت {service} شما در {branch} برای {when} لغو شد",
+            "en": "Your {service} at {branch} for {when} was cancelled",
+            "ar": "تم إلغاء موعد {service} في {branch} بتاريخ {when}",
+        },
+    ),
+    "appointment_cancelled_by_customer": NotificationType(
+        category="reservation", priority="normal", link_type="appointment",
+        title={"fa": "نوبت لغو شد", "en": "Appointment cancelled", "ar": "تم إلغاء الموعد"},
+        message={
+            "fa": "{customer} نوبت {service} ساعت {when} در {branch} را لغو کرد",
+            "en": "{customer} cancelled the {when} {service} at {branch}",
+            "ar": "ألغى {customer} موعد {service} {when} في {branch}",
+        },
+    ),
+    "appointment_moved_by_customer": NotificationType(
+        category="reservation", priority="high", link_type="appointment",
+        title={"fa": "زمان نوبت عوض شد", "en": "Appointment moved", "ar": "تم تغيير موعد"},
+        message={
+            "fa": "{customer} نوبت {service} ({previous}) در {branch} را به {when} برد",
+            "en": "{customer} moved the {service} ({previous}) at {branch} to {when}",
+            "ar": "نقل {customer} موعد {service} ({previous}) في {branch} إلى {when}",
+        },
+    ),
+    "appointment_reminder": NotificationType(
+        category="reservation", priority="high", link_type="appointment",
+        title={"fa": "یادآوری نوبت", "en": "Appointment reminder", "ar": "تذكير بالموعد"},
+        message={
+            "fa": "نوبت {service} شما با {provider} در {branch}، {when}",
+            "en": "Your {service} with {provider} at {branch}, {when}",
+            "ar": "موعد {service} مع {provider} في {branch}، {when}",
+        },
+    ),
     "reservation_confirmed": NotificationType(
         category="reservation", priority="normal", link_type="reservation",
         title={"fa": "رزرو تأیید شد", "en": "Reservation confirmed", "ar": "تم تأكيد الحجز"},

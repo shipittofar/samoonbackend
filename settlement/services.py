@@ -261,6 +261,42 @@ def on_order_done(order) -> OrderSettlement | None:
     return row
 
 
+def on_appointment_done(appointment):
+    """An appointment was completed: charge the platform commission on its
+    price to the business's wallet (it was paid at the business). Once per
+    appointment, inside the caller's transaction."""
+    from settlement.models import AppointmentSettlement
+
+    existing = AppointmentSettlement.objects.filter(appointment=appointment).first()
+    if existing:
+        return existing
+    gross = wallet._amount(appointment.price)
+    if gross <= 0:
+        return None
+    tenant = appointment.branch.tenant
+    currency = (appointment.currency or "IRT").upper()
+    rate = Decimal(terms_for(tenant)["commissionPercent"])
+    commission = _round(gross * rate / 100, currency)
+    row = AppointmentSettlement(
+        appointment=appointment, tenant=tenant, currency=currency, gross=gross, commission_percent=rate,
+        commission=commission, net=gross - commission, completed_at=timezone.now(),
+    )
+    if commission > 0:
+        row.commission_tx = wallet.post(
+            kind=TransactionKind.COMMISSION,
+            currency=currency,
+            legs=[
+                wallet.Leg(wallet.business_account(tenant, currency, AccountKind.BUSINESS), -commission),
+                wallet.Leg(wallet.system_account(AccountKind.SYSTEM_REVENUE, currency), commission),
+            ],
+            idempotency_key=f"commission:appointment:{appointment.id}",
+            description=f"Commission {rate}% on appointment {appointment.service_name}",
+            metadata={"rate": str(rate), "gross": str(gross), "appointment_id": str(appointment.id)},
+        )
+    row.save()
+    return row
+
+
 def _release(row: OrderSettlement) -> None:
     """Caller holds a lock on ``row`` (or just created it)."""
     if row.status != SettlementStatus.HELD:

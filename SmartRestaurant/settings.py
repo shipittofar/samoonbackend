@@ -174,6 +174,7 @@ INSTALLED_APPS = [
     'addresses.apps.AddressesConfig',
     'orders.apps.OrdersConfig',
     'reservations.apps.ReservationsConfig',
+    'appointments.apps.AppointmentsConfig',
     'access.apps.AccessConfig',
     'seeders.apps.SeedersConfig',
     'website_builder.apps.WebsiteBuilderConfig',
@@ -541,6 +542,15 @@ CELERY_BEAT_SCHEDULE = {
     # No-show / completed / cancelled for reservations whose time has passed.
     "reservation-close-past": {
         "task": "reservations.tasks.close_past_reservations",
+        "schedule": 600.0,
+    },
+    # Remind customers before their appointment; close past ones.
+    "appointment-reminders": {
+        "task": "appointments.tasks.send_appointment_reminders",
+        "schedule": 300.0,
+    },
+    "appointment-close-past": {
+        "task": "appointments.tasks.close_past_appointments",
         "schedule": 600.0,
     },
     # Daily, at quiet hours (UTC; about 03:00 and 03:30 in Tehran).
