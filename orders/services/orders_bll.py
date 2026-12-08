@@ -240,9 +240,11 @@ class OrdersBusinessLogicLayer:
     def _refund_wallet(order, *, actor=None) -> None:
         """A cancelled order that was paid from the wallet gets its money back
         (same database transaction as the cancellation; idempotent)."""
+        from loyalty.services import on_order_refunded
         from wallet.services import refund_order
 
         refund_order(order, actor=actor)
+        on_order_refunded(order)
 
     def admin_cancel_order(self, *, order: Order) -> Order:
         """Cancel an order from Django Admin without requiring the customer actor."""
@@ -349,9 +351,11 @@ class OrdersBusinessLogicLayer:
             else:
                 # Done (served / delivered / picked up / completed): commission
                 # and hold period for the business (once per order).
+                from loyalty.services import on_order_done as loyalty_order_done
                 from settlement.services import on_order_done
 
                 on_order_done(order)
+                loyalty_order_done(order)
             schedule_console_order_changed(order)
             transaction.on_commit(lambda: notify_order_status_change(order))
             notification_events.order_status_changed(order, actor=user)

@@ -173,6 +173,24 @@ TYPES: dict[str, NotificationType] = {
             "ar": "نقل {customer} موعد {service} ({previous}) في {branch} إلى {when}",
         },
     ),
+    "loyalty_points_earned": NotificationType(
+        category="loyalty", priority="low", link_type="loyalty",
+        title={"fa": "امتیاز گرفتید", "en": "Points earned", "ar": "حصلت على نقاط"},
+        message={
+            "fa": "{points} امتیاز در {business} گرفتید؛ موجودی: {balance}",
+            "en": "You earned {points} points at {business}; balance {balance}",
+            "ar": "حصلت على {points} نقطة في {business}؛ الرصيد {balance}",
+        },
+    ),
+    "loyalty_points_expired": NotificationType(
+        category="loyalty", priority="normal", link_type="loyalty",
+        title={"fa": "امتیازها منقضی شد", "en": "Points expired", "ar": "انتهت صلاحية النقاط"},
+        message={
+            "fa": "{points} امتیاز شما در {business} به‌خاطر استفاده‌نکردن منقضی شد",
+            "en": "{points} of your points at {business} expired after a long break",
+            "ar": "انتهت صلاحية {points} من نقاطك في {business} بسبب عدم الاستخدام",
+        },
+    ),
     "appointment_reminder": NotificationType(
         category="reservation", priority="high", link_type="appointment",
         title={"fa": "یادآوری نوبت", "en": "Appointment reminder", "ar": "تذكير بالموعد"},

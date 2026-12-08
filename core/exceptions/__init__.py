@@ -11,3 +11,5 @@ from .favorite import *
 from .reservations import *
 from .uploads import *
 from .appointments import *
+
+from .loyalty import *

@@ -339,6 +339,31 @@ def appointment_reminder(row) -> None:
     )
 
 
+# ── Loyalty ──────────────────────────────────────────────────────────────────
+
+
+@_safe
+def loyalty_points_earned(account, tx) -> None:
+    notify(
+        recipients=[account.user],
+        type_="loyalty_points_earned",
+        data={"business": account.tenant.name, "points": tx.points, "balance": account.points, "what": tx.description},
+        link_id=account.tenant_id,
+        link_href="/dashboard/loyalty",
+    )
+
+
+@_safe
+def loyalty_points_expired(account, points: int) -> None:
+    notify(
+        recipients=[account.user],
+        type_="loyalty_points_expired",
+        data={"business": account.tenant.name, "points": points},
+        link_id=account.tenant_id,
+        link_href="/dashboard/loyalty",
+    )
+
+
 # ── Business registration ────────────────────────────────────────────────────
 
 

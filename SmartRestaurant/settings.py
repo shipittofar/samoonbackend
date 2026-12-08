@@ -175,6 +175,7 @@ INSTALLED_APPS = [
     'orders.apps.OrdersConfig',
     'reservations.apps.ReservationsConfig',
     'appointments.apps.AppointmentsConfig',
+    'loyalty.apps.LoyaltyConfig',
     'access.apps.AccessConfig',
     'seeders.apps.SeedersConfig',
     'website_builder.apps.WebsiteBuilderConfig',
@@ -510,6 +511,7 @@ CELERY_TASK_ROUTES = {
     "core.tasks.daily_cleanup": {"queue": HEAVY_QUEUE},
     "analytics.tasks.refresh_recent_stats": {"queue": HEAVY_QUEUE},
     "analytics.tasks.refresh_month_stats": {"queue": HEAVY_QUEUE},
+    "loyalty.tasks.expire_idle_points": {"queue": HEAVY_QUEUE},
 }
 # A worker takes one task at a time from Redis, so a long image job cannot
 # sit on short ones it has already claimed.
@@ -571,6 +573,10 @@ CELERY_BEAT_SCHEDULE = {
     "analytics-month": {
         "task": "analytics.tasks.refresh_month_stats",
         "schedule": crontab(hour=0, minute=45),
+    },
+    "loyalty-expire": {
+        "task": "loyalty.tasks.expire_idle_points",
+        "schedule": crontab(hour=1, minute=15),
     },
 }
 

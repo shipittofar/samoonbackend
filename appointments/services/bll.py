@@ -306,9 +306,11 @@ class AppointmentsService:
         row.status = status
         row.save(update_fields=["status", "updated_at"])
         if status == AppointmentStatus.COMPLETED:
+            from loyalty.services import on_appointment_done as loyalty_appointment_done
             from settlement.services import on_appointment_done
 
             on_appointment_done(row)
+            loyalty_appointment_done(row)
         self._changed(row)
         notification_events.appointment_status_changed(row, actor=actor)
 

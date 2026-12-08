@@ -21,6 +21,7 @@ _PREFIX_TOPICS = (
     ("order_", ("orders",)),
     ("reservation_", ("reservations",)),
     ("appointment_", ("appointments",)),
+    ("loyalty_", ("loyalty",)),
     ("wallet_", ("wallet",)),
     ("settlement_", ("settlement",)),
     ("business_request_", ("session", "business_requests")),
