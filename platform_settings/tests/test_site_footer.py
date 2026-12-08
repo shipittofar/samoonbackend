@@ -106,6 +106,14 @@ class SiteFooterTests(TestCase):
         for body in bad:
             self.assertEqual(self.put(body).status_code, 400, body)
 
+    def test_display_per_page_defaults_and_choices(self):
+        saved = self.put(FOOTER).json()["footer"]
+        self.assertEqual(saved["display"], {"home": "open", "otherPages": "compact"})
+        saved = self.put({**FOOTER, "display": {"home": "compact", "otherPages": "collapsed"}}).json()["footer"]
+        self.assertEqual(saved["display"], {"home": "compact", "otherPages": "collapsed"})
+        for body in ({"display": {"otherPages": "tiny"}}, {"display": {"home": None}}):
+            self.assertEqual(self.put(body).status_code, 400, body)
+
     def test_live_stats_count_today_and_active_businesses(self):
         import uuid
 

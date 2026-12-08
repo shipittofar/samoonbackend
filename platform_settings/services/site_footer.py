@@ -36,6 +36,7 @@ from platform_settings.models import PlatformSetting
 FOOTER_KEY = "site.footer"
 LANGS = ("fa", "en", "ar")
 THEMES = {"yalda", "nowruz", "ramadan", "custom"}
+DISPLAY_MODES = ("open", "compact", "collapsed")
 SLOT_ICONS = {"sunrise", "sun", "coffee", "sunset", "moon"}
 SOCIALS = {"instagram", "telegram", "bale", "eitaa", "rubika", "whatsapp", "x", "linkedin", "youtube", "aparat"}
 STATS_CACHE_KEY = "site-footer-stats"
@@ -218,6 +219,18 @@ def _details(raw) -> dict:
     }
 
 
+def _display(raw) -> dict:
+    """How the footer shows: the homepage and every other page each pick open, compact or collapsed."""
+    raw = raw if isinstance(raw, dict) else {}
+    out = {}
+    for field, default in (("home", "open"), ("otherPages", "compact")):
+        value = raw.get(field, default)
+        if value not in DISPLAY_MODES:
+            _err(f"display.{field}", "Choose open, compact or collapsed.")
+        out[field] = value
+    return out
+
+
 def _contact(raw) -> dict:
     raw = raw if isinstance(raw, dict) else {}
     email = (raw.get("email") or "").strip() if isinstance(raw.get("email"), str) else ""
@@ -266,6 +279,7 @@ def normalize(raw) -> dict:
         "timeOfDay": _time_of_day(raw.get("timeOfDay")),
         "occasions": _occasions(raw.get("occasions")),
         "details": _details(raw.get("details")),
+        "display": _display(raw.get("display")),
         "contact": _contact(raw.get("contact")),
         "socials": _socials(raw.get("socials")),
         "trust": _trust(raw.get("trust")),
