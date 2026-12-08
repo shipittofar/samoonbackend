@@ -493,6 +493,26 @@ CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = "UTC"
+# Two queues, so slow work never holds up what a person is waiting for.
+#   "celery" (default): login codes, notifications, order and reservation
+#     timers. Anything not listed below lands here.
+#   "heavy": image processing, clean-ups, settlement, ledger checks and the
+#     analytics roll-up. Served by its own worker (celery-heavy in
+#     docker-compose.yml); the main worker does not read it.
+CELERY_TASK_DEFAULT_QUEUE = "celery"
+HEAVY_QUEUE = "heavy"
+CELERY_TASK_ROUTES = {
+    "uploads.tasks.process_upload_asset": {"queue": HEAVY_QUEUE},
+    "uploads.tasks.expire_orphan_uploads": {"queue": HEAVY_QUEUE},
+    "settlement.tasks.run_settlement": {"queue": HEAVY_QUEUE},
+    "wallet.tasks.check_wallet_health": {"queue": HEAVY_QUEUE},
+    "core.tasks.daily_cleanup": {"queue": HEAVY_QUEUE},
+    "analytics.tasks.refresh_recent_stats": {"queue": HEAVY_QUEUE},
+    "analytics.tasks.refresh_month_stats": {"queue": HEAVY_QUEUE},
+}
+# A worker takes one task at a time from Redis, so a long image job cannot
+# sit on short ones it has already claimed.
+CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_BEAT_SCHEDULE = {
     "expire-orphan-uploads": {
         "task": "uploads.tasks.expire_orphan_uploads",
@@ -531,6 +551,16 @@ CELERY_BEAT_SCHEDULE = {
     "wallet-health": {
         "task": "wallet.tasks.check_wallet_health",
         "schedule": crontab(hour=0, minute=0),
+    },
+    # Console analytics: daily totals per branch. The last few days every
+    # hour; the last five weeks once a night, for late cancellations.
+    "analytics-recent": {
+        "task": "analytics.tasks.refresh_recent_stats",
+        "schedule": crontab(minute=7),
+    },
+    "analytics-month": {
+        "task": "analytics.tasks.refresh_month_stats",
+        "schedule": crontab(hour=0, minute=45),
     },
 }
 

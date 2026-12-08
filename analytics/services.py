@@ -6,6 +6,11 @@ compared with the period of the same length just before it.
 
 Money is in the branches' menu currency (``currency`` in every answer), from
 orders that were not cancelled. Days are counted in the branch's time zone.
+
+Order numbers for whole days at least two days old come from the daily totals
+Celery keeps (``analytics.stats``); the rest of the period is counted from
+orders. When the totals are missing for any of those days (not counted yet,
+or a branch changed time zone) the whole period is counted from orders.
 """
 from __future__ import annotations
 
@@ -22,6 +27,8 @@ from django.utils.dateparse import parse_date, parse_datetime
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
 from access.authorization.console_workspace import user_has_console_permissions, user_is_tenant_owner
+from analytics import stats
+from analytics.models import BranchDayStats, ItemDayStats
 from menu.models import MenuItem
 from orders.models import Order, OrderItem, OrderStatus
 from reservations.models import Reservation
@@ -60,15 +67,36 @@ class Scope:
             created_at__lt=end or self.end,
         ).exclude(status=OrderStatus.CANCELLED)
 
-    def previous_orders(self):
-        return self.orders(self.prev_start, self.start)
-
     def reservations(self, start=None, end=None):
         return Reservation.objects.filter(
             branch__in=self.branches,
             reserved_at__gte=start or self.start,
             reserved_at__lt=end or self.end,
         )
+
+    def split(self, start: datetime, end: datetime):
+        """Part of ``start``..``end`` the daily totals can answer, and the rest.
+
+        Returns ``(first_day, last_day)`` (both included, or None) and the
+        ``[(from, to)]`` moments still to count from orders."""
+        if any(stats.zone_name(b) != self.tz.key for b in self.branches):
+            return None, [(start, end)]
+        local_start = start.astimezone(self.tz)
+        first = local_start.date() + timedelta(days=0 if local_start.time() == time.min else 1)
+        last = min(end.astimezone(self.tz).date(), stats.local_today(self.tz) - timedelta(days=stats.LIVE_DAYS - 1)) - timedelta(days=1)
+        if first > last:
+            return None, [(start, end)]
+        wanted = len(self.branches) * ((last - first).days + 1)
+        have = BranchDayStats.objects.filter(
+            branch__in=self.branches, day__gte=first, day__lte=last, time_zone=self.tz.key
+        ).count()
+        if have != wanted:
+            return None, [(start, end)]
+        a, b = stats.day_start(first, self.tz), stats.day_start(last + timedelta(days=1), self.tz)
+        return (first, last), [(x, y) for x, y in ((start, a), (b, end)) if x < y]
+
+    def day_rows(self, days):
+        return BranchDayStats.objects.filter(branch__in=self.branches, day__gte=days[0], day__lte=days[1])
 
     def days(self) -> list[date]:
         last = (self.end - timedelta(microseconds=1)).astimezone(self.tz).date()
@@ -137,13 +165,54 @@ def _change(current, previous) -> float:
     return round((current - previous) / previous * 100, 1)
 
 
-def _totals(orders) -> tuple[Decimal, int]:
-    agg = orders.aggregate(revenue=Sum("total"), count=Count("id"))
-    return agg["revenue"] or Decimal("0"), agg["count"] or 0
+def _totals(scope: Scope, start, end) -> tuple[Decimal, int]:
+    """Revenue and number of orders (not cancelled) from ``start`` to ``end``."""
+    days, live = scope.split(start, end)
+    revenue, count = Decimal("0"), 0
+    if days:
+        agg = scope.day_rows(days).aggregate(revenue=Sum("revenue"), count=Sum("orders"))
+        revenue, count = agg["revenue"] or Decimal("0"), agg["count"] or 0
+    for a, b in live:
+        agg = scope.orders(a, b).aggregate(revenue=Sum("total"), count=Count("id"))
+        revenue += agg["revenue"] or Decimal("0")
+        count += agg["count"] or 0
+    return revenue, count
+
+
+def _daily_revenue(scope: Scope) -> dict:
+    days, live = scope.split(scope.start, scope.end)
+    by_day: dict = defaultdict(Decimal)
+    if days:
+        for row in scope.day_rows(days).values("day").annotate(value=Sum("revenue")).order_by():
+            by_day[row["day"]] += row["value"] or Decimal("0")
+    for a, b in live:
+        for row in (
+            scope.orders(a, b).annotate(day=TruncDate("created_at", tzinfo=scope.tz))
+            .values("day").annotate(value=Sum("total")).order_by()
+        ):
+            by_day[row["day"]] += row["value"] or Decimal("0")
+    return by_day
+
+
+def _status_counts(scope: Scope) -> dict:
+    """Orders of the period by status, cancelled included."""
+    days, live = scope.split(scope.start, scope.end)
+    counts: dict = defaultdict(int)
+    if days:
+        for row in scope.day_rows(days).values_list("status_counts", flat=True):
+            for status, n in (row or {}).items():
+                counts[status] += n
+    for a, b in live:
+        for status, n in (
+            Order.objects.filter(branch__in=scope.branches, created_at__gte=a, created_at__lt=b)
+            .values_list("status").annotate(n=Count("id")).values_list("status", "n").order_by()
+        ):
+            counts[status] += n
+    return dict(counts)
 
 
 def _series(scope: Scope, rows) -> list[dict]:
-    by_day = {row["day"]: row["value"] for row in rows}
+    by_day = rows if isinstance(rows, dict) else {row["day"]: row["value"] for row in rows}
     return [{"date": d.isoformat(), "value": float(round(Decimal(by_day.get(d) or 0), 2))} for d in scope.days()]
 
 
@@ -158,20 +227,40 @@ def _new_customers(scope: Scope, start, end) -> int:
     return firsts.count()
 
 
-def _item_rows(orders):
-    return {
-        row["menu_item"]: row
-        for row in OrderItem.objects.filter(order__in=orders)
-        .values("menu_item", "menu_item__name", "menu_item__category__name")
-        .annotate(qty=Sum("quantity"), revenue=Sum("total_price"))
-    }
+ITEM_FIELDS = ("menu_item", "menu_item__name", "menu_item__category__name")
+
+
+def _item_rows(scope: Scope, start, end) -> dict:
+    """Per menu item: quantity sold and revenue from ``start`` to ``end``."""
+    days, live = scope.split(start, end)
+    parts = []
+    if days:
+        parts.append(
+            ItemDayStats.objects.filter(branch__in=scope.branches, day__gte=days[0], day__lte=days[1])
+            .values(*ITEM_FIELDS).annotate(qty=Sum("quantity"), revenue=Sum("revenue")).order_by()
+        )
+    for a, b in live:
+        parts.append(
+            OrderItem.objects.filter(order__in=scope.orders(a, b))
+            .values(*ITEM_FIELDS).annotate(qty=Sum("quantity"), revenue=Sum("total_price")).order_by()
+        )
+    rows: dict = {}
+    for part in parts:
+        for row in part:
+            seen = rows.get(row["menu_item"])
+            if seen is None:
+                rows[row["menu_item"]] = dict(row)
+            else:
+                seen["qty"] = (seen["qty"] or 0) + (row["qty"] or 0)
+                seen["revenue"] = (seen["revenue"] or Decimal("0")) + (row["revenue"] or Decimal("0"))
+    return rows
 
 
 # ── answers ───────────────────────────────────────────────────────────────────
 
 def summary(scope: Scope) -> dict:
-    revenue, count = _totals(scope.orders())
-    prev_revenue, prev_count = _totals(scope.previous_orders())
+    revenue, count = _totals(scope, scope.start, scope.end)
+    prev_revenue, prev_count = _totals(scope, scope.prev_start, scope.start)
     reservations = scope.reservations().exclude(status=ReservationStatus.CANCELLED).count()
     prev_reservations = scope.reservations(scope.prev_start, scope.start).exclude(status=ReservationStatus.CANCELLED).count()
     customers = _new_customers(scope, scope.start, scope.end)
@@ -195,15 +284,11 @@ def summary(scope: Scope) -> dict:
 
 
 def revenue(scope: Scope) -> dict:
-    orders = scope.orders()
-    total, count = _totals(orders)
-    prev_total, _ = _totals(scope.previous_orders())
-    daily = (
-        orders.annotate(day=TruncDate("created_at", tzinfo=scope.tz))
-        .values("day").annotate(value=Sum("total")).order_by("day")
-    )
-    items = _item_rows(orders)
-    previous = _item_rows(scope.previous_orders())
+    total, count = _totals(scope, scope.start, scope.end)
+    prev_total, _ = _totals(scope, scope.prev_start, scope.start)
+    daily = _daily_revenue(scope)
+    items = _item_rows(scope, scope.start, scope.end)
+    previous = _item_rows(scope, scope.prev_start, scope.start)
     top = sorted(items.values(), key=lambda r: r["revenue"] or 0, reverse=True)[:TOP]
     return {
         "currency": scope.currency,
@@ -255,8 +340,8 @@ def reservations(scope: Scope) -> dict:
 
 
 def menu(scope: Scope) -> dict:
-    sold = _item_rows(scope.orders())
-    previous = _item_rows(scope.previous_orders())
+    sold = _item_rows(scope, scope.start, scope.end)
+    previous = _item_rows(scope, scope.prev_start, scope.start)
     active = list(
         MenuItem.objects.filter(branch__in=scope.branches, is_active=True)
         .values("id", "name", "category__name")
@@ -302,10 +387,7 @@ def branch(scope: Scope) -> dict:
     branch_id = str(scope.branches[0].id)
     rev = revenue(scope)
     res = reservations(scope)
-    by_status = dict(
-        Order.objects.filter(branch__in=scope.branches, created_at__gte=scope.start, created_at__lt=scope.end)
-        .values_list("status").annotate(n=Count("id")).values_list("status", "n")
-    )
+    by_status = _status_counts(scope)
     period = "month" if round((scope.end - scope.start).days) == DEFAULT_DAYS else f"{(scope.end - scope.start).days}d"
     return {
         "currency": scope.currency,

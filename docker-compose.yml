@@ -233,7 +233,37 @@ services:
       context: .
       dockerfile: docker/django/Dockerfile
     container_name: smartrestaurant-celery
-    command: celery -A SmartRestaurant worker -l info
+    # Quick jobs only (login codes, notifications, order/reservation timers).
+    # Slow ones go to the "heavy" queue, served by celery-heavy below.
+    command: celery -A SmartRestaurant worker -Q celery -l info
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - .:/app
+    networks:
+      - backend
+    restart: on-failure
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A SmartRestaurant inspect ping -d celery@$$HOSTNAME || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+
+  celery-heavy:
+    build:
+      context: .
+      dockerfile: docker/django/Dockerfile
+    container_name: smartrestaurant-celery-heavy
+    # Image processing, clean-ups, settlement, ledger checks, analytics
+    # roll-up (CELERY_TASK_ROUTES in settings.py). Two at a time is enough
+    # and keeps memory low.
+    command: celery -A SmartRestaurant worker -Q heavy -c 2 -l info
     env_file:
       - .env
     depends_on:

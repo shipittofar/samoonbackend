@@ -7,3 +7,6 @@ class ReviewsConfig(AppConfig):
 
     name = "reviews"
     default_auto_field = "django.db.models.BigAutoField"
+
+    def ready(self):
+        from reviews import signals  # noqa: F401 — drops cached ratings on review changes

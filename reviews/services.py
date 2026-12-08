@@ -171,11 +171,11 @@ def breakdown(qs) -> dict:
 
 
 def rating_of(*, tenant_id, branch_id=None) -> tuple[float, int]:
-    qs = Review.objects.filter(tenant_id=tenant_id, status=ReviewStatus.PUBLISHED)
-    if branch_id:
-        qs = qs.filter(branch_id=branch_id)
-    row = qs.aggregate(a=Avg("rating"), n=Count("id"))
-    return (round(float(row["a"] or 0), 1), row["n"])
+    """Average (one decimal) and number of published reviews; cached."""
+    from reviews import rating_cache
+
+    summary = rating_cache.breakdown(tenant_id, branch_id)
+    return (summary["average"], summary["total"])
 
 
 def refresh_item_rating(item_id) -> None:
@@ -231,11 +231,12 @@ def list_reviews(*, tenant_id, user, params) -> dict:
     except ValueError:
         raise ValidationError({"page_size": "Use whole numbers."})
     total = qs.count()
-    breakdown_qs = tenant_qs.filter(branch_id=params["branch_id"]) if params.get("branch_id") else tenant_qs
+    from reviews import rating_cache
+
     return {
         "reviews": [review_dict(r, manage=manage) for r in qs[offset:offset + size]],
         "total": total,
-        "breakdown": breakdown(breakdown_qs),
+        "breakdown": rating_cache.breakdown(tenant_id, params.get("branch_id") or None),
     }
 
 
@@ -468,7 +469,9 @@ def analytics(*, user, tenant_id) -> dict:
         end = (start + timedelta(days=32)).replace(day=1)
         row = qs.filter(created_at__gte=start, created_at__lt=end).aggregate(a=Avg("rating"), n=Count("id"))
         months.append({"month": start.strftime("%Y-%m"), "average": round(float(row["a"] or 0), 1), "count": row["n"]})
-    summary = breakdown(Review.objects.filter(tenant_id=tenant_id))
+    from reviews import rating_cache
+
+    summary = rating_cache.breakdown(tenant_id)
     total = summary["total"]
     return {
         "averageRating": summary["average"],

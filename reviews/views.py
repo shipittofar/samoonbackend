@@ -63,9 +63,9 @@ class TenantRatingView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request, tenant_id):
-        from reviews.models import Review
+        from reviews import rating_cache
 
-        return Response(services.breakdown(Review.objects.filter(tenant_id=tenant_id)))
+        return Response(rating_cache.breakdown(tenant_id))
 
 
 @extend_schema(tags=TAGS, summary="Rating breakdown of a branch")
@@ -73,11 +73,11 @@ class BranchRatingView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request, tenant_id, branch_id):
-        from reviews.models import Review
+        from reviews import rating_cache
 
         if not Branch.objects.filter(pk=branch_id, tenant_id=tenant_id).exists():
             return Response({"detail": "Branch not found."}, status=status.HTTP_404_NOT_FOUND)
-        return Response(services.breakdown(Review.objects.filter(tenant_id=tenant_id, branch_id=branch_id)))
+        return Response(rating_cache.breakdown(tenant_id, branch_id))
 
 
 @extend_schema(tags=TAGS, summary="Review numbers for the console")
