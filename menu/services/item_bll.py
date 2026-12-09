@@ -145,7 +145,12 @@ class ItemBusinessLogicLayer:
 
     @staticmethod
     @transaction.atomic
-    def bulk_create_menu_items(items: list[dict]) -> list[MenuItem]:
+    def bulk_create_menu_items(items: list[dict], *, user) -> list[MenuItem]:
+        # The view's permission only sees the first row's branch: every branch
+        # in the request must be one this user may edit.
+        for branch_id in dict.fromkeys(item["branch_id"] for item in items):
+            assert_branch_menu_write(user, branch_id)
+
         seen = set()
         for item in items:
             key = (item["category_id"], item["name"])

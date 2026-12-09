@@ -252,7 +252,7 @@ class MenuItemBulkCreateView(CreateAPIView):
         input_serializer.is_valid(raise_exception=True)
 
         items = item_bll.bulk_create_menu_items(
-            input_serializer.validated_data["items"]
+            input_serializer.validated_data["items"], user=request.user
         )
         item_ids = [item.id for item in items]
         items = list(_menu_item_queryset().filter(id__in=item_ids))

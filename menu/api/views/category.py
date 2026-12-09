@@ -73,7 +73,7 @@ class MenuCategoryBulkCreateView(CreateAPIView):
         input_serializer.is_valid(raise_exception=True)
 
         categories = category_bll.bulk_create_menu_categories(
-            input_serializer.validated_data["categories"]
+            input_serializer.validated_data["categories"], user=request.user
         )
 
         output_serializer = MenuCategoryOutputSerializer(categories, many=True)

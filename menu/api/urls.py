@@ -13,6 +13,7 @@ Sections:
 from django.urls import path
 
 from menu.api.views import *
+from menu.api.views.branch_csv import BranchMenuCsvExportView, BranchMenuCsvImportView
 from menu.api.views.catalog import BranchCatalogImportView, BranchCatalogSuggestionsView
 from tenants.api.views.qr_manage import (
     MenuQrDisableAPIView,
@@ -34,6 +35,17 @@ urlpatterns = [
         "branches/<uuid:branch_id>/catalog/<str:kind>/",
         BranchCatalogSuggestionsView.as_view(),
         name="menu-branch-catalog",
+    ),
+    # The branch's own menu as CSV (kind: items | categories | tags)
+    path(
+        "branches/<uuid:branch_id>/csv/<str:kind>/import/",
+        BranchMenuCsvImportView.as_view(),
+        name="menu-branch-csv-import",
+    ),
+    path(
+        "branches/<uuid:branch_id>/csv/<str:kind>/export/",
+        BranchMenuCsvExportView.as_view(),
+        name="menu-branch-csv-export",
     ),
     # Ready-made menus (prepared by platform superusers per business type)
     path(

@@ -396,11 +396,15 @@ def _row_for(kind: str, entry) -> dict:
 
 
 def _write(kind: str, rows: list[dict]) -> bytes:
+    return _write_columns(COLUMNS[kind], rows)
+
+
+def _write_columns(columns: list[str], rows: list[dict]) -> bytes:
     out = io.StringIO()
-    writer = csv.DictWriter(out, fieldnames=COLUMNS[kind], extrasaction="ignore", lineterminator="\r\n")
+    writer = csv.DictWriter(out, fieldnames=columns, extrasaction="ignore", lineterminator="\r\n")
     writer.writeheader()
     for row in rows:
-        writer.writerow({c: row.get(c, "") for c in COLUMNS[kind]})
+        writer.writerow({c: row.get(c, "") for c in columns})
     return ("﻿" + out.getvalue()).encode("utf-8")  # BOM: Excel opens it as UTF-8
 
 
