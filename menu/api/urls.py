@@ -14,6 +14,18 @@ from django.urls import path
 
 from menu.api.views import *
 from menu.api.views.branch_csv import BranchMenuCsvExportView, BranchMenuCsvImportView
+from menu.api.views.menu_import import (
+    AdminMenuScanDetailView,
+    AdminMenuScanListView,
+    AdminMenuScanSettingsView,
+    MenuScanApplyView,
+    MenuScanDetailView,
+    MenuScanDiscardView,
+    MenuScanListView,
+    MenuScanQuoteView,
+    MenuScanRetryView,
+    MenuScanStatusView,
+)
 from menu.api.views.catalog import BranchCatalogImportView, BranchCatalogSuggestionsView
 from tenants.api.views.qr_manage import (
     MenuQrDisableAPIView,
@@ -47,6 +59,17 @@ urlpatterns = [
         BranchMenuCsvExportView.as_view(),
         name="menu-branch-csv-export",
     ),
+    # Menu scans (AI reads photos of a printed menu).
+    path("branches/<uuid:branch_id>/imports/", MenuScanListView.as_view(), name="menu-scan-list"),
+    path("branches/<uuid:branch_id>/imports/status/", MenuScanStatusView.as_view(), name="menu-scan-status"),
+    path("branches/<uuid:branch_id>/imports/quote/", MenuScanQuoteView.as_view(), name="menu-scan-quote"),
+    path("branches/<uuid:branch_id>/imports/<uuid:import_id>/", MenuScanDetailView.as_view(), name="menu-scan-detail"),
+    path("branches/<uuid:branch_id>/imports/<uuid:import_id>/apply/", MenuScanApplyView.as_view(), name="menu-scan-apply"),
+    path("branches/<uuid:branch_id>/imports/<uuid:import_id>/discard/", MenuScanDiscardView.as_view(), name="menu-scan-discard"),
+    path("branches/<uuid:branch_id>/imports/<uuid:import_id>/retry/", MenuScanRetryView.as_view(), name="menu-scan-retry"),
+    path("admin/imports/", AdminMenuScanListView.as_view(), name="menu-scan-admin-list"),
+    path("admin/imports/<uuid:import_id>/", AdminMenuScanDetailView.as_view(), name="menu-scan-admin-detail"),
+    path("admin/scan-settings/", AdminMenuScanSettingsView.as_view(), name="menu-scan-admin-settings"),
     # Ready-made menus (prepared by platform superusers per business type)
     path(
         "branches/<uuid:branch_id>/templates/",

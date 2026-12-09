@@ -273,6 +273,25 @@ TYPES: dict[str, NotificationType] = {
             "ar": "تذكير: حجزك في {branch} لـ {party_size} أشخاص، {when}",
         },
     ),
+    # ── Menu scans (AI) ───────────────────────────────────────────────────
+    "menu_scan_ready": NotificationType(
+        category="branch", priority="normal", link_type="menu_scan",
+        title={"fa": "منوی عکس آماده بررسی است", "en": "Menu scan ready", "ar": "قائمة الصور جاهزة للمراجعة"},
+        message={
+            "fa": "{count} آیتم از عکس منوی {branch} خوانده شد. بررسی و تأیید کنید.",
+            "en": "{count} items were read from the menu photos of {branch}. Review and confirm them.",
+            "ar": "تمت قراءة {count} عنصرًا من صور قائمة {branch}. راجعها وأكّدها.",
+        },
+    ),
+    "menu_scan_failed": NotificationType(
+        category="branch", priority="normal", link_type="menu_scan",
+        title={"fa": "عکس منو خوانده نشد", "en": "Menu scan failed", "ar": "تعذّرت قراءة صور القائمة"},
+        message={
+            "fa": "عکس منوی {branch} خوانده نشد. عکس واضح‌تری بفرستید.",
+            "en": "The menu photos of {branch} could not be read. Try clearer photos.",
+            "ar": "تعذّرت قراءة صور قائمة {branch}. جرّب صورًا أوضح.",
+        },
+    ),
     # ── Reviews ───────────────────────────────────────────────────────────
     "review_created": NotificationType(
         category="review", priority="normal", link_type="review",

@@ -37,6 +37,8 @@ class MenuCategory(WebPImageMixin, models.Model):
 
     # Platform catalog entry this was copied from (owner may edit it freely).
     source_catalog_id = models.UUIDField(null=True, blank=True, db_index=True, editable=False)
+    # The menu scan (MenuImport) this came from, if any.
+    source_import_id = models.UUIDField(null=True, blank=True, db_index=True, editable=False)
     sort_order = models.PositiveIntegerField(
         default=0
     )

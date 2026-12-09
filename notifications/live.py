@@ -27,6 +27,7 @@ _PREFIX_TOPICS = (
     ("business_request_", ("session", "business_requests")),
     ("staff_", ("session",)),
     ("review_", ("reviews",)),
+    ("menu_scan_", ("menu_scans",)),
 )
 
 

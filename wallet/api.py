@@ -243,7 +243,7 @@ class MyTopUpsView(APIView):
         return [ScopedRateThrottle()] if self.request.method == "POST" else []
 
     def get(self, request):
-        page = _page(TopUp.objects.filter(user=request.user), request.query_params)
+        page = _page(TopUp.objects.filter(user=request.user, tenant__isnull=True), request.query_params)
         return Response(_paged(page, [topups.serialize(t) for t in page["rows"]]))
 
     def post(self, request):

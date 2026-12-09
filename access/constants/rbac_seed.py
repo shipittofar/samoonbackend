@@ -106,6 +106,8 @@ _ALL_PERMISSION_SLUGS: tuple[str, ...] = (
     # Reviews
     "reviews.view",
     "reviews.manage",
+    # Service credit (paying for AI menu scans and other platform services)
+    "billing.manage",
 )
 
 PERMISSION_SLUGS: frozenset[str] = frozenset(_ALL_PERMISSION_SLUGS)
@@ -114,6 +116,7 @@ PERMISSION_SLUGS: frozenset[str] = frozenset(_ALL_PERMISSION_SLUGS)
 
 _PERMISSION_DESCRIPTIONS: dict[str, str] = {
     "reviews.view": "See customer reviews and their numbers",
+    "billing.manage": "Top up the business's service credit and move income into it",
     "reviews.manage": "Reply to, hide and pin reviews; manage links to reviews on other sites",
     "orders.view": "View order list/detail",
     "orders.manage": "Update order status/details",
@@ -264,7 +267,9 @@ _ALL: frozenset[str] = PERMISSION_SLUGS
 
 ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
     "owner": _without_dashboard(_ALL - frozenset({"rbac.manage_roles"})),
-    "admin": _without_dashboard(_ALL - frozenset({"tenant.view", "tenant.manage"})),
+    # billing.manage spends money: only the owner by default; the owner can
+    # grant it to anyone through a custom role.
+    "admin": _without_dashboard(_ALL - frozenset({"tenant.view", "tenant.manage", "billing.manage"})),
     "manager": _without_dashboard(
         frozenset(
             {

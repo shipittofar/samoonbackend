@@ -291,6 +291,100 @@ def credit_topup(
     )
 
 
+# ── Business service credit ──────────────────────────────────────────────────
+
+
+def credit_balance(tenant, currency: str) -> Decimal:
+    account = WalletAccount.objects.filter(
+        kind=AccountKind.BUSINESS_CREDIT, tenant=tenant, currency=currency.upper()
+    ).first()
+    return account.balance if account else Decimal("0")
+
+
+def credit_business_topup(
+    *, tenant, user, currency: str, amount, reference: str, metadata: dict | None = None
+) -> LedgerTransaction:
+    """Gateway money for a business: lands in its service credit, once per reference."""
+    value = _amount(amount)
+    if value <= 0:
+        raise ValidationError({"amount": "Must be positive."})
+    credit = business_account(tenant, currency, AccountKind.BUSINESS_CREDIT)
+    system = system_account(AccountKind.SYSTEM_TOPUP, currency)
+    return post(
+        kind=TransactionKind.TOPUP,
+        currency=currency,
+        legs=[Leg(credit, value), Leg(system, -value)],
+        idempotency_key=f"topup:{reference}",
+        description=f"Business top-up {reference}",
+        created_by=user,
+        metadata=metadata,
+    )
+
+
+def transfer_income_to_credit(*, tenant, currency: str, amount, actor, idempotency_key: str) -> LedgerTransaction:
+    """Move money the business has available (its income) into service credit.
+
+    ``business`` may be negative (commission owed), so this checks it holds
+    at least ``amount`` before moving anything."""
+    value = _amount(amount)
+    if value <= 0:
+        raise ValidationError({"amount": "Must be positive."})
+    existing = LedgerTransaction.objects.filter(idempotency_key=idempotency_key).first()
+    if existing is not None:  # a repeated request: already moved
+        return existing
+    with transaction.atomic():
+        available = business_account(tenant, currency)
+        available = WalletAccount.objects.select_for_update().get(pk=available.pk)
+        if available.is_frozen:
+            raise WalletFrozen()
+        if available.balance < value:
+            raise InsufficientFunds()
+        credit = business_account(tenant, currency, AccountKind.BUSINESS_CREDIT)
+        return post(
+            kind=TransactionKind.CREDIT_TRANSFER,
+            currency=currency,
+            legs=[Leg(available, -value), Leg(credit, value)],
+            idempotency_key=idempotency_key,
+            description="Income moved to service credit",
+            created_by=actor,
+        )
+
+
+def charge_service(
+    *, tenant, currency: str, amount, idempotency_key: str, description: str, actor=None,
+    metadata: dict | None = None,
+) -> LedgerTransaction:
+    """Take a platform service fee from the business's credit (InsufficientFunds if short)."""
+    value = _amount(amount)
+    if value <= 0:
+        raise ValidationError({"amount": "Must be positive."})
+    credit = business_account(tenant, currency, AccountKind.BUSINESS_CREDIT)
+    revenue = system_account(AccountKind.SYSTEM_REVENUE, currency)
+    return post(
+        kind=TransactionKind.SERVICE_FEE,
+        currency=currency,
+        legs=[Leg(credit, -value), Leg(revenue, value)],
+        idempotency_key=idempotency_key,
+        description=description,
+        created_by=actor,
+        metadata=metadata,
+    )
+
+
+def refund_service(charge: LedgerTransaction, *, reason: str, actor=None) -> LedgerTransaction:
+    """Give a service fee back in full (once)."""
+    legs = [Leg(entry.account, -entry.amount) for entry in charge.entries.select_related("account")]
+    return post(
+        kind=TransactionKind.REVERSAL,
+        currency=charge.currency,
+        legs=legs,
+        idempotency_key=f"refund:{charge.id}",
+        reverses=charge,
+        description=reason,
+        created_by=actor,
+    )
+
+
 # ── Health ───────────────────────────────────────────────────────────────────
 
 

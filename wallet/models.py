@@ -27,6 +27,9 @@ class AccountKind(models.TextChoices):
     BUSINESS = "business", "Business: available"
     BUSINESS_PENDING = "business_pending", "Business: on hold"
     BUSINESS_RESERVED = "business_reserved", "Business: payout requested"
+    # Prepaid credit a business spends on platform services (AI menu scans…).
+    # Topped up through a gateway or moved from `business`; never negative.
+    BUSINESS_CREDIT = "business_credit", "Business: service credit"
     SYSTEM_TOPUP = "system_topup", "System: top-ups received"
     SYSTEM_ADJUSTMENT = "system_adjustment", "System: manual adjustments"
     SYSTEM_REVENUE = "system_revenue", "System: platform commission"
@@ -34,7 +37,7 @@ class AccountKind(models.TextChoices):
 
 
 SYSTEM_KINDS = ("system_topup", "system_adjustment", "system_revenue", "system_payout")
-BUSINESS_SUB_KINDS = ("business_pending", "business_reserved")
+BUSINESS_SUB_KINDS = ("business_pending", "business_reserved", "business_credit")
 
 
 class WalletAccount(models.Model):
@@ -92,6 +95,8 @@ class TransactionKind(models.TextChoices):
     PAYOUT_HOLD = "payout_hold", "Payout requested"
     PAYOUT = "payout", "Paid out"
     PAYOUT_RETURN = "payout_return", "Payout rejected or cancelled"
+    SERVICE_FEE = "service_fee", "Platform service fee"
+    CREDIT_TRANSFER = "credit_transfer", "Moved from income to service credit"
 
 
 class LedgerTransaction(models.Model):
@@ -161,6 +166,11 @@ class TopUp(models.Model):
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="topups")
+    # Set for a business top-up: the money goes to the tenant's service credit
+    # (business_credit) instead of the user's own wallet.
+    tenant = models.ForeignKey(
+        "tenants.Tenant", null=True, blank=True, on_delete=models.PROTECT, related_name="credit_topups"
+    )
     method = models.CharField(max_length=10, choices=TopUpMethod.choices)
     provider = models.CharField(max_length=20, db_index=True)
     # What the wallet receives.

@@ -189,6 +189,7 @@ INSTALLED_APPS = [
     'reviews.apps.ReviewsConfig',
     'settlement.apps.SettlementConfig',
     'analytics.apps.AnalyticsConfig',
+    'ai.apps.AiConfig',
 ]
 
 MIDDLEWARE = [
@@ -343,6 +344,10 @@ EMAIL_HOST = os.getenv("EMAIL_HOST", "")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+
+# AI provider API keys are stored encrypted with this (ai.secrets). Set it in
+# production; without it SECRET_KEY is used and rotating that loses the keys.
+AI_KEYS_SECRET = os.getenv("AI_KEYS_SECRET", "")
 EMAIL_USE_SSL = os.getenv("EMAIL_USE_SSL", "false").lower() in ("1", "true", "yes")
 EMAIL_USE_TLS = not EMAIL_USE_SSL and os.getenv("EMAIL_USE_TLS", "true").lower() in ("1", "true", "yes")
 EMAIL_TIMEOUT = 15
@@ -513,6 +518,8 @@ CELERY_TASK_ROUTES = {
     "analytics.tasks.refresh_recent_stats": {"queue": HEAVY_QUEUE},
     "analytics.tasks.refresh_month_stats": {"queue": HEAVY_QUEUE},
     "loyalty.tasks.expire_idle_points": {"queue": HEAVY_QUEUE},
+    "menu.tasks.read_menu_import": {"queue": HEAVY_QUEUE},
+    "menu.tasks.recover_stuck_menu_imports": {"queue": HEAVY_QUEUE},
 }
 # A worker takes one task at a time from Redis, so a long image job cannot
 # sit on short ones it has already claimed.
@@ -578,6 +585,11 @@ CELERY_BEAT_SCHEDULE = {
     "loyalty-expire": {
         "task": "loyalty.tasks.expire_idle_points",
         "schedule": crontab(hour=1, minute=15),
+    },
+    # Menu scans whose worker died mid-read fail (refunded, can be retried).
+    "menu-imports-recover": {
+        "task": "menu.tasks.recover_stuck_menu_imports",
+        "schedule": 600.0,
     },
     # Day-route alerts: time to go, running late (customers on a route only).
     "day-route-alerts": {

@@ -140,6 +140,23 @@ PURPOSE_REGISTRY: dict[str, PurposePolicy] = {
         authz="platform",
         **_IMAGE_POLICY,
     ),
+    # Photos of a printed menu for an AI menu scan (menu.models.MenuImport).
+    # Private platform records: never public, kept for good. The "optimized"
+    # variant (up to 2400px) is what gets sent to the AI provider.
+    "menu_scan": PurposePolicy(
+        purpose="menu_scan",
+        tenant_required=True,
+        permission_slug="menu.manage",
+        authz="menu",
+        allowed_mime_types=frozenset({"image/jpeg", "image/png", "image/webp"}),
+        allowed_extensions=frozenset({"jpg", "jpeg", "png", "webp"}),
+        max_bytes=20 * 1024 * 1024,
+        require_image=True,
+        variant_profile="image",
+        max_dimension=2400,
+        allow_multiple=True,
+        public_object=False,
+    ),
     "website_media": PurposePolicy(
         purpose="website_media",
         # Tenant-scoped usage still requires tenant_id + settings.edit.

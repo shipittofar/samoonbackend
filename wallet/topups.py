@@ -23,7 +23,7 @@ from rest_framework.exceptions import ValidationError
 
 from wallet import gateways, services
 from wallet.gateways import COINS, GatewayError, Redirect, Verdict
-from wallet.models import TopUp, TopUpMethod, TopUpStatus, TransactionKind
+from wallet.models import AccountKind, TopUp, TopUpMethod, TopUpStatus, TransactionKind
 
 logger = logging.getLogger(__name__)
 
@@ -185,7 +185,9 @@ def _new_order_number() -> int:
     return 10**11 + secrets.randbelow(9 * 10**11)  # 12 digits, fits every gateway
 
 
-def start(*, user, method: str, provider: str, amount, asset: str = "", request) -> dict:
+def start(*, user, method: str, provider: str, amount, asset: str = "", request, tenant=None) -> dict:
+    """Begin a top-up. With ``tenant`` the money goes to that business's
+    service credit (the caller has checked the user may pay for it)."""
     s = get_settings()
     opts = options()
     try:
@@ -216,15 +218,18 @@ def start(*, user, method: str, provider: str, amount, asset: str = "", request)
         raise ValidationError({"amount": f"Between {low} and {high} {currency}."})
 
     # Limits and freeze are checked now, before anybody pays.
-    account = services.customer_account(user, currency)
+    if tenant is not None:
+        account = services.business_account(tenant, currency, AccountKind.BUSINESS_CREDIT)
+    else:
+        account = services.customer_account(user, currency)
     services._check_limits(account, value, limit_name="daily_topup", kinds=[TransactionKind.TOPUP])
 
     for _ in range(5):
         try:
             with transaction.atomic():
                 topup = TopUp.objects.create(
-                    user=user, method=method, provider=provider, currency=currency, amount=value, asset=asset,
-                    order_number=_new_order_number(),
+                    user=user, tenant=tenant, method=method, provider=provider, currency=currency, amount=value,
+                    asset=asset, order_number=_new_order_number(),
                 )
             break
         except IntegrityError:
@@ -247,7 +252,8 @@ def start(*, user, method: str, provider: str, amount, asset: str = "", request)
         if gateway.method == "crypto"
         else f"{api}/api/wallet/topups/{topup.id}/callback/"
     )
-    return_url = f"{settings.PUBLIC_SITE_URL}/dashboard/wallet?topup={topup.id}"
+    back = "/console/billing" if tenant is not None else "/dashboard/wallet"
+    return_url = f"{settings.PUBLIC_SITE_URL}{back}?topup={topup.id}"
     try:
         redirect = gateway.start(topup, callback_url=callback, return_url=return_url)
     except GatewayError as exc:
@@ -293,11 +299,17 @@ def _apply(topup: TopUp, verdict: Verdict, *, actor=None) -> TopUp:
         topup.receipt_ref = (verdict.receipt_ref or topup.receipt_ref)[:200]
         topup.card_pan = verdict.card_pan[:30]
         try:
-            tx = services.credit_topup(
-                user=topup.user, currency=topup.currency, amount=credited, reference=str(topup.id),
-                metadata={"topupId": str(topup.id), "provider": topup.provider, "receipt": topup.receipt_ref},
-                enforce_limits=False,
-            )
+            metadata = {"topupId": str(topup.id), "provider": topup.provider, "receipt": topup.receipt_ref}
+            if topup.tenant_id:
+                tx = services.credit_business_topup(
+                    tenant=topup.tenant, user=topup.user, currency=topup.currency, amount=credited,
+                    reference=str(topup.id), metadata=metadata,
+                )
+            else:
+                tx = services.credit_topup(
+                    user=topup.user, currency=topup.currency, amount=credited, reference=str(topup.id),
+                    metadata=metadata, enforce_limits=False,
+                )
         except Exception as exc:  # money arrived; keep it visible for a superuser to credit
             logger.exception("Top-up %s verified but not credited", topup.id)
             topup.failure_reason = f"Verified but not credited: {exc}"[:300]
@@ -456,6 +468,7 @@ def serialize(t: TopUp, *, admin: bool = False) -> dict:
         "createdAt": t.created_at.isoformat() if t.created_at else None,
         "paidAt": t.paid_at.isoformat() if t.paid_at else None,
         "instructions": instructions(t),
+        "tenantId": str(t.tenant_id) if t.tenant_id else None,
     }
     if admin:
         u = t.user

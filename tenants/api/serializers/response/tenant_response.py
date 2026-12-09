@@ -61,6 +61,8 @@ class BranchLocationResponseSerializer(serializers.Serializer):
     address = serializers.CharField(read_only=True)
     city = serializers.CharField(read_only=True)
     country = serializers.CharField(read_only=True)
+    # ISO code derived from `country` (tenants.countries); "" when not recognised.
+    countryCode = serializers.CharField(source="country_code", read_only=True)
     postalCode = serializers.CharField(source="postal_code", read_only=True)
     latitude = serializers.DecimalField(max_digits=9, decimal_places=6, allow_null=True, read_only=True)
     longitude = serializers.DecimalField(max_digits=9, decimal_places=6, allow_null=True, read_only=True)

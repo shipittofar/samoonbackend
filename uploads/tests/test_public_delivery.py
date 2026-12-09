@@ -7,6 +7,8 @@ from django.test import SimpleTestCase
 from uploads.object_store import assert_anonymous_readable, generate_presigned_put, save_bytes
 from uploads.purposes import PURPOSE_REGISTRY
 
+PRIVATE_PURPOSES = {"menu_scan"}
+
 
 _KEY = "tenants/11111111-1111-1111-1111-111111111111/assets/22222222-2222-2222-2222-222222222222/original"
 _VARIANT = "tenants/11111111-1111-1111-1111-111111111111/assets/22222222-2222-2222-2222-222222222222/variants/optimized.webp"
@@ -15,7 +17,11 @@ _VARIANT = "tenants/11111111-1111-1111-1111-111111111111/assets/22222222-2222-22
 class PublicReadAclTests(SimpleTestCase):
     def test_registered_image_purposes_are_explicitly_public(self):
         self.assertTrue(PURPOSE_REGISTRY)
+        # Menu scan photos are private platform records, never shown on a storefront.
+        self.assertFalse(PURPOSE_REGISTRY["menu_scan"].public_object)
         for purpose, policy in PURPOSE_REGISTRY.items():
+            if purpose in PRIVATE_PURPOSES:
+                continue
             self.assertTrue(
                 policy.public_object,
                 f"{purpose} is a storefront image and must stay anonymously readable",

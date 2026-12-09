@@ -38,3 +38,4 @@ boto3==1.43.36
 django-storages==1.14.6
 pillow==12.2.0
 cryptography>=42
+anthropic==2.18.0

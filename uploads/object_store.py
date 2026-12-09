@@ -106,6 +106,24 @@ def head_object(key: str) -> dict | None:
     return {"content_length": size, "content_type": "", "etag": ""}
 
 
+def presigned_get_url(key: str, *, expires_in: int = 900) -> str | None:
+    """A short-lived link to a private object (None when it cannot be made)."""
+    key = assert_safe_storage_key(key)
+    client, bucket = _s3_client()
+    if client is None:
+        try:
+            return default_storage.url(key)
+        except Exception:  # noqa: BLE001 — a missing link never breaks a page
+            return None
+    try:
+        return client.generate_presigned_url(
+            "get_object", Params={"Bucket": bucket, "Key": key}, ExpiresIn=expires_in, HttpMethod="GET"
+        )
+    except Exception:  # noqa: BLE001
+        logger.exception("Unable to sign a GET link for %s", key)
+        return None
+
+
 def open_object(key: str):
     key = assert_safe_storage_key(key)
     client, bucket = _s3_client()

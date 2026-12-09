@@ -1,0 +1,101 @@
+"""Any API that speaks the OpenAI chat-completions protocol, over plain HTTP.
+
+Plain HTTP on purpose: many regional providers implement only the wire
+protocol, not every feature of one vendor's SDK.
+
+options:
+  json_mode  "schema" (default; response_format json_schema, strict)
+             "object" (response_format json_object; the schema goes in the prompt)
+             "none"   (no response_format; the schema goes in the prompt)
+  max_tokens_field  "max_tokens" (default) or "max_completion_tokens"
+"""
+from __future__ import annotations
+
+import base64
+import json
+
+import urllib3
+
+from ai.engines.base import Engine, EngineError, EngineResult, ImageInput
+
+_http = urllib3.PoolManager()
+
+
+class OpenAICompatibleEngine(Engine):
+    def extract(self, *, images: list[ImageInput], instructions: str, schema: dict,
+                max_output_tokens: int = 32000) -> EngineResult:
+        base_url = (self.provider.base_url or "").rstrip("/")
+        if not base_url:
+            raise EngineError("provider_misconfigured", "This provider has no base URL.")
+        mode = self.options.get("json_mode", "schema")
+        system = instructions
+        if mode != "schema":
+            system += "\n\nAnswer with one JSON object that matches this JSON schema:\n" + json.dumps(schema)
+
+        content: list[dict] = []
+        for number, image in enumerate(images, start=1):
+            content.append({"type": "text", "text": f"Page {number}:"})
+            data_url = f"data:{image.media_type};base64,{base64.b64encode(image.data).decode('ascii')}"
+            content.append({"type": "image_url", "image_url": {"url": data_url}})
+        content.append({"type": "text", "text": "Read the pages above and answer with the JSON."})
+
+        body: dict = {
+            "model": self.provider.model,
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}],
+            self.options.get("max_tokens_field", "max_tokens"): max_output_tokens,
+        }
+        if mode == "schema":
+            body["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {"name": "result", "schema": schema, "strict": True},
+            }
+        elif mode == "object":
+            body["response_format"] = {"type": "json_object"}
+
+        try:
+            response = _http.request(
+                "POST", f"{base_url}/chat/completions",
+                body=json.dumps(body).encode(),
+                headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.provider.api_key()}"},
+                timeout=urllib3.Timeout(connect=10, read=float(self.provider.timeout_seconds)),
+                retries=urllib3.Retry(total=1, status_forcelist=(502, 503, 504), allowed_methods=None),
+            )
+        except urllib3.exceptions.HTTPError as exc:
+            raise EngineError("provider_unreachable", str(exc)) from exc
+
+        if response.status in (401, 403):
+            raise EngineError("provider_auth", f"HTTP {response.status}")
+        if response.status == 429:
+            raise EngineError("provider_rate_limited", "HTTP 429")
+        if response.status >= 400:
+            raise EngineError("provider_error", f"HTTP {response.status}: {response.data[:300]!r}")
+        try:
+            payload = json.loads(response.data)
+            choice = payload["choices"][0]
+            message = choice["message"]
+        except (ValueError, KeyError, IndexError, TypeError) as exc:
+            raise EngineError("provider_error", "Unexpected response shape.") from exc
+
+        if message.get("refusal"):
+            raise EngineError("refused", "The provider declined this request.", provider_side=False)
+        if choice.get("finish_reason") == "length":
+            raise EngineError("too_long", "The answer was cut off (too many items).", provider_side=False)
+        text = message.get("content") or ""
+        if isinstance(text, list):  # some providers return content parts
+            text = "".join(part.get("text", "") for part in text if isinstance(part, dict))
+        text = text.strip()
+        if text.startswith("```"):  # json_mode none: tolerate a fenced answer
+            text = text.strip("`")
+            text = text[4:] if text.lower().startswith("json") else text
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError as exc:
+            raise EngineError("bad_json", "The answer was not JSON.", provider_side=False) from exc
+        if not isinstance(data, dict):
+            raise EngineError("bad_json", "The answer was not a JSON object.", provider_side=False)
+        usage = payload.get("usage") or {}
+        return EngineResult(
+            data=data,
+            model=payload.get("model") or self.provider.model,
+            usage={"input_tokens": usage.get("prompt_tokens", 0), "output_tokens": usage.get("completion_tokens", 0)},
+        )

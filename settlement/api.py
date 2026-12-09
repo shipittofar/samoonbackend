@@ -10,6 +10,11 @@ Business (the owner, or a platform superuser):
   GET/POST tenants/<id>/payouts/           list / request {accountId, amount}
   POST tenants/<id>/payouts/<pid>/cancel/
 
+Service credit (the owner, staff with billing.manage, or a platform superuser):
+  GET  tenants/<id>/credit/                credit and income per currency, recent credit lines, top-up options
+  POST tenants/<id>/credit/topup/          {method, provider, amount, asset} → gateway redirect
+  POST tenants/<id>/credit/transfer/       {currency, amount, requestId} income → service credit
+
 Platform superusers:
   GET/PUT admin/settings/                  default commission, hold days, minimum payouts, weekly auto payout
   GET  admin/overview/                     totals per currency, open payouts, accounts to review
@@ -240,7 +245,93 @@ class AdminAccountReviewView(APIView):
 
 app_name = "settlement"
 
+def _tenant_currency(tenant) -> str:
+    """The currency of the business's first branch (businesses price per branch)."""
+    from tenants.models import Branch
+
+    code = Branch.objects.filter(tenant=tenant).order_by("created_at").values_list("currency", flat=True).first()
+    return (code or "IRT").upper()
+
+
+class CreditView(APIView):
+    """Prepaid credit for platform services such as AI menu scans."""
+
+    permission_classes = [IsAuthenticated]
+
+    def tenant(self, request, tenant_id) -> Tenant:
+        tenant = get_object_or_404(Tenant, id=tenant_id)
+        services.check_billing_access(request.user, tenant)
+        return tenant
+
+    def get(self, request, tenant_id):
+        from wallet import topups
+        from wallet.models import AccountKind, LedgerEntry, WalletAccount
+
+        tenant = self.tenant(request, tenant_id)
+        rows: dict[str, dict] = {}
+        for a in WalletAccount.objects.filter(tenant=tenant, kind__in=[AccountKind.BUSINESS, AccountKind.BUSINESS_CREDIT]):
+            row = rows.setdefault(a.currency, {"currency": a.currency, "credit": "0", "available": "0"})
+            row["credit" if a.kind == AccountKind.BUSINESS_CREDIT else "available"] = services._num(a.balance)
+        currency = _tenant_currency(tenant)
+        rows.setdefault(currency, {"currency": currency, "credit": "0", "available": "0"})
+        entries = (
+            LedgerEntry.objects.filter(account__tenant=tenant, account__kind=AccountKind.BUSINESS_CREDIT)
+            .select_related("transaction").order_by("-created_at")[:50]
+        )
+        return Response({
+            "balances": sorted(rows.values(), key=lambda r: (r["currency"] != currency, r["currency"])),
+            "entries": [{
+                "id": str(e.id),
+                "kind": e.transaction.kind,
+                "amount": services._num(e.amount),
+                "balanceAfter": services._num(e.balance_after),
+                "currency": e.transaction.currency,
+                "description": e.transaction.description,
+                "createdAt": e.created_at.isoformat(),
+            } for e in entries],
+            "topupOptions": topups.options(),
+        })
+
+
+class CreditTopUpView(CreditView):
+    def post(self, request, tenant_id):
+        from wallet import topups
+
+        tenant = self.tenant(request, tenant_id)
+        data = request.data
+        result = topups.start(
+            user=request.user, tenant=tenant,
+            method=str(data.get("method") or ""), provider=str(data.get("provider") or ""),
+            amount=data.get("amount"), asset=str(data.get("asset") or ""), request=request,
+        )
+        return Response(result, status=201)
+
+
+class CreditTransferView(CreditView):
+    def post(self, request, tenant_id):
+        import uuid
+
+        from wallet import services as wallet
+
+        tenant = self.tenant(request, tenant_id)
+        currency = str(request.data.get("currency") or _tenant_currency(tenant)).upper()[:10]
+        request_id = str(request.data.get("requestId") or "")[:64] or uuid.uuid4().hex
+        try:
+            wallet.transfer_income_to_credit(
+                tenant=tenant, currency=currency, amount=request.data.get("amount"), actor=request.user,
+                idempotency_key=f"credit_transfer:{tenant.id}:{request_id}",
+            )
+        except wallet.InsufficientFunds:
+            from rest_framework.exceptions import ValidationError
+
+            raise ValidationError({"detail": "Your income is less than this amount.", "code": "not_enough_income"})
+        return Response({"credit": services._num(wallet.credit_balance(tenant, currency)), "currency": currency})
+
+
 urlpatterns = [
+    path("tenants/<uuid:tenant_id>/credit/", CreditView.as_view(), name="credit"),
+    path("tenants/<uuid:tenant_id>/credit/topup/", CreditTopUpView.as_view(), name="credit-topup"),
+    path("tenants/<uuid:tenant_id>/credit/transfer/", CreditTransferView.as_view(), name="credit-transfer"),
     path("tenants/<uuid:tenant_id>/overview/", OverviewView.as_view(), name="overview"),
     path("tenants/<uuid:tenant_id>/statement/", StatementView.as_view(), name="statement"),
     path("tenants/<uuid:tenant_id>/statement.csv", StatementCsvView.as_view(), name="statement-csv"),

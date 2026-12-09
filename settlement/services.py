@@ -91,6 +91,19 @@ def check_access(user, tenant) -> None:
     raise PermissionDenied("Only the business owner can manage settlement.")
 
 
+def check_billing_access(user, tenant) -> None:
+    """Service credit (top up, move income into it): the owner, staff the owner
+    gave billing.manage, and platform superusers."""
+    from access.authorization.platform import is_platform_superuser
+    from access.selectors.permission_dal import permission_selector
+
+    if is_owner(user, tenant) or is_platform_superuser(user):
+        return
+    if permission_selector.user_has_permissions(user_id=user.id, tenant_id=tenant.id, permission_slugs=["billing.manage"]):
+        return
+    raise PermissionDenied("You do not have the required permission(s): 'billing.manage'.")
+
+
 # ── Settings and terms ───────────────────────────────────────────────────────
 
 

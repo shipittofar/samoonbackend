@@ -188,6 +188,9 @@ class Branch(WebPImageMixin, models.Model):
     address = models.TextField(blank=True)
     city = models.CharField(max_length=100, blank=True)
     country = models.CharField(max_length=100, blank=True)
+    # ISO 3166-1 alpha-2, filled from `country` when that text is recognisable
+    # (tenants.countries). Decides e.g. which AI providers may serve the branch.
+    country_code = models.CharField(max_length=2, blank=True, db_index=True)
     postal_code = models.CharField(max_length=20, blank=True)
     latitude = models.DecimalField(
         max_digits=9, decimal_places=6, null=True, blank=True,
@@ -294,6 +297,15 @@ class Branch(WebPImageMixin, models.Model):
 
     def save(self, *args, **kwargs):
         assign_unique_slug(self, Branch)
+        from tenants.countries import resolve_country_code
+
+        code = resolve_country_code(self.country)
+        if code:
+            self.country_code = code
+        elif self.country_code:
+            self.country_code = self.country_code.strip().upper()[:2]
+        if kwargs.get("update_fields") is not None and "country" in kwargs["update_fields"]:
+            kwargs["update_fields"] = list(dict.fromkeys([*kwargs["update_fields"], "country_code"]))
         super().save(*args, **kwargs)
         from tenants.services.qr_bll import QrCodeBusinessLogicLayer
 
