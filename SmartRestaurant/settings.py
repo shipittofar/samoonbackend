@@ -176,6 +176,7 @@ INSTALLED_APPS = [
     'reservations.apps.ReservationsConfig',
     'appointments.apps.AppointmentsConfig',
     'loyalty.apps.LoyaltyConfig',
+    'day_route.apps.DayRouteConfig',
     'access.apps.AccessConfig',
     'seeders.apps.SeedersConfig',
     'website_builder.apps.WebsiteBuilderConfig',
@@ -577,6 +578,11 @@ CELERY_BEAT_SCHEDULE = {
     "loyalty-expire": {
         "task": "loyalty.tasks.expire_idle_points",
         "schedule": crontab(hour=1, minute=15),
+    },
+    # Day-route alerts: time to go, running late (customers on a route only).
+    "day-route-alerts": {
+        "task": "day_route.tasks.send_route_alerts",
+        "schedule": 60.0,
     },
 }
 

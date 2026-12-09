@@ -93,6 +93,8 @@ def order_status_changed(order, *, actor=None) -> None:
         return
     if customer is None:
         return
+    if order.status == "ready" and _route_order_ready(order, customer, actor):
+        return
     notify(
         recipients=[customer],
         type_="order_status_changed",
@@ -361,6 +363,80 @@ def loyalty_points_expired(account, points: int) -> None:
         data={"business": account.tenant.name, "points": points},
         link_id=account.tenant_id,
         link_href="/dashboard/loyalty",
+    )
+
+
+# ── Day route (only while the customer is on it) ─────────────────────────────
+
+
+def _route_link(stop, param: str = "stop") -> str:
+    return f"/plan?{param}={stop.task_id}"
+
+
+def _route_order_ready(order, customer, actor) -> bool:
+    """An order made from the customer's route: one route alert that opens
+    the stop, instead of the usual order update. False when it is not on it."""
+    from day_route.services import route_stop_for_order
+    from notifications.services import wants
+
+    try:
+        stop = route_stop_for_order(order)
+    except Exception:
+        logger.exception("Day route lookup failed for order %s", order.id)
+        return False
+    # Route alerts turned off: the usual order update still comes.
+    if stop is None or not wants(customer.id, tenant_id=None, category="route", priority="high"):
+        return False
+    notify(
+        recipients=[customer],
+        type_="route_order_ready",
+        actor=actor,
+        data={**_order_data(order), "tenant_id": str(order.branch.tenant_id), "task_id": stop.task_id},
+        link_id=order.id,
+        link_href=_route_link(stop),
+    )
+    return True
+
+
+@_safe
+def route_time_to_go(stop) -> None:
+    from day_route.services import clock
+
+    route = stop.route
+    notify(
+        recipients=[route.user],
+        type_="route_time_to_go",
+        data={
+            "place": stop.place,
+            "leave": clock(stop.leave_at, route.tz),
+            "arrive": clock(stop.arrive_at, route.tz),
+            "task_id": stop.task_id,
+        },
+        link_id=stop.task_id,
+        link_href=_route_link(stop),
+    )
+
+
+@_safe
+def route_running_late(stop, *, kind: str, at, booking) -> None:
+    from day_route.services import clock
+
+    route = stop.route
+    data = {
+        "place": stop.place,
+        "branch": booking.branch.name,
+        "time": clock(at, route.tz),
+        "task_id": stop.task_id,
+        "booking_id": str(booking.id),
+    }
+    if kind == "appointment":
+        data["service"] = booking.service_name
+    notify(
+        recipients=[route.user],
+        type_="route_late_appointment" if kind == "appointment" else "route_late_table",
+        data=data,
+        link_id=booking.id,
+        link_href=_route_link(stop, "move"),
     )
 
 

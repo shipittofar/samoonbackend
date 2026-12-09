@@ -92,6 +92,7 @@ urlpatterns = [
     path('api/reservations/', include('reservations.api.urls', namespace='reservations')),
     path('api/appointments/', include('appointments.api.urls', namespace='appointments')),
     path('api/loyalty/', include('loyalty.api.urls', namespace='loyalty')),
+    path('api/day-route/', include('day_route.api.urls', namespace='day_route')),
 
     path('api/auth/', include('accounts.api.urls', namespace='accounts')),
     path('api/users/', include('accounts.api.urls_users', namespace='users')),

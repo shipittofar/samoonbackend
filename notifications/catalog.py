@@ -10,7 +10,7 @@ DEFAULT_LANGUAGE = "fa"
 
 CATEGORIES = (
     "order", "reservation", "staff", "branch", "promotion", "tenant",
-    "vendor", "loyalty", "payment", "system", "audit", "review",
+    "vendor", "loyalty", "payment", "system", "audit", "review", "route",
 )
 
 
@@ -189,6 +189,43 @@ TYPES: dict[str, NotificationType] = {
             "fa": "{points} امتیاز شما در {business} به‌خاطر استفاده‌نکردن منقضی شد",
             "en": "{points} of your points at {business} expired after a long break",
             "ar": "انتهت صلاحية {points} من نقاطك في {business} بسبب عدم الاستخدام",
+        },
+    ),
+    # ── Day route (only while the customer is on it) ─────────────────────
+    "route_time_to_go": NotificationType(
+        category="route", priority="high", link_type="route",
+        title={"fa": "وقت راه افتادن است", "en": "Time to go", "ar": "حان وقت الانطلاق"},
+        message={
+            "fa": "برای رسیدن به {place} تا ساعت {arrive}، ساعت {leave} راه بیفتید",
+            "en": "Leave at {leave} to reach {place} by {arrive}",
+            "ar": "انطلق الساعة {leave} لتصل إلى {place} بحلول {arrive}",
+        },
+    ),
+    "route_order_ready": NotificationType(
+        category="route", priority="high", link_type="route",
+        title={"fa": "سفارشتان آماده است", "en": "Your order is ready", "ar": "طلبك جاهز"},
+        message={
+            "fa": "سفارش #{order_number} در {branch} آماده است؛ سر راه امروزتان تحویل بگیرید",
+            "en": "Order #{order_number} at {branch} is ready; pick it up on today's route",
+            "ar": "الطلب #{order_number} في {branch} جاهز؛ استلمه في مسار اليوم",
+        },
+    ),
+    "route_late_table": NotificationType(
+        category="route", priority="high", link_type="route",
+        title={"fa": "ممکن است دیر برسید", "en": "You may be late", "ar": "قد تتأخر"},
+        message={
+            "fa": "میز شما در {branch} ساعت {time} است و ایستگاه قبلی هنوز تمام نشده. جابه‌جایش کنید؟",
+            "en": "Your table at {branch} is at {time} and the stop before it isn't done yet. Move it?",
+            "ar": "طاولتك في {branch} الساعة {time} ولم تنتهِ المحطة السابقة بعد. هل تريد تغيير الموعد؟",
+        },
+    ),
+    "route_late_appointment": NotificationType(
+        category="route", priority="high", link_type="route",
+        title={"fa": "ممکن است دیر برسید", "en": "You may be late", "ar": "قد تتأخر"},
+        message={
+            "fa": "نوبت {service} شما در {branch} ساعت {time} است و ایستگاه قبلی هنوز تمام نشده. جابه‌جایش کنید؟",
+            "en": "Your {service} at {branch} is at {time} and the stop before it isn't done yet. Move it?",
+            "ar": "موعد {service} في {branch} الساعة {time} ولم تنتهِ المحطة السابقة بعد. هل تريد تغيير الموعد؟",
         },
     ),
     "appointment_reminder": NotificationType(

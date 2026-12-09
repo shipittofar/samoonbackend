@@ -43,6 +43,7 @@ DEFAULT_PREFS = {
     "payment": ({"in_app": True, "push": True, "email": True, "sms": False}, "high"),
     "system": ({"in_app": True, "push": True, "email": False, "sms": False}, "normal"),
     "audit": ({"in_app": True, "push": True, "email": False, "sms": False}, "high"),
+    "route": ({"in_app": True, "push": True, "email": False, "sms": False}, "normal"),
 }
 
 
