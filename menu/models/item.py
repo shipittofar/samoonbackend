@@ -54,6 +54,9 @@ class Tag(models.Model):
     name = models.CharField(max_length=50)
     slug = models.SlugField(max_length=60, blank=True)
     description = models.TextField(blank=True)
+    # Other languages of name/description: {"en": {"name": "...", "description": "..."}}
+    # (menu.i18n). The public menu shows them for ?lang=; blank falls back to name.
+    translations = models.JSONField(default=dict, blank=True)
     icon = models.CharField(
         max_length=16,
         blank=True,
@@ -144,6 +147,9 @@ class MenuItem(WebPImageMixin, models.Model):
     # The owner's own prices in other currencies, e.g. {"USD": "3.00"}.
     # They win over conversion by exchange rate (currencies.services).
     prices = models.JSONField(default=dict, blank=True)
+    # Other languages of name/description: {"en": {"name": "...", "description": "..."}}
+    # (menu.i18n). The public menu shows them for ?lang=; blank falls back to name.
+    translations = models.JSONField(default=dict, blank=True)
 
     discount = models.DecimalField(
         max_digits=5,
@@ -247,6 +253,9 @@ class Extra(models.Model):
     )
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
+    # Other languages of name/description: {"en": {"name": "...", "description": "..."}}
+    # (menu.i18n). The public menu shows them for ?lang=; blank falls back to name.
+    translations = models.JSONField(default=dict, blank=True)
     price = models.DecimalField(
         max_digits=10, decimal_places=2,
         help_text="Default price. Can be overridden per item.",

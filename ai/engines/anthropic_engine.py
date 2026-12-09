@@ -20,7 +20,7 @@ class AnthropicEngine(Engine):
         )
 
     def extract(self, *, images: list[ImageInput], instructions: str, schema: dict,
-                max_output_tokens: int = 32000) -> EngineResult:
+                max_output_tokens: int = 32000, text: str = "") -> EngineResult:
         content: list[dict] = []
         for number, image in enumerate(images, start=1):
             content.append({"type": "text", "text": f"Page {number}:"})
@@ -32,7 +32,9 @@ class AnthropicEngine(Engine):
                     "data": base64.standard_b64encode(image.data).decode("ascii"),
                 },
             })
-        content.append({"type": "text", "text": "Read the pages above and answer with the JSON."})
+        if text:
+            content.append({"type": "text", "text": text})
+        content.append({"type": "text", "text": "Read the pages above and answer with the JSON." if images else "Answer with the JSON."})
 
         output_config: dict = {"format": {"type": "json_schema", "schema": schema}}
         effort = self.options.get("effort")

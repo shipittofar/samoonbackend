@@ -26,6 +26,14 @@ from menu.api.views.menu_import import (
     MenuScanRetryView,
     MenuScanStatusView,
 )
+from menu.api.views.menu_translation import (
+    MenuTranslationQuoteView,
+    MenuTranslationRunApplyView,
+    MenuTranslationRunDetailView,
+    MenuTranslationRunDiscardView,
+    MenuTranslationRunListView,
+    MenuTranslationsView,
+)
 from menu.api.views.catalog import BranchCatalogImportView, BranchCatalogSuggestionsView
 from tenants.api.views.qr_manage import (
     MenuQrDisableAPIView,
@@ -67,6 +75,12 @@ urlpatterns = [
     path("branches/<uuid:branch_id>/imports/<uuid:import_id>/apply/", MenuScanApplyView.as_view(), name="menu-scan-apply"),
     path("branches/<uuid:branch_id>/imports/<uuid:import_id>/discard/", MenuScanDiscardView.as_view(), name="menu-scan-discard"),
     path("branches/<uuid:branch_id>/imports/<uuid:import_id>/retry/", MenuScanRetryView.as_view(), name="menu-scan-retry"),
+    path("branches/<uuid:branch_id>/translations/", MenuTranslationsView.as_view(), name="menu-translations"),
+    path("branches/<uuid:branch_id>/translations/runs/", MenuTranslationRunListView.as_view(), name="menu-translation-runs"),
+    path("branches/<uuid:branch_id>/translations/runs/quote/", MenuTranslationQuoteView.as_view(), name="menu-translation-quote"),
+    path("branches/<uuid:branch_id>/translations/runs/<uuid:run_id>/", MenuTranslationRunDetailView.as_view(), name="menu-translation-run"),
+    path("branches/<uuid:branch_id>/translations/runs/<uuid:run_id>/apply/", MenuTranslationRunApplyView.as_view(), name="menu-translation-apply"),
+    path("branches/<uuid:branch_id>/translations/runs/<uuid:run_id>/discard/", MenuTranslationRunDiscardView.as_view(), name="menu-translation-discard"),
     path("admin/imports/", AdminMenuScanListView.as_view(), name="menu-scan-admin-list"),
     path("admin/imports/<uuid:import_id>/", AdminMenuScanDetailView.as_view(), name="menu-scan-admin-detail"),
     path("admin/scan-settings/", AdminMenuScanSettingsView.as_view(), name="menu-scan-admin-settings"),

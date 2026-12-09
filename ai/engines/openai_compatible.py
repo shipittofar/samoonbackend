@@ -23,7 +23,7 @@ _http = urllib3.PoolManager()
 
 class OpenAICompatibleEngine(Engine):
     def extract(self, *, images: list[ImageInput], instructions: str, schema: dict,
-                max_output_tokens: int = 32000) -> EngineResult:
+                max_output_tokens: int = 32000, text: str = "") -> EngineResult:
         base_url = (self.provider.base_url or "").rstrip("/")
         if not base_url:
             raise EngineError("provider_misconfigured", "This provider has no base URL.")
@@ -37,7 +37,9 @@ class OpenAICompatibleEngine(Engine):
             content.append({"type": "text", "text": f"Page {number}:"})
             data_url = f"data:{image.media_type};base64,{base64.b64encode(image.data).decode('ascii')}"
             content.append({"type": "image_url", "image_url": {"url": data_url}})
-        content.append({"type": "text", "text": "Read the pages above and answer with the JSON."})
+        if text:
+            content.append({"type": "text", "text": text})
+        content.append({"type": "text", "text": "Read the pages above and answer with the JSON." if images else "Answer with the JSON."})
 
         body: dict = {
             "model": self.provider.model,

@@ -24,6 +24,9 @@ class MenuCategory(WebPImageMixin, models.Model):
     description = models.TextField(
         blank=True
     )
+    # Other languages of name/description: {"en": {"name": "...", "description": "..."}}
+    # (menu.i18n). The public menu shows them for ?lang=; blank falls back to name.
+    translations = models.JSONField(default=dict, blank=True)
 
     image = models.ImageField(
         upload_to="menu_categories/",

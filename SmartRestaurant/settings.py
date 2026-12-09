@@ -202,6 +202,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # ?lang= on public menu reads: translated names (menu.i18n).
+    "menu.middleware.MenuLanguageMiddleware",
 ]
 
 ROOT_URLCONF = 'SmartRestaurant.urls'
@@ -519,6 +521,7 @@ CELERY_TASK_ROUTES = {
     "analytics.tasks.refresh_month_stats": {"queue": HEAVY_QUEUE},
     "loyalty.tasks.expire_idle_points": {"queue": HEAVY_QUEUE},
     "menu.tasks.read_menu_import": {"queue": HEAVY_QUEUE},
+    "menu.tasks.translate_menu": {"queue": HEAVY_QUEUE},
     "menu.tasks.recover_stuck_menu_imports": {"queue": HEAVY_QUEUE},
 }
 # A worker takes one task at a time from Redis, so a long image job cannot

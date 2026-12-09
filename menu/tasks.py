@@ -15,11 +15,23 @@ def read_menu_import(self, import_id: str) -> str:
         raise self.retry(countdown=5)
 
 
+@shared_task(acks_late=True)
+def translate_menu(run_id: str) -> str:
+    """Translate a branch menu with AI (heavy queue: several calls for a big menu)."""
+    from menu.services import menu_translation
+
+    return menu_translation.run(run_id)
+
+
 @shared_task
 def recover_stuck_menu_imports() -> dict:
-    """Scans stuck in "reading" (a worker died mid-call) fail as the
-    platform's fault, which refunds a prepaid scan and lets it be retried."""
+    """Scans stuck in "reading" and translations stuck in "working" (a
+    worker died mid-call) fail as the platform's fault, which refunds them."""
     from menu.services.menu_import import service
 
     with single_run("menu-imports-recover", ttl=600) as mine:
-        return {"recovered": service.recover_stuck()} if mine else {"skipped": True}
+        if not mine:
+            return {"skipped": True}
+        from menu.services import menu_translation
+
+        return {"recovered": service.recover_stuck(), "translations": menu_translation.recover_stuck()}

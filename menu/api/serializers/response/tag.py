@@ -1,10 +1,14 @@
 from rest_framework import serializers
 
+from menu.i18n import localize
 from menu.models import Tag
 
 
 class TagOutputSerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField()
+
+    def to_representation(self, instance):
+        return localize(super().to_representation(instance), instance)
 
     class Meta:
         model = Tag
@@ -66,7 +70,7 @@ class AvailableTagOutputSerializer(serializers.ModelSerializer):
         return obj.image.url if obj.image else ""
 
     def to_representation(self, instance):
-        data = super().to_representation(instance)
+        data = localize(super().to_representation(instance), instance)
         if not self.context.get("include_item_count", True):
             data.pop("item_count", None)
         return data

@@ -7,6 +7,8 @@ from decimal import Decimal, ROUND_HALF_UP
 
 from django.utils import timezone
 
+from menu.i18n import translated
+
 IS_NEW_DAYS = 30
 
 
@@ -58,7 +60,7 @@ def serialize_materialized_extras(item) -> list[dict]:
             continue
         payload = {
             "id": str(extra.id),
-            "name": link.name,
+            "name": translated(extra, "name") if extra.translations else link.name,
             "price": link.price,
             "available": link.available,
             "branch_id": str(extra.branch_id),

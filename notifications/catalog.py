@@ -292,6 +292,24 @@ TYPES: dict[str, NotificationType] = {
             "ar": "تعذّرت قراءة صور قائمة {branch}. جرّب صورًا أوضح.",
         },
     ),
+    "menu_translation_ready": NotificationType(
+        category="branch", priority="normal", link_type="menu_translation",
+        title={"fa": "ترجمه منو آماده بررسی است", "en": "Menu translation ready", "ar": "ترجمة القائمة جاهزة للمراجعة"},
+        message={
+            "fa": "ترجمه منوی {branch} آماده است. بررسی و ذخیره کنید.",
+            "en": "The menu translation of {branch} is ready. Review and save it.",
+            "ar": "ترجمة قائمة {branch} جاهزة. راجعها واحفظها.",
+        },
+    ),
+    "menu_translation_failed": NotificationType(
+        category="branch", priority="normal", link_type="menu_translation",
+        title={"fa": "ترجمه منو انجام نشد", "en": "Menu translation failed", "ar": "تعذّرت ترجمة القائمة"},
+        message={
+            "fa": "ترجمه منوی {branch} انجام نشد و هزینه‌اش برگشت. دوباره تلاش کنید.",
+            "en": "The menu translation of {branch} failed and was refunded. Try again.",
+            "ar": "تعذّرت ترجمة قائمة {branch} وأُعيدت تكلفتها. حاول مجددًا.",
+        },
+    ),
     # ── Reviews ───────────────────────────────────────────────────────────
     "review_created": NotificationType(
         category="review", priority="normal", link_type="review",

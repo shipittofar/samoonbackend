@@ -34,6 +34,9 @@ DEFAULTS = {
     "price_per_image": {},          # {"IRT": "50000", "AED": "5"}
     "owners_see_history": False,    # owners see their own scan history
     "history_overrides": {},        # {"<tenant id>": true | false}
+    # Whole-menu AI translation (menu.services.menu_translation).
+    "translate_free_runs": 1,       # free runs per branch and language, for life
+    "translate_price": {},          # price of a paid run, {"IRT": "100000"}
 }
 
 
@@ -54,7 +57,7 @@ def save_settings(data: dict, *, actor) -> dict:
         if name in data:
             current[name] = bool(data[name])
     for name, low, high in (("free_images", 0, 1000), ("daily_failures", 0, 100), ("max_open", 1, 50),
-                            ("max_pages", 1, 30)):
+                            ("max_pages", 1, 30), ("translate_free_runs", 0, 100)):
         if name in data:
             try:
                 value = int(data[name])
@@ -65,21 +68,23 @@ def save_settings(data: dict, *, actor) -> dict:
                 errors[name] = f"Between {low} and {high}."
                 continue
             current[name] = value
-    if "price_per_image" in data:
+    for key in ("price_per_image", "translate_price"):
+        if key not in data:
+            continue
         prices = {}
-        for code, raw in (data["price_per_image"] or {}).items():
+        for code, raw in (data[key] or {}).items():
             if raw in (None, ""):
                 continue
             try:
                 value = Decimal(str(raw))
             except InvalidOperation:
-                errors["price_per_image"] = f"{code}: not a number."
+                errors[key] = f"{code}: not a number."
                 continue
             if value < 0:
-                errors["price_per_image"] = f"{code}: cannot be negative."
+                errors[key] = f"{code}: cannot be negative."
                 continue
             prices[str(code).upper()[:10]] = format(value.normalize(), "f")
-        current["price_per_image"] = prices
+        current[key] = prices
     if "history_overrides" in data:
         current["history_overrides"] = {
             str(k): bool(v) for k, v in (data["history_overrides"] or {}).items() if v is not None
@@ -96,12 +101,20 @@ def owners_see_history(tenant_id) -> bool:
     return bool(s["owners_see_history"] if override is None else override)
 
 
-def price_per_image(currency: str) -> Decimal | None:
-    raw = (get_settings().get("price_per_image") or {}).get((currency or "").upper())
+def _price(key: str, currency: str) -> Decimal | None:
+    raw = (get_settings().get(key) or {}).get((currency or "").upper())
     try:
         return Decimal(str(raw)) if raw not in (None, "") else None
     except InvalidOperation:
         return None
+
+
+def price_per_image(currency: str) -> Decimal | None:
+    return _price("price_per_image", currency)
+
+
+def translate_price(currency: str) -> Decimal | None:
+    return _price("translate_price", currency)
 
 
 def branch_currency(branch) -> str:

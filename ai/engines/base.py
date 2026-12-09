@@ -1,4 +1,4 @@
-"""What every AI engine does: read images and return JSON that fits a schema.
+"""What every AI engine does: read images and/or text and return JSON that fits a schema.
 
 Features (menu scans, later others) describe the task with instructions and a
 JSON schema; the engine turns that into one call to its provider and returns
@@ -45,5 +45,5 @@ class Engine:
         self.options = provider.options or {}
 
     def extract(self, *, images: list[ImageInput], instructions: str, schema: dict,
-                max_output_tokens: int = 32000) -> EngineResult:
+                max_output_tokens: int = 32000, text: str = "") -> EngineResult:
         raise NotImplementedError

@@ -162,9 +162,10 @@ def read(import_id, *, last_try: bool = False) -> str:
             media_type = "image/webp" if key else asset.mime_type
             with open_object(key or asset.storage_key) as fh:
                 images.append(ImageInput(data=fh.read(), media_type=media_type))
+        options = reading.tag_options(branch)
         routed = router.run(
             country_code=branch.country_code, images=images,
-            instructions=reading.INSTRUCTIONS, schema=reading.SCHEMA,
+            instructions=reading.instructions_for(options), schema=reading.schema_for(options),
         )
     except router.NoProviderAnswered as exc:
         code = exc.code if not exc.provider_side else ("no_provider" if exc.code == "no_provider" else "provider_unavailable")
@@ -280,7 +281,8 @@ def update_draft(*, branch, import_id, draft: dict, version) -> MenuImport:
         "currency": current.get("currency") or menu_import.currency,
         "notices": current.get("notices") or [],
         "notes": current.get("notes") or [],
-        "categories": [{"key": str(c["key"])[:20], "name": c.get("name"), "description": c.get("description")}
+        "categories": [{"key": str(c["key"])[:20], "name": c.get("name"), "description": c.get("description"),
+                        "translations": c.get("translations") or {}}
                        for c in categories],
         "items": [{
             "key": str(i["key"])[:20],
@@ -294,9 +296,13 @@ def update_draft(*, branch, import_id, draft: dict, version) -> MenuImport:
                       for s in (i.get("sizes") or [])[:12] if isinstance(s, dict)],
             "page": i.get("page") if isinstance(i.get("page"), int) else 1,
             "unclear": bool(i.get("unclear")),
+            "translations": i.get("translations") or {},
+            "tags": i.get("tags") or [],
             "action": i.get("action"),
             "action_by_user": bool(i.get("action_by_user")),
         } for i in items],
+        "missing": [{"id": str(m.get("id")), "hide": bool(m.get("hide"))}
+                    for m in (draft.get("missing") or [])[:MAX_DRAFT_ITEMS] if isinstance(m, dict)],
     }
     menu_import.draft = reading.refresh(branch=branch, draft=new)
     menu_import.draft_version += 1
@@ -359,12 +365,18 @@ def apply(*, branch, import_id, user, version, visible: bool = False) -> MenuImp
     """Write the reviewed draft into the branch menu, all or nothing.
 
     New items are hidden (is_active=False) unless ``visible``. Existing items
-    only get their price updated. Sizes become one required single-choice
-    "Size" group per set of size names; the item's price is its smallest
-    size and the other sizes carry the difference."""
+    get their price updated, plus printed translations and suggested tags
+    they do not have yet (never overwritten or removed). Sizes become one
+    required single-choice "Size" group per set of size names; the item's
+    price is its smallest size and the other sizes carry the difference.
+    Standard tags are created for the branch only when an item uses them;
+    menu items marked "hide" in ``missing`` are hidden."""
     from menu.selectors.extra_group_dal import MenuItemExtraGroupDataAccessLayer
     from menu.selectors.item_dal import ItemDataAccessLayer
+    from menu.i18n import MENU_LANGUAGES, add_missing
+    from menu.models import Tag
     from menu.services.branch_menu_csv import _Writer
+    from menu.services.standard_tags import STANDARD_TAGS, create_branch_tag, match_branch_tag
 
     menu_import = _locked(branch, import_id)
     if menu_import.status == MenuImportStatus.APPLIED:
@@ -388,7 +400,30 @@ def apply(*, branch, import_id, user, version, visible: bool = False) -> MenuImp
     size_groups: dict[tuple, tuple[ExtraGroup, list[Extra]]] = {}
     group_names = {tuple(reading.name_key(s["name"]) for s in i["sizes"]) for i in draft["items"]
                    if i.get("include") and i.get("action") == "create" and len(i.get("sizes") or []) >= 2}
-    counts = {"created": 0, "updated": 0, "skipped": 0, "new_categories": 0, "size_groups": 0}
+    counts = {"created": 0, "updated": 0, "skipped": 0, "new_categories": 0, "size_groups": 0,
+              "hidden": 0, "new_tags": 0}
+    branch_tags = list(Tag.objects.filter(branch=branch))
+    tag_rows: dict[str, Tag] = {}
+
+    def tag_for(key: str) -> Tag | None:
+        if key in tag_rows:
+            return tag_rows[key]
+        row = None
+        if key.startswith("t") and key[1:].isdigit():
+            row = next((t for t in branch_tags if t.pk == int(key[1:])), None)
+        elif key in STANDARD_TAGS:
+            row = match_branch_tag(key, branch_tags)
+            if row is None:
+                row = create_branch_tag(key, branch)
+                branch_tags.append(row)
+                counts["new_tags"] += 1
+        tag_rows[key] = row
+        return row
+
+    def add_tags(row: MenuItem, keys: list) -> None:
+        tags = [t for t in (tag_for(k) for k in keys or []) if t is not None]
+        if tags:
+            row.tags.add(*tags)
 
     def category_for(key: str) -> MenuCategory:
         if key in category_rows:
@@ -401,6 +436,8 @@ def apply(*, branch, import_id, user, version, visible: bool = False) -> MenuImp
             row = writer.new_category(entry["name"], entry.get("description") or "")
             MenuCategory.objects.filter(pk=row.pk).update(source_import_id=menu_import.id)
             counts["new_categories"] += 1
+        if entry.get("translations") and add_missing(row, entry["translations"]):
+            MenuCategory.objects.filter(pk=row.pk).update(translations=row.translations)
         category_rows[key] = row
         return row
 
@@ -409,9 +446,13 @@ def apply(*, branch, import_id, user, version, visible: bool = False) -> MenuImp
         if key not in size_groups:
             label = size_group_label(language)
             name = label if len(group_names) <= 1 else f"{label}: {' / '.join(s['name'] for s in sizes)}"[:255]
+            translations = {}
+            if len(group_names) <= 1:  # the plain "Size" label, in the other menu languages
+                translations = {code: {"name": size_group_label(code)} for code in MENU_LANGUAGES
+                                if size_group_label(code) != name}
             group = ExtraGroup.objects.create(
                 branch_id=branch.id, name=name, selection_type=ExtraGroupSelectionType.SINGLE,
-                required=True, min_selection=1, max_selection=1,
+                required=True, min_selection=1, max_selection=1, translations=translations,
             )
             extras = [Extra.objects.create(branch_id=branch.id, group=group, name=s["name"], price=0, order=n)
                       for n, s in enumerate(sizes)]
@@ -428,10 +469,16 @@ def apply(*, branch, import_id, user, version, visible: bool = False) -> MenuImp
             row = MenuItem.objects.filter(pk=item["match"]["id"], branch=branch).first()
             if row is None:
                 raise ValidationError({"detail": f"“{item['name']}” is no longer on the menu.", "code": "draft_stale"})
+            fields = []
             if row.price != base:
                 row.price = base
-                row.save(update_fields=["price", "updated_at"])
+                fields.append("price")
+            if add_missing(row, item.get("translations") or {}):
+                fields.append("translations")
+            if fields:
+                row.save(update_fields=[*fields, "updated_at"])
                 writer.touched_items.add((row.category_id, row.id))
+            add_tags(row, item.get("tags"))
             counts["updated"] += 1
             continue
         category = category_for(item["category"])
@@ -439,7 +486,10 @@ def apply(*, branch, import_id, user, version, visible: bool = False) -> MenuImp
             branch_id=branch.id, category_id=category.id, name=item["name"], price=base,
             description=item.get("description") or "", is_active=bool(visible), available=True,
         )
-        MenuItem.objects.filter(pk=row.pk).update(source_import_id=menu_import.id)
+        MenuItem.objects.filter(pk=row.pk).update(
+            source_import_id=menu_import.id, translations=item.get("translations") or {},
+        )
+        add_tags(row, item.get("tags"))
         writer.touched_items.add((row.category_id, row.id))
         sizes = item.get("sizes") or []
         if len(sizes) >= 2:
@@ -450,6 +500,14 @@ def apply(*, branch, import_id, user, version, visible: bool = False) -> MenuImp
                 delta = reading._price_value(size["price"]) - base
                 MenuItemExtra.objects.filter(item=row, extra=extra).update(price_override=delta)
         counts["created"] += 1
+
+    hide = [m["id"] for m in draft.get("missing") or [] if m.get("hide")]
+    if hide:
+        for row in MenuItem.objects.filter(pk__in=hide, branch=branch, is_active=True):
+            row.is_active = False
+            row.save(update_fields=["is_active", "updated_at"])
+            writer.touched_items.add((row.category_id, row.id))
+            counts["hidden"] += 1
 
     writer.refresh_caches()
     menu_import.draft = draft

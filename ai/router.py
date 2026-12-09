@@ -39,7 +39,7 @@ def providers_for(country_code: str) -> list[AIProvider]:
 
 
 def run(*, country_code: str, images: list[ImageInput], instructions: str, schema: dict,
-        max_output_tokens: int = 32000) -> RouteResult:
+        max_output_tokens: int = 32000, text: str = "") -> RouteResult:
     providers = providers_for(country_code)
     if not providers:
         raise NoProviderAnswered(
@@ -51,8 +51,10 @@ def run(*, country_code: str, images: list[ImageInput], instructions: str, schem
     for provider in providers:
         started = time.monotonic()
         try:
+            extra = {"text": text} if text else {}
             result = get_engine(provider).extract(
                 images=images, instructions=instructions, schema=schema, max_output_tokens=max_output_tokens,
+                **extra,
             )
         except SecretUnreadable as exc:
             last = EngineError("provider_auth", str(exc))

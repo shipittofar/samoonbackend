@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from menu.i18n import localize, translated
 from menu.models import MenuItem, Extra, MenuCategory
 from menu.api.serializers.response.tag import TagOutputSerializer
 from menu.utils.item_compat import (
@@ -16,6 +17,9 @@ class MenuItemCategoryEmbedSerializer(serializers.ModelSerializer):
     class Meta:
         model = MenuCategory
         fields = ["id", "branch_id", "name", "slug", "sort_order"]
+
+    def to_representation(self, instance):
+        return localize(super().to_representation(instance), instance)
 
 
 class MenuItemOutputSerializer(serializers.ModelSerializer):
@@ -81,6 +85,10 @@ class MenuItemOutputSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
 
+    def to_representation(self, instance):
+        # name only: get_description already returns the active language.
+        return localize(super().to_representation(instance), instance, fields=("name",))
+
     def get_extra_group_ids(self, obj):
         prefetched = getattr(obj, "_prefetched_objects_cache", {}).get(
             "item_extra_groups"
@@ -136,7 +144,7 @@ class MenuItemOutputSerializer(serializers.ModelSerializer):
         return obj.image.url if obj.image else ""
 
     def get_description(self, obj):
-        return obj.description or ""
+        return translated(obj, "description")
 
     def get_currency(self, obj):
         """The currency ``price`` is in: the branch's (platform base if unset)."""
@@ -167,6 +175,9 @@ class ExtraOutputSerializer(serializers.ModelSerializer):
             "created_at",
         ]
 
+    def to_representation(self, instance):
+        return localize(super().to_representation(instance), instance)
+
 
 class MenuItemExtraOutputSerializer(serializers.Serializer):
     id = serializers.UUIDField()
@@ -178,3 +189,10 @@ class MenuItemExtraOutputSerializer(serializers.Serializer):
     price_override = serializers.DecimalField(
         max_digits=10, decimal_places=2, allow_null=True
     )
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        extra = getattr(instance, "extra", None)
+        if extra is not None:
+            localize(data, extra, fields=("name",))
+        return data

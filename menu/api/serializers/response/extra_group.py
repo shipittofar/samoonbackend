@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from menu.i18n import localize
 from menu.models import ExtraGroup
 
 
@@ -19,3 +20,6 @@ class ExtraGroupOutputSerializer(serializers.ModelSerializer):
             "is_active",
             "created_at",
         ]
+
+    def to_representation(self, instance):
+        return localize(super().to_representation(instance), instance)

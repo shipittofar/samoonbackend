@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from menu.i18n import localize
 from menu.models import MenuCategory
 
 
@@ -17,3 +18,6 @@ class MenuCategoryOutputSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+
+    def to_representation(self, instance):
+        return localize(super().to_representation(instance), instance)

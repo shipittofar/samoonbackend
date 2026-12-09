@@ -27,6 +27,9 @@ class ExtraGroup(models.Model):
     )
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
+    # Other languages of name/description: {"en": {"name": "...", "description": "..."}}
+    # (menu.i18n). The public menu shows them for ?lang=; blank falls back to name.
+    translations = models.JSONField(default=dict, blank=True)
     selection_type = models.CharField(
         max_length=10,
         choices=ExtraGroupSelectionType.choices,
