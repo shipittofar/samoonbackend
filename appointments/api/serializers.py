@@ -42,6 +42,8 @@ class ConsoleListQuerySerializer(serializers.Serializer):
     provider_id = serializers.UUIDField(required=False)
     date = serializers.DateField(required=False)
     status = serializers.ChoiceField(choices=AppointmentStatus.choices, required=False)
+    # Only the appointments of the providers linked to my staff account.
+    mine = serializers.BooleanField(required=False, default=False)
 
 
 class HoursRowSerializer(serializers.Serializer):

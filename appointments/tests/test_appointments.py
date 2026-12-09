@@ -8,6 +8,8 @@ from django.test import TestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from access.models import Permission, Role, RolePermission
+from access.tests.helpers import create_canonical_assignment, make_membership
 from appointments.models import Appointment, AppointmentStatus, BranchAppointmentSettings, Provider, ProviderHours
 from appointments.services.automation import close_past, send_reminders
 from menu.models import MenuCategory, MenuItem
@@ -223,6 +225,62 @@ class ConsoleTests(Base):
         with self.captureOnCommitCallbacks(execute=True):
             self.assertEqual(self.owner_api.patch(url, {"status": "confirmed"}, format="json").status_code, 200)
         self.assertTrue(Notification.objects.filter(recipient=a.customer, type="appointment_confirmed").exists())
+
+
+class OwnDayTests(Base):
+    """A provider linked to a staff account who may not manage reservations
+    sees only their own appointments; owners and managers see everyone's."""
+
+    def setUp(self):
+        super().setUp()
+        role, _ = Role.objects.get_or_create(slug="support", defaults={"name": "Support"})
+        RolePermission.objects.filter(role=role).delete()
+        view, _ = Permission.objects.get_or_create(
+            slug="reservations.view", defaults={"resource": "reservations", "action": "view"}
+        )
+        RolePermission.objects.create(role=role, permission=view)
+        self.stylist = make_user()
+        create_canonical_assignment(
+            membership=make_membership(user=self.stylist, tenant=self.tenant), role=role, all_locations=True,
+        )
+        self.stylist_api = APIClient()
+        self.stylist_api.force_authenticate(self.stylist)
+        self.sara.staff_user = self.stylist
+        self.sara.save(update_fields=["staff_user"])
+
+    def test_linked_staff_see_only_their_own(self):
+        own = self.make(self.sara, 13)
+        other = self.make(self.mina, 14, status=AppointmentStatus.PENDING)
+        res = self.stylist_api.get(self.console, {"date": self.day.isoformat()})
+        self.assertEqual(res.status_code, 200, res.content)
+        self.assertEqual([r["id"] for r in res.data["results"]], [str(own.id)])
+        self.assertEqual(res.data["counts"], {"confirmed": 1})
+        self.assertEqual((res.data["own_only"], res.data["my_provider_ids"]), (True, [str(self.sara.id)]))
+        self.assertEqual(self.stylist_api.get(f"{self.console}{own.id}/").status_code, 200)
+        self.assertEqual(self.stylist_api.get(f"{self.console}{other.id}/").status_code, 404)
+        # Not linked: as before, everyone's.
+        Provider.objects.filter(id=self.sara.id).update(staff_user=None)
+        res = self.stylist_api.get(self.console, {"date": self.day.isoformat()})
+        self.assertEqual((len(res.data["results"]), res.data["own_only"]), (2, False))
+
+    def test_managers_see_all_and_can_ask_for_their_own(self):
+        self.make(self.sara, 13)
+        mine = self.make(self.mina, 14)
+        Provider.objects.filter(id=self.mina.id).update(staff_user=self.owner)
+        res = self.owner_api.get(self.console, {"date": self.day.isoformat()})
+        self.assertEqual((len(res.data["results"]), res.data["own_only"]), (2, False))
+        self.assertEqual(res.data["my_provider_ids"], [str(self.mina.id)])
+        res = self.owner_api.get(self.console, {"date": self.day.isoformat(), "mine": "true"})
+        self.assertEqual([r["id"] for r in res.data["results"]], [str(mine.id)])
+
+    def test_link_needs_someone_on_staff(self):
+        url = f"{self.console}branches/{self.branch.id}/providers/{self.mina.id}/"
+        stranger = make_user()
+        self.assertEqual(self.owner_api.patch(url, {"staff_user_id": str(stranger.id)}, format="json").status_code, 400)
+        res = self.owner_api.patch(url, {"staff_user_id": str(self.stylist.id)}, format="json")
+        self.assertEqual((res.status_code, str(res.data["staff_user_id"])), (200, str(self.stylist.id)))
+        res = self.owner_api.patch(url, {"staff_user_id": None}, format="json")
+        self.assertEqual((res.status_code, res.data["staff_user_id"]), (200, None))
 
 
 class SetupTests(Base):

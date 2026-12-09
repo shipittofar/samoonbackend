@@ -1,5 +1,8 @@
 import uuid
+from datetime import timedelta
 
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import permissions
@@ -48,9 +51,11 @@ def _summary_out(data: dict) -> dict:
     }
 
 
-@extend_schema(tags=TAG, summary="A business's club as I see it", responses={200: OpenApiTypes.OBJECT})
+@extend_schema(tags=TAG, summary="A business's club as I see it (guests: the rules and rewards, no points)",
+               responses={200: OpenApiTypes.OBJECT})
 class SummaryView(APIView):
-    permission_classes = [permissions.IsAuthenticated]
+    # Guests may look, so the business page can invite them to join.
+    permission_classes = [permissions.AllowAny]
 
     def get(self, request, tenant_id):
         return Response(_summary_out(services.summary(tenant_id=tenant_id, user=request.user)))
@@ -68,19 +73,37 @@ class TransactionsView(APIView):
         return pager.get_paginated_response(TransactionSerializer(rows, many=True).data)
 
 
-@extend_schema(tags=TAG, summary="Clubs I belong to", responses={200: OpenApiTypes.OBJECT})
+def _since(raw: str):
+    """An ISO time at most two days back; anything else is ignored."""
+    try:
+        value = parse_datetime(raw or "")
+    except ValueError:
+        return None
+    if value is None:
+        return None
+    if timezone.is_naive(value):
+        value = timezone.make_aware(value)
+    now = timezone.now()
+    return value if now - timedelta(days=2) <= value <= now else None
+
+
+@extend_schema(tags=TAG, summary="Clubs I belong to (?since=ISO time adds earned_since)", responses={200: OpenApiTypes.OBJECT})
 class MyClubsView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
+        since = _since(request.query_params.get("since", ""))
         out = []
-        for a in services.my_clubs(user=request.user):
+        for a in services.my_clubs(user=request.user, since=since):
             program = a.tenant.loyalty_program
-            out.append({
+            row = {
                 "tenant_id": str(a.tenant_id), "business_name": a.tenant.name, "tenant_slug": a.tenant.slug,
                 "points": a.points, "lifetime_points": a.lifetime_points,
                 **services.tier_progress(program, a.lifetime_points),
-            })
+            }
+            if since is not None:
+                row["earned_since"] = a.earned_since or 0
+            out.append(row)
         return Response(out)
 
 

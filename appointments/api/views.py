@@ -124,15 +124,17 @@ class ConsoleListView(APIView):
         q = ConsoleListQuerySerializer(data=request.query_params)
         q.is_valid(raise_exception=True)
         d = q.validated_data
-        qs, counts = service.console_list(
+        qs, counts, scope = service.console_list(
             user=request.user, tenant_id=tenant_id, branch_id=d.get("branch_id"), day=d.get("date"),
-            provider_id=d.get("provider_id"), status=d.get("status", ""),
+            provider_id=d.get("provider_id"), status=d.get("status", ""), mine=d.get("mine", False),
         )
         pager = _Page()
         pager.page_size = 200
         rows = pager.paginate_queryset(qs, request, view=self)
         response = pager.get_paginated_response(AppointmentSerializer(rows, many=True).data)
         response.data["counts"] = counts
+        # my_provider_ids: providers linked to my account; own_only: I see only theirs.
+        response.data.update(scope)
         return response
 
 

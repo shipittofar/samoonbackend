@@ -118,8 +118,27 @@ class CustomerTests(Base):
         self.assertEqual(res.status_code, 200)
         self.assertEqual((res.data["points"], res.data["tier"], res.data["next_tier"], res.data["points_to_next"]), (30, "bronze", "silver", 970))
         self.assertEqual([r["name"] for r in res.data["rewards"]], ["VIP", "Free coffee"])
-        self.assertEqual(api().get(self.mine).status_code, 401)
         self.assertEqual(self.me.get("/api/loyalty/mine/").data[0]["points"], 30)
+        # Guests see the rules and rewards (the business page invites them), never points or codes.
+        guest = api().get(self.mine)
+        self.assertEqual(guest.status_code, 200)
+        self.assertEqual((guest.data["enabled"], guest.data["points"], guest.data["account"], guest.data["codes"]), (True, 0, None, []))
+        self.assertEqual(len(guest.data["rewards"]), 2)
+        self.assertEqual(api().get("/api/loyalty/mine/").status_code, 401)
+
+    def test_points_earned_since_a_time(self):
+        start = timezone.now()
+        earlier = self.earn("500000")
+        LoyaltyTransaction.objects.filter(order=earlier).update(created_at=start - timedelta(hours=5))
+        refunded = self.earn("200000")
+        self.earn("300000")
+        on_order_refunded(refunded)
+        res = self.me.get("/api/loyalty/mine/", {"since": (start - timedelta(minutes=1)).isoformat().replace("+00:00", "Z")})
+        self.assertEqual((res.data[0]["points"], res.data[0]["earned_since"]), (80, 30))
+        self.assertNotIn("earned_since", self.me.get("/api/loyalty/mine/").data[0])
+        # Too far back, in the future or not a time: ignored.
+        for bad in ((start - timedelta(days=3)).isoformat(), (start + timedelta(hours=1)).isoformat(), "2026-13-45T10:00:00", "soon"):
+            self.assertNotIn("earned_since", self.me.get("/api/loyalty/mine/", {"since": bad}).data[0])
 
     def test_redeem_gives_a_code_and_unused_code_can_come_back(self):
         self.earn("300000")

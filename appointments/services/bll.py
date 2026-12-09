@@ -8,6 +8,7 @@ from uuid import UUID
 from django.db import transaction
 from django.db.models import Count, Q
 from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 
 from access.authorization.console_workspace import (
     RESERVATIONS_CONSOLE_PERMISSIONS,
@@ -260,9 +261,31 @@ class AppointmentsService:
             raise PermissionDeniedException()
         return branches
 
-    def console_list(self, *, user, tenant_id, branch_id=None, day=None, provider_id=None, status=""):
+    def _own_scope(self, *, user, branches) -> tuple[list, set]:
+        """The providers linked to ``user``'s staff account, and the branches where
+        that person sees only their own appointments: linked there and not
+        allowed to manage reservations there (owners and managers see all)."""
+        rows = list(
+            Provider.objects.filter(staff_user=user, branch_id__in=[b.id for b in branches]).values_list("id", "branch_id")
+        )
+        linked = {branch for _, branch in rows}
+        restricted = {
+            b.id for b in branches
+            if b.id in linked and not user_has_console_permissions(
+                user=user, tenant_id=b.tenant_id, branch_id=b.id, permission_slugs=MANAGE
+            )
+        }
+        return [pid for pid, _ in rows], restricted
+
+    def console_list(self, *, user, tenant_id, branch_id=None, day=None, provider_id=None, status="", mine=False):
+        """Returns (rows, counts by status, scope); scope says whose rows these are."""
         branches = self._viewable_branches(user=user, tenant_id=tenant_id, branch_id=branch_id)
         qs = _with_relations(Appointment.objects.filter(branch_id__in=[b.id for b in branches]))
+        my_providers, restricted = self._own_scope(user=user, branches=branches)
+        if mine:
+            qs = qs.filter(provider_id__in=my_providers)
+        elif restricted:
+            qs = qs.filter(~Q(branch_id__in=restricted) | Q(provider_id__in=my_providers))
         if day is not None:
             on_day = Q()
             for branch in branches:
@@ -275,15 +298,19 @@ class AppointmentsService:
         counts = dict(qs.order_by().values_list("status").annotate(n=Count("id")))
         if status:
             qs = qs.filter(status=status)
-        return qs.order_by("starts_at"), counts
+        scope = {"my_provider_ids": [str(p) for p in my_providers], "own_only": bool(restricted)}
+        return qs.order_by("starts_at"), counts, scope
 
     def console_get(self, *, user, tenant_id, appointment_id) -> Appointment:
         row = self.get(appointment_id)
         if row.branch.tenant_id != tenant_id:
             raise AppointmentNotFoundException()
-        authorize_console_branch(
+        branch = authorize_console_branch(
             user=user, tenant_id=tenant_id, branch_id=row.branch_id, permission_slugs=RESERVATIONS_CONSOLE_PERMISSIONS
         )
+        my_providers, restricted = self._own_scope(user=user, branches=[branch])
+        if restricted and row.provider_id not in my_providers:
+            raise AppointmentNotFoundException()
         return row
 
     def set_status(self, *, user, appointment_id, status: str) -> Appointment:
@@ -327,6 +354,21 @@ class AppointmentsService:
             Provider.objects.filter(branch=branch).prefetch_related("hours", "services").order_by("sort_order", "name")
         )
 
+    @staticmethod
+    def _staff_of(branch, user_id):
+        """Only someone on this business's staff can be linked to a provider."""
+        if not user_id:
+            return None
+        from access.models import StaffMembership, StaffMembershipStatus
+
+        on_staff = StaffMembership.objects.filter(
+            tenant_id=branch.tenant_id, user_id=user_id,
+            status__in=[StaffMembershipStatus.ACTIVE, StaffMembershipStatus.PENDING],
+        ).exists()
+        if not on_staff:
+            raise ValidationError({"staff_user_id": ["Pick someone on this business's staff."]})
+        return user_id
+
     def save_provider(self, branch, data: dict, provider: Provider | None = None) -> Provider:
         services = None
         if "service_ids" in data:
@@ -340,7 +382,7 @@ class AppointmentsService:
                 if field in data:
                     setattr(provider, field, data[field])
             if "staff_user_id" in data:
-                provider.staff_user_id = data["staff_user_id"]
+                provider.staff_user_id = self._staff_of(branch, data["staff_user_id"])
             provider.save()
             if services is not None:
                 provider.services.set(services)

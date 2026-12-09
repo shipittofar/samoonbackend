@@ -6,7 +6,7 @@ from datetime import timedelta
 from decimal import ROUND_FLOOR, Decimal, InvalidOperation
 
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
@@ -35,8 +35,8 @@ logger = logging.getLogger(__name__)
 
 VIEW = "loyalty.view"
 MANAGE = "loyalty.manage"
-# Who may mark a customer's code used at the counter.
-USE_CODE = ("loyalty.manage", "orders.manage", "orders.update_status", "reservations.manage")
+# Who may mark a customer's code used at the counter (cashiers and waiters have orders.manage).
+USE_CODE = ("loyalty.manage", "orders.manage", "reservations.manage")
 MAX_POINTS = 10_000_000
 
 
@@ -250,12 +250,23 @@ def transactions(*, tenant_id, user):
     return LoyaltyTransaction.objects.filter(account__tenant_id=tenant_id, account__user=user).select_related("account")
 
 
-def my_clubs(*, user):
-    return (
+def my_clubs(*, user, since=None):
+    """With ``since``, each account also carries ``earned_since``: points earned
+    from then on, less any taken back on a refund (the day route's summary)."""
+    qs = (
         LoyaltyAccount.objects.filter(user=user, tenant__loyalty_program__enabled=True)
         .select_related("tenant", "tenant__loyalty_program")
         .order_by("-last_activity_at")
     )
+    if since is not None:
+        qs = qs.annotate(earned_since=Sum(
+            "transactions__points",
+            filter=Q(
+                transactions__type__in=[TransactionType.EARN, TransactionType.REVERSAL],
+                transactions__created_at__gte=since,
+            ),
+        ))
+    return qs
 
 
 def redeem(*, tenant_id, reward_id, user) -> Redemption:
