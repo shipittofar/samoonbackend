@@ -10,6 +10,10 @@ Per branch:
 - other photos cost ``price_per_image`` (in the tenant's currency), taken
   from the business's service credit when the scan is applied.
 
+Other sources are counted in the same units: each PDF page is a photo; pasted
+text, an Excel file or a link is one photo; voice is counted in started
+minutes at ``price_per_minute`` (the free photos cover minutes one for one).
+
 Settings live in PlatformSetting "menu_scan" (superusers edit them).
 """
 from __future__ import annotations
@@ -37,7 +41,21 @@ DEFAULTS = {
     # Whole-menu AI translation (menu.services.menu_translation).
     "translate_free_runs": 1,       # free runs per branch and language, for life
     "translate_price": {},          # price of a paid run, {"IRT": "100000"}
+    # Menu sources a branch may use (superusers switch each on or off).
+    "sources": {"photos": True, "pdf": True, "text": True, "excel": True, "link": True, "voice": True},
+    "price_per_minute": {},         # voice, {"IRT": "30000"}
+    "max_minutes": 10,              # longest recording in one scan
+    # Sites whose pages are never fetched for a link scan (other platforms' menus).
+    "blocked_domains": [
+        "snappfood.ir", "zoodfood.com", "tapsi.food", "ubereats.com", "deliveroo.com", "doordash.com",
+        "grubhub.com", "just-eat.com", "talabat.com", "careem.com", "noon.com", "trendyol.com", "yemeksepeti.com",
+        "getir.com", "glovoapp.com", "wolt.com", "instagram.com", "facebook.com",
+    ],
+    # Dish pictures cut from the menu photos and suggested from the picture library.
+    "pictures": True,
 }
+
+SOURCES = ("photos", "pdf", "text", "excel", "link", "voice")
 
 
 def get_settings() -> dict:
@@ -53,11 +71,20 @@ def save_settings(data: dict, *, actor) -> dict:
 
     current = get_settings()
     errors = {}
-    for name in ("enabled", "owners_see_history"):
+    if "sources" in data:
+        given = data["sources"] if isinstance(data["sources"], dict) else {}
+        current["sources"] = {name: bool(given.get(name, (current.get("sources") or {}).get(name, True)))
+                              for name in SOURCES}
+    if "blocked_domains" in data:
+        raw = data["blocked_domains"]
+        items = raw.split(",") if isinstance(raw, str) else raw if isinstance(raw, list) else []
+        current["blocked_domains"] = sorted({str(d).strip().lower().lstrip(".")[:120] for d in items
+                                             if str(d).strip()})[:500]
+    for name in ("enabled", "owners_see_history", "pictures"):
         if name in data:
             current[name] = bool(data[name])
     for name, low, high in (("free_images", 0, 1000), ("daily_failures", 0, 100), ("max_open", 1, 50),
-                            ("max_pages", 1, 30), ("translate_free_runs", 0, 100)):
+                            ("max_pages", 1, 30), ("translate_free_runs", 0, 100), ("max_minutes", 1, 30)):
         if name in data:
             try:
                 value = int(data[name])
@@ -68,7 +95,7 @@ def save_settings(data: dict, *, actor) -> dict:
                 errors[name] = f"Between {low} and {high}."
                 continue
             current[name] = value
-    for key in ("price_per_image", "translate_price"):
+    for key in ("price_per_image", "translate_price", "price_per_minute"):
         if key not in data:
             continue
         prices = {}
@@ -117,6 +144,16 @@ def translate_price(currency: str) -> Decimal | None:
     return _price("translate_price", currency)
 
 
+def unit_price(source: str, currency: str) -> Decimal | None:
+    """Price of one billed unit of ``source``: a minute of voice, else a photo."""
+    return _price("price_per_minute" if source == "voice" else "price_per_image", currency)
+
+
+def source_enabled(source: str) -> bool:
+    s = get_settings()
+    return bool(s["enabled"]) and bool((s.get("sources") or {}).get(source, True))
+
+
 def branch_currency(branch) -> str:
     """The currency the branch prices its menu in; scans are charged in it too."""
     return (getattr(branch, "currency", "") or "IRT").upper()
@@ -156,19 +193,20 @@ def free_left(branch, *, exclude=None) -> int:
     return max(0, int(get_settings()["free_images"]) - used)
 
 
-def quote(branch, pages: int) -> dict:
-    """What a new scan of ``pages`` photos would cost this branch now."""
+def quote(branch, pages: int, source: str = "photos") -> dict:
+    """What a new scan of ``pages`` units (photos, PDF pages, minutes) would cost now."""
     from wallet import services as wallet
 
     s = get_settings()
     currency = branch_currency(branch)
-    price = price_per_image(currency)
+    price = unit_price(source, currency)
     prepaid = failures_today(branch) >= int(s["daily_failures"])
     free = 0 if prepaid else min(free_left(branch), pages)
     paid = pages - free
     amount = (price or Decimal(0)) * paid
     return {
         "pages": pages,
+        "source": source,
         "free_pages": free,
         "paid_pages": paid,
         "prepaid": prepaid,
@@ -187,6 +225,7 @@ def status(branch) -> dict:
     s = get_settings()
     currency = branch_currency(branch)
     price = price_per_image(currency)
+    minute = _price("price_per_minute", currency)
     failures = failures_today(branch)
     return {
         "enabled": bool(s["enabled"]),
@@ -198,6 +237,10 @@ def status(branch) -> dict:
         "open": MenuImport.objects.filter(branch=branch, status__in=OPEN_STATUSES).count(),
         "max_open": int(s["max_open"]),
         "max_pages": int(s["max_pages"]),
+        "max_minutes": int(s["max_minutes"]),
+        "sources": [name for name in SOURCES if (s.get("sources") or {}).get(name, True)],
+        "pictures": bool(s["pictures"]),
+        "price_per_minute": None if minute is None else format(minute.normalize(), "f"),
         "price_per_image": None if price is None else format(price.normalize(), "f"),
         "currency": currency,
         "credit": format(wallet.credit_balance(branch.tenant, currency).normalize(), "f"),
@@ -225,7 +268,8 @@ def charge(menu_import: MenuImport, *, actor) -> None:
         tx = wallet.charge_service(
             tenant=menu_import.tenant, currency=menu_import.currency, amount=amount,
             idempotency_key=f"menu_scan:{menu_import.id}",
-            description=f"Menu scan, {menu_import.paid_pages} photo(s)", actor=actor,
+            description=f"Menu scan, {menu_import.paid_pages} {'minute' if menu_import.source == 'voice' else 'photo'}(s)",
+            actor=actor,
             metadata={"menuImportId": str(menu_import.id), "branchId": str(menu_import.branch_id),
                       "pages": menu_import.paid_pages},
         )

@@ -23,6 +23,18 @@ class MenuImportStatus(models.TextChoices):
     DISCARDED = "discarded", "Discarded"
 
 
+class MenuImportSource(models.TextChoices):
+    PHOTOS = "photos", "Photos"
+    PDF = "pdf", "PDF file"
+    TEXT = "text", "Pasted text"
+    EXCEL = "excel", "Excel file"
+    LINK = "link", "Web page"
+    VOICE = "voice", "Voice"
+
+
+# Sources read as images (pages); the others reach the AI as text.
+IMAGE_SOURCES = (MenuImportSource.PHOTOS, MenuImportSource.PDF)
+
 OPEN_STATUSES = (MenuImportStatus.QUEUED, MenuImportStatus.READING, MenuImportStatus.READY)
 # Failures that are the platform's fault (no provider, outage): never counted
 # against the branch's daily limit and refunded when prepaid.
@@ -39,9 +51,19 @@ class MenuImport(models.Model):
     status = models.CharField(
         max_length=12, choices=MenuImportStatus.choices, default=MenuImportStatus.QUEUED, db_index=True
     )
-    # UploadAsset ids (purpose menu_scan), in page order.
+    source = models.CharField(max_length=10, choices=MenuImportSource.choices, default=MenuImportSource.PHOTOS)
+    # UploadAsset ids (purpose menu_scan), in page order: the photos, or a
+    # PDF's pages once they are rendered.
     pages = models.JSONField(default=list)
+    # Billed units: photos, PDF pages, 1 for text / Excel / a link, minutes of voice.
     pages_count = models.PositiveSmallIntegerField(default=0)
+    # The PDF, Excel or audio file (UploadAsset, purpose menu_source).
+    source_asset = models.UUIDField(null=True, blank=True)
+    # What the AI read as text: the pasted text, the sheet, the page's text or
+    # the voice transcript (kept as the scan's record).
+    source_text = models.TextField(blank=True)
+    source_url = models.URLField(max_length=2000, blank=True)
+    audio_seconds = models.PositiveIntegerField(null=True, blank=True)
 
     provider = models.ForeignKey(
         "ai.AIProvider", null=True, blank=True, on_delete=models.SET_NULL, related_name="menu_imports"

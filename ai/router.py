@@ -5,7 +5,7 @@ import logging
 import time
 from dataclasses import dataclass, field
 
-from ai.engines import EngineError, EngineResult, ImageInput, get_engine
+from ai.engines import EngineError, EngineResult, ImageInput, Transcript, get_engine
 from ai.models import AIProvider
 from ai.secrets import SecretUnreadable
 
@@ -73,4 +73,50 @@ def run(*, country_code: str, images: list[ImageInput], instructions: str, schem
         raise NoProviderAnswered(answered[-1]["code"], answered[-1]["message"],
                                  provider_side=False, attempts=attempts)
     raise NoProviderAnswered("provider_unavailable", "No AI provider could be reached.",
+                             provider_side=True, attempts=attempts)
+
+
+def transcribers_for(country_code: str) -> list[AIProvider]:
+    """Providers serving the country that also turn speech into text."""
+    out = []
+    for provider in providers_for(country_code):
+        try:
+            if get_engine(provider).can_transcribe():
+                out.append(provider)
+        except EngineError:
+            continue
+    return out
+
+
+def transcribe(*, country_code: str, audio: bytes, media_type: str, filename: str,
+               language: str = "") -> tuple[AIProvider, Transcript, list[dict]]:
+    """Speech → text with the first provider that answers (same fallback as run)."""
+    providers = transcribers_for(country_code)
+    if not providers:
+        raise NoProviderAnswered(
+            "no_provider", f"No speech-to-text provider is set up for country {country_code or '(not set)'}.",
+            provider_side=True, attempts=[],
+        )
+    attempts: list[dict] = []
+    for provider in providers:
+        started = time.monotonic()
+        try:
+            result = get_engine(provider).transcribe(audio=audio, media_type=media_type, filename=filename,
+                                                     language=language)
+        except SecretUnreadable as exc:
+            last = EngineError("provider_auth", str(exc))
+        except EngineError as exc:
+            last = exc
+        else:
+            attempts.append({"provider": str(provider.id), "name": provider.name, "ok": True, "step": "transcribe",
+                             "seconds": round(time.monotonic() - started, 1)})
+            return provider, result, attempts
+        attempts.append({"provider": str(provider.id), "name": provider.name, "ok": False, "step": "transcribe",
+                         "code": last.code, "message": last.message[:300], "provider_side": last.provider_side,
+                         "seconds": round(time.monotonic() - started, 1)})
+        logger.warning("AI transcription with %s failed: %s %s", provider.name, last.code, last.message)
+    answered = [a for a in attempts if not a["provider_side"]]
+    if answered:
+        raise NoProviderAnswered(answered[-1]["code"], answered[-1]["message"], provider_side=False, attempts=attempts)
+    raise NoProviderAnswered("provider_unavailable", "No speech-to-text provider could be reached.",
                              provider_side=True, attempts=attempts)

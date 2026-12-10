@@ -35,6 +35,7 @@ def serialize(p: AIProvider) -> dict:
         "priority": p.priority,
         "isActive": p.is_active,
         "options": p.options or {},
+        "canTranscribe": p.kind == "openai_compatible" and bool((p.options or {}).get("transcribe_model")),
         "timeoutSeconds": p.timeout_seconds,
         "costPerImage": None if p.cost_per_image is None else format(p.cost_per_image.normalize(), "f"),
         "costCurrency": p.cost_currency,

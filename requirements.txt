@@ -39,3 +39,5 @@ django-storages==1.14.6
 pillow==12.2.0
 cryptography>=42
 anthropic==2.18.0
+pypdfium2==4.30.0
+openpyxl==3.1.5

@@ -157,6 +157,27 @@ PURPOSE_REGISTRY: dict[str, PurposePolicy] = {
         allow_multiple=True,
         public_object=False,
     ),
+    # A menu as a file for an AI menu scan: PDF, Excel or a voice recording.
+    # Private like menu_scan photos; the content is checked when it is read.
+    "menu_source": PurposePolicy(
+        purpose="menu_source",
+        tenant_required=True,
+        permission_slug="menu.manage",
+        authz="menu",
+        allowed_mime_types=frozenset({
+            "application/pdf",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "audio/webm", "audio/ogg", "audio/mpeg", "audio/mp4", "audio/x-m4a", "audio/m4a",
+            "audio/wav", "audio/x-wav", "audio/aac",
+        }),
+        allowed_extensions=frozenset({"pdf", "xlsx", "webm", "ogg", "oga", "opus", "mp3", "m4a", "mp4", "wav", "aac"}),
+        max_bytes=25 * 1024 * 1024,
+        require_image=False,
+        variant_profile="none",
+        max_dimension=0,
+        allow_multiple=False,
+        public_object=False,
+    ),
     "website_media": PurposePolicy(
         purpose="website_media",
         # Tenant-scoped usage still requires tenant_id + settings.edit.

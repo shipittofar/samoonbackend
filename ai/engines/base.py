@@ -17,6 +17,13 @@ class ImageInput:
 
 
 @dataclass
+class Transcript:
+    text: str
+    seconds: float | None = None  # length of the audio, when the provider says
+    model: str = ""
+
+
+@dataclass
 class EngineResult:
     data: dict
     model: str
@@ -47,3 +54,9 @@ class Engine:
     def extract(self, *, images: list[ImageInput], instructions: str, schema: dict,
                 max_output_tokens: int = 32000, text: str = "") -> EngineResult:
         raise NotImplementedError
+
+    def can_transcribe(self) -> bool:
+        return False
+
+    def transcribe(self, *, audio: bytes, media_type: str, filename: str, language: str = "") -> Transcript:
+        raise EngineError("unsupported", "This provider does not turn speech into text.")

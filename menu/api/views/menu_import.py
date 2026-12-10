@@ -2,9 +2,12 @@
 
 /api/menu/branches/<branch>/imports/
   GET   status/                  free photos left, daily failures, price, credit, limits
-  GET   quote/?pages=N           what a scan of N photos costs now
+  GET   quote/?pages=N&source=   what a scan of N units (photos, PDF pages, voice minutes) costs now
   GET   ./                       open scans (+ closed ones when history is visible)
-  POST  ./                       {pages: [upload ids, purpose menu_scan]} → queued
+  POST  ./                       {source: photos, pages: [upload ids, purpose menu_scan]}
+                                 {source: pdf | excel, file: upload id (purpose menu_source)}
+                                 {source: voice, file, seconds}
+                                 {source: text, text} · {source: link, url, ownPage: true}  → queued
   GET   <id>/                    the draft and photo links
   PATCH <id>/                    {draft, version} → refreshed draft (409 if version is stale)
   POST  <id>/apply/              {version, visible} → written to the menu
@@ -68,7 +71,10 @@ class MenuScanQuoteView(_BranchScanView):
             pages = int(request.query_params.get("pages", 1))
         except ValueError:
             raise ValidationError({"pages": "Whole number."})
-        return Response(billing.quote(self.branch, max(1, min(pages, 50))))
+        source = request.query_params.get("source") or "photos"
+        if source not in billing.SOURCES:
+            raise ValidationError({"source": "Unknown source."})
+        return Response(billing.quote(self.branch, max(1, min(pages, 50)), source))
 
 
 @extend_schema(tags=["Menu - scan"], summary="List or start menu scans")
@@ -79,10 +85,18 @@ class MenuScanListView(_BranchScanView):
                          "historyVisible": billing.owners_see_history(self.branch.tenant_id)})
 
     def post(self, request, branch_id):
+        source = request.data.get("source") or "photos"
         pages = request.data.get("pages")
-        if not isinstance(pages, list):
+        if source == "photos" and not isinstance(pages, list):
             raise ValidationError({"pages": "A list of uploaded photo ids."})
-        row = service.create(branch=self.branch, user=request.user, asset_ids=pages)
+        text = request.data.get("text")
+        own_page = request.data.get("ownPage")
+        row = service.create(
+            branch=self.branch, user=request.user, source=str(source), asset_ids=pages if isinstance(pages, list) else None,
+            asset_id=request.data.get("file"), text=text if isinstance(text, str) else "",
+            url=str(request.data.get("url") or ""), seconds=request.data.get("seconds"),
+            own_page=own_page is True or str(own_page).lower() in ("1", "true", "yes"),
+        )
         return Response(service.serialize(row, detail=True), status=201)
 
 

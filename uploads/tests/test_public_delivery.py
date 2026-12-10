@@ -7,7 +7,7 @@ from django.test import SimpleTestCase
 from uploads.object_store import assert_anonymous_readable, generate_presigned_put, save_bytes
 from uploads.purposes import PURPOSE_REGISTRY
 
-PRIVATE_PURPOSES = {"menu_scan"}
+PRIVATE_PURPOSES = {"menu_scan", "menu_source"}
 
 
 _KEY = "tenants/11111111-1111-1111-1111-111111111111/assets/22222222-2222-2222-2222-222222222222/original"

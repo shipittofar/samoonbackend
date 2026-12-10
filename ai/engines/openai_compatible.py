@@ -8,6 +8,8 @@ options:
              "object" (response_format json_object; the schema goes in the prompt)
              "none"   (no response_format; the schema goes in the prompt)
   max_tokens_field  "max_tokens" (default) or "max_completion_tokens"
+  transcribe_model  speech-to-text model on the same API (POST /audio/transcriptions),
+                    e.g. "whisper-1"; unset = this provider is not used for voice
 """
 from __future__ import annotations
 
@@ -16,12 +18,52 @@ import json
 
 import urllib3
 
-from ai.engines.base import Engine, EngineError, EngineResult, ImageInput
+from ai.engines.base import Engine, EngineError, EngineResult, ImageInput, Transcript
 
 _http = urllib3.PoolManager()
 
 
 class OpenAICompatibleEngine(Engine):
+    def can_transcribe(self) -> bool:
+        return bool(str(self.options.get("transcribe_model") or "").strip() and self.provider.base_url)
+
+    def transcribe(self, *, audio: bytes, media_type: str, filename: str, language: str = "") -> Transcript:
+        model = str(self.options.get("transcribe_model") or "").strip()
+        base_url = (self.provider.base_url or "").rstrip("/")
+        if not model or not base_url:
+            raise EngineError("unsupported", "This provider has no speech-to-text model.")
+        fields: dict = {"model": model, "file": (filename or "voice", audio, media_type)}
+        # verbose_json carries the audio's length; models that do not offer it answer json.
+        if self.options.get("transcribe_format", "verbose_json") == "verbose_json":
+            fields["response_format"] = "verbose_json"
+        if language:
+            fields["language"] = language
+        try:
+            response = _http.request(
+                "POST", f"{base_url}/audio/transcriptions", fields=fields,
+                headers={"Authorization": f"Bearer {self.provider.api_key()}"},
+                timeout=urllib3.Timeout(connect=10, read=float(self.provider.timeout_seconds)),
+                retries=urllib3.Retry(total=1, status_forcelist=(502, 503, 504), allowed_methods=None),
+            )
+        except urllib3.exceptions.HTTPError as exc:
+            raise EngineError("provider_unreachable", str(exc)) from exc
+        if response.status in (401, 403):
+            raise EngineError("provider_auth", f"HTTP {response.status}")
+        if response.status == 429:
+            raise EngineError("provider_rate_limited", "HTTP 429")
+        if response.status >= 400:
+            raise EngineError("provider_error", f"HTTP {response.status}: {response.data[:300]!r}")
+        try:
+            payload = json.loads(response.data)
+            text = str(payload.get("text") or "").strip()
+        except (ValueError, AttributeError) as exc:
+            raise EngineError("provider_error", "Unexpected response shape.") from exc
+        try:
+            seconds = float(payload.get("duration")) if payload.get("duration") is not None else None
+        except (TypeError, ValueError):
+            seconds = None
+        return Transcript(text=text, seconds=seconds, model=model)
+
     def extract(self, *, images: list[ImageInput], instructions: str, schema: dict,
                 max_output_tokens: int = 32000, text: str = "") -> EngineResult:
         base_url = (self.provider.base_url or "").rstrip("/")

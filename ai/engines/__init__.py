@@ -1,4 +1,4 @@
-from ai.engines.base import Engine, EngineError, EngineResult, ImageInput
+from ai.engines.base import Engine, EngineError, EngineResult, ImageInput, Transcript
 
 
 def _anthropic():
@@ -27,4 +27,4 @@ def get_engine(provider) -> Engine:
     return factory()(provider)
 
 
-__all__ = ["Engine", "EngineError", "EngineResult", "ImageInput", "ENGINES", "get_engine"]
+__all__ = ["Engine", "EngineError", "EngineResult", "ImageInput", "Transcript", "ENGINES", "get_engine"]

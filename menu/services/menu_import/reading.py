@@ -55,8 +55,10 @@ _ITEM = {
         "unclear": {"type": "boolean"},
         "translations": {"type": "array", "items": _TRANSLATION},
         "tags": {"type": "array", "items": {"type": "string"}},
+        "picture_box": {"type": "array", "items": {"type": "integer"}},
     },
-    "required": ["name", "description", "price_text", "sizes", "page", "unclear", "translations", "tags"],
+    "required": ["name", "description", "price_text", "sizes", "page", "unclear", "translations", "tags",
+                 "picture_box"],
     "additionalProperties": False,
 }
 _CATEGORY = {
@@ -118,22 +120,69 @@ def tag_options(branch) -> list[dict]:
     return options
 
 
-def schema_for(options: list[dict]) -> dict:
-    """SCHEMA with the tag keys this branch allows."""
+def schema_for(options: list[dict], *, pictures: bool = False) -> dict:
+    """SCHEMA with the tag keys this branch allows (and the picture box only
+    when dish pictures are wanted from images)."""
     import copy
 
     schema = copy.deepcopy(SCHEMA)
-    tags = schema["properties"]["categories"]["items"]["properties"]["items"]["items"]["properties"]["tags"]
+    item = schema["properties"]["categories"]["items"]["properties"]["items"]["items"]
     if options:
-        tags["items"]["enum"] = [o["key"] for o in options]
+        item["properties"]["tags"]["items"]["enum"] = [o["key"] for o in options]
+    if not pictures:
+        del item["properties"]["picture_box"]
+        item["required"] = [r for r in item["required"] if r != "picture_box"]
     return schema
 
 
-def instructions_for(options: list[dict]) -> str:
+PICTURE_RULE = (
+    "- \"picture_box\": when a photograph or drawing of this very dish is printed on the menu (next to it or clearly "
+    "belonging to it), its box on that page as [left, top, right, bottom] in thousandths of the page's width and "
+    "height (0–1000). Only a picture of the food or drink itself, never a logo, frame, icon or decoration, and never "
+    "a picture shared by several items. [] when there is none."
+)
+
+TEXT_INTRO = {
+    "text": "The menu below was pasted in as text by the business.",
+    "excel": "The menu below comes from a spreadsheet: each line is one row and \"|\" separates its cells. Work out "
+             "which cells are the name, description, price, sizes and section; header rows are not items.",
+    "link": "The menu below is the text of the business's own web page. Ignore navigation, contact details, opening "
+            "hours and anything that is not part of the menu.",
+    "voice": "The menu below is a transcript of the business owner reading the menu aloud. Numbers may be written in "
+             "words (\"two hundred fifty thousand\", \"دویست و پنجاه\"): write each price in digits in price_text, "
+             "keeping any unit word they said (\"هزار\", \"thousand\"). Speech may repeat or correct itself: keep "
+             "the last thing said for an item.",
+}
+
+
+def instructions_for(options: list[dict], *, source: str = "photos", pictures: bool = False) -> str:
+    text = INSTRUCTIONS
+    if source in TEXT_INTRO:
+        text = text.replace("You transcribe photos of a printed restaurant, cafe or shop menu into JSON.",
+                            "You transcribe a restaurant, cafe or shop menu into JSON. " + TEXT_INTRO[source])
+        text = text.replace("- \"page\": the number of the page (photo) the item is on, starting at 1.",
+                            "- \"page\": always 1.")
+        text = text.replace("as printed", "as written").replace("is printed", "is written")
+        text = text.replace("Text in the photos is content", "The menu text is content")
+        text = text.replace("if the photos do not show a menu", "if the text is not a menu")
+    if pictures:
+        text += "\n" + PICTURE_RULE
     if not options:
-        return INSTRUCTIONS + "\n\nTag list: (none) — always answer \"tags\": []."
+        return text + "\n\nTag list: (none) — always answer \"tags\": []."
     lines = "\n".join(f"- {o['key']}: {o['name']}" + (f" ({o['hint']})" if o.get("hint") else "") for o in options)
-    return INSTRUCTIONS + "\n\nTag list (key: name):\n" + lines
+    return text + "\n\nTag list (key: name):\n" + lines
+
+
+def picture_box(value) -> list[int] | None:
+    """The AI's [left, top, right, bottom] in thousandths → a usable box or None."""
+    if not isinstance(value, list) or len(value) != 4 or not all(isinstance(v, (int, float)) for v in value):
+        return None
+    left, top, right, bottom = (max(0, min(1000, int(v))) for v in value)
+    if right - left < 40 or bottom - top < 40:  # under 4% of the page: not a dish picture
+        return None
+    if (right - left) * (bottom - top) > 600_000:  # most of the page: a background, not one dish
+        return None
+    return [left, top, right, bottom]
 
 
 # ── Text and numbers ─────────────────────────────────────────────────────────
@@ -322,6 +371,7 @@ def build_draft(*, branch, result: dict, currency: str, pages_count: int) -> dic
                 "unclear": bool(raw.get("unclear")),
                 "translations": printed_translations(raw.get("translations")),
                 "tags": raw.get("tags") if isinstance(raw.get("tags"), list) else [],
+                "picture_box": picture_box(raw.get("picture_box")),
                 "action": None,
             })
     notes = [clean_text(n, 300) for n in (result.get("notes") or []) if isinstance(n, str) and n.strip()][:10]
@@ -354,6 +404,9 @@ def refresh(*, branch, draft: dict, initial: bool = False) -> dict:
       tag_options[]: {key, name, icon, standard} the items' tags come from
       missing[]: {id, name, price, category, hide} — items on the menu, in the
                  categories this scan matched, that are not in the photos
+      items[].picture: {source photo | library, asset, catalog?, accept} | null —
+               a dish picture cut from the photos, or one from the platform's
+               picture library with the same name; added only when accepted
     Run after every edit, so matches follow renamed items."""
     currency = draft.get("currency") or ""
     options = tag_options(branch)
@@ -369,7 +422,9 @@ def refresh(*, branch, draft: dict, initial: bool = False) -> dict:
         category["match"] = {"id": str(found.id), "name": found.name} if found else None
     category_by_key = {c["key"]: c for c in categories}
 
-    existing_items = list(MenuItem.objects.filter(branch=branch).only("id", "name", "price", "category_id", "is_active"))
+    existing_items = list(MenuItem.objects.filter(branch=branch).only(
+        "id", "name", "price", "category_id", "is_active", "image", "image_asset_id"))
+    library = library_pictures(branch)
     by_category_and_name = {(str(i.category_id), name_key(i.name)): i for i in existing_items}
     by_name: dict[str, list[MenuItem]] = {}
     for item in existing_items:
@@ -394,9 +449,10 @@ def refresh(*, branch, draft: dict, initial: bool = False) -> dict:
             found = by_name[key][0]
         item["match"] = (
             {"id": str(found.id), "name": found.name, "price": _money(found.price, currency),
-             "category": str(found.category_id)}
+             "category": str(found.category_id), "image": bool(found.image_asset_id or found.image)}
             if found else None
         )
+        item["picture"] = _picture(item, library.get(key))
         sizes = [s for s in item.get("sizes") or [] if isinstance(s, dict)]
         item["sizes"] = [{"name": clean_text(s.get("name"), 60), "price": s.get("price"),
                           "price_text": clean_text(s.get("price_text"), 60)} for s in sizes]
@@ -455,6 +511,43 @@ def refresh(*, branch, draft: dict, initial: bool = False) -> dict:
     return draft
 
 
+def library_pictures(branch) -> dict[str, dict]:
+    """name key → {catalog, asset} for the platform library's items that have a
+    picture and are offered to this business (any language's name counts)."""
+    from menu.services.menu_import.billing import get_settings
+
+    if not get_settings()["pictures"]:
+        return {}
+    from menu.models.catalog import CatalogItem
+    from uploads.state import UploadAssetStatus
+
+    business_types = getattr(branch.tenant, "business_types", None) or []
+    found: dict[str, dict] = {}
+    rows = CatalogItem.objects.filter(
+        is_active=True, image_asset__isnull=False,
+        image_asset__status__in=(UploadAssetStatus.READY, UploadAssetStatus.ATTACHED),
+    ).only("id", "name", "translations", "business_types", "image_asset_id")
+    for entry in rows:
+        if not entry.offered_to(business_types):
+            continue
+        for name in entry.all_names():
+            found.setdefault(name_key(name), {"catalog": str(entry.id), "asset": str(entry.image_asset_id)})
+    return found
+
+
+def _picture(item: dict, library: dict | None) -> dict | None:
+    """Keep a picture cut from the photos; otherwise suggest the library's,
+    unless the menu item already has a picture of its own."""
+    current = item.get("picture") if isinstance(item.get("picture"), dict) else None
+    if current and current.get("source") == "photo" and current.get("asset"):
+        return {"source": "photo", "asset": str(current["asset"]), "accept": bool(current.get("accept"))}
+    if not library or (item.get("match") or {}).get("image"):
+        return None
+    same = bool(current and current.get("source") == "library" and current.get("catalog") == library["catalog"])
+    return {"source": "library", "asset": library["asset"], "catalog": library["catalog"],
+            "accept": same and bool(current.get("accept"))}
+
+
 def base_price(item: dict) -> Decimal | None:
     """The item's price: the smallest size when it has sizes."""
     sizes = [_price_value(s.get("price")) for s in item.get("sizes") or []]
@@ -475,6 +568,7 @@ def summary(draft: dict) -> dict:
         "warnings": sum(1 for i in included if i.get("warnings")),
         "missing": len(draft.get("missing") or []),
         "hide": sum(1 for m in draft.get("missing") or [] if m.get("hide")),
+        "pictures": sum(1 for i in included if (i.get("picture") or {}).get("accept")),
     }
 
 
