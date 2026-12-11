@@ -49,3 +49,68 @@ class ProviderTests(TestCase):
         self.assertEqual(bad.status_code, 400)
         client.force_authenticate(make_user(suffix="nobody"))
         self.assertEqual(client.get("/api/ai/admin/providers/").status_code, 403)
+
+
+class GapGPTTests(TestCase):
+    def _provider(self, **kw):
+        provider = AIProvider(name="GapGPT", kind="gapgpt", model="gpt-4o", countries=["IR"], **kw)
+        provider.set_api_key("gap-key-1234")
+        provider.save()
+        return provider
+
+    def test_engine_defaults_to_gapgpt_address_and_whisper(self):
+        from ai.engines import get_engine
+        from ai.engines.openai_compatible import GapGPTEngine
+
+        engine = get_engine(self._provider())
+        self.assertIsInstance(engine, GapGPTEngine)
+        self.assertEqual(engine.base_url(), "https://api.gapgpt.ir/v1")
+        self.assertTrue(engine.can_transcribe())
+        self.assertEqual(engine.options["json_mode"], "object")
+        cdn = get_engine(self._provider(base_url="https://api.gapapi.com/v1/",
+                                        options={"transcribe_model": "", "json_mode": "schema"}))
+        self.assertEqual(cdn.base_url(), "https://api.gapapi.com/v1")
+        self.assertFalse(cdn.can_transcribe())
+        self.assertEqual(cdn.options["json_mode"], "schema")
+
+    def test_extract_calls_gapgpt_with_the_key(self):
+        import json
+        from unittest import mock
+
+        from ai.engines import get_engine
+        from ai.engines import openai_compatible
+
+        answer = mock.Mock(status=200, data=json.dumps({
+            "model": "gpt-4o", "usage": {"prompt_tokens": 3, "completion_tokens": 2},
+            "choices": [{"finish_reason": "stop", "message": {"content": '{"items": []}'}}],
+        }).encode())
+        with mock.patch.object(openai_compatible._http, "request", return_value=answer) as request:
+            result = get_engine(self._provider()).extract(images=[], instructions="Read.", schema={"type": "object"},
+                                                          text="menu")
+        method, url = request.call_args.args
+        body = json.loads(request.call_args.kwargs["body"])
+        self.assertEqual((method, url), ("POST", "https://api.gapgpt.ir/v1/chat/completions"))
+        self.assertEqual(request.call_args.kwargs["headers"]["Authorization"], "Bearer gap-key-1234")
+        self.assertEqual(body["response_format"], {"type": "json_object"})
+        self.assertEqual(result.data, {"items": []})
+
+    def test_api_needs_no_address_and_refuses_other_hosts(self):
+        admin = make_user(suffix="gapadmin")
+        admin.is_superuser = True
+        admin.is_staff = True
+        admin.save()
+        client = APIClient()
+        client.force_authenticate(admin)
+        res = client.post("/api/ai/admin/providers/", {
+            "name": "GapGPT", "kind": "gapgpt", "model": "gpt-4o", "apiKey": "gap-abcd", "countries": ["IR"],
+        }, format="json")
+        self.assertEqual(res.status_code, 201, res.content)
+        self.assertTrue(res.json()["canTranscribe"])
+        bad = client.post("/api/ai/admin/providers/", {
+            "name": "G", "kind": "gapgpt", "model": "gpt-4o", "apiKey": "k", "baseUrl": "https://evil.example/v1",
+        }, format="json")
+        self.assertEqual(bad.status_code, 400)
+        self.assertIn("baseUrl", bad.json())
+        moved = client.patch(f"/api/ai/admin/providers/{res.json()['id']}/",
+                             {"baseUrl": "https://api.gapapi.com/v1"}, format="json")
+        self.assertEqual(moved.status_code, 200, moved.content)

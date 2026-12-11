@@ -9,6 +9,7 @@ API keys are stored encrypted and never returned: only their last 4 characters.
 from __future__ import annotations
 
 from decimal import Decimal, InvalidOperation
+from urllib.parse import urlsplit
 
 from django.shortcuts import get_object_or_404
 from django.urls import path
@@ -17,9 +18,20 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from ai.engines import EngineError, get_engine
 from ai.models import ALL_COUNTRIES, AIProvider, ProviderKind
 from superadmin.api.permissions import IsPlatformSuperuser
 from tenants.countries import COUNTRIES
+
+# The only hosts a GapGPT key is ever sent to (the second is its CDN).
+GAPGPT_HOSTS = {"api.gapgpt.ir", "api.gapapi.com"}
+
+
+def _can_transcribe(p: AIProvider) -> bool:
+    try:
+        return get_engine(p).can_transcribe()
+    except EngineError:
+        return False
 
 
 def serialize(p: AIProvider) -> dict:
@@ -35,13 +47,18 @@ def serialize(p: AIProvider) -> dict:
         "priority": p.priority,
         "isActive": p.is_active,
         "options": p.options or {},
-        "canTranscribe": p.kind == "openai_compatible" and bool((p.options or {}).get("transcribe_model")),
+        "canTranscribe": _can_transcribe(p),
         "timeoutSeconds": p.timeout_seconds,
         "costPerImage": None if p.cost_per_image is None else format(p.cost_per_image.normalize(), "f"),
         "costCurrency": p.cost_currency,
         "createdAt": p.created_at.isoformat() if p.created_at else None,
         "updatedAt": p.updated_at.isoformat() if p.updated_at else None,
     }
+
+
+def _gapgpt_url(url: str) -> bool:
+    host = (urlsplit(url).hostname or "").lower()
+    return host in GAPGPT_HOSTS
 
 
 def _apply(provider: AIProvider, data: dict, *, creating: bool) -> AIProvider:
@@ -68,6 +85,9 @@ def _apply(provider: AIProvider, data: dict, *, creating: bool) -> AIProvider:
         provider.base_url = url
     if provider.kind == ProviderKind.OPENAI_COMPATIBLE and not provider.base_url:
         errors["baseUrl"] = "Required for an OpenAI-compatible API."
+    if provider.kind == ProviderKind.GAPGPT and provider.base_url and not _gapgpt_url(provider.base_url):
+        # The key is GapGPT's: never send it to another host.
+        errors["baseUrl"] = "A GapGPT address (api.gapgpt.ir or api.gapapi.com), or empty."
     if "countries" in data:
         raw = data.get("countries")
         if not isinstance(raw, list):

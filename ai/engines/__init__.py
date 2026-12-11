@@ -13,10 +13,17 @@ def _openai_compatible():
     return OpenAICompatibleEngine
 
 
+def _gapgpt():
+    from ai.engines.openai_compatible import GapGPTEngine
+
+    return GapGPTEngine
+
+
 # kind → factory returning the engine class (imported lazily). Tests swap entries.
 ENGINES = {
     "anthropic": _anthropic,
     "openai_compatible": _openai_compatible,
+    "gapgpt": _gapgpt,
 }
 
 

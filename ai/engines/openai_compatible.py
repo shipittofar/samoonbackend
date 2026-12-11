@@ -19,17 +19,29 @@ import json
 import urllib3
 
 from ai.engines.base import Engine, EngineError, EngineResult, ImageInput, Transcript
+from ai.models import GAPGPT_BASE_URL, GAPGPT_TRANSCRIBE_MODEL
 
 _http = urllib3.PoolManager()
 
 
 class OpenAICompatibleEngine(Engine):
+    # Defaults a subclass (a known service such as GapGPT) may preset.
+    default_base_url = ""
+    default_options: dict = {}
+
+    def __init__(self, provider):
+        super().__init__(provider)
+        self.options = {**self.default_options, **self.options}
+
+    def base_url(self) -> str:
+        return (self.provider.base_url or self.default_base_url).rstrip("/")
+
     def can_transcribe(self) -> bool:
-        return bool(str(self.options.get("transcribe_model") or "").strip() and self.provider.base_url)
+        return bool(str(self.options.get("transcribe_model") or "").strip() and self.base_url())
 
     def transcribe(self, *, audio: bytes, media_type: str, filename: str, language: str = "") -> Transcript:
         model = str(self.options.get("transcribe_model") or "").strip()
-        base_url = (self.provider.base_url or "").rstrip("/")
+        base_url = self.base_url()
         if not model or not base_url:
             raise EngineError("unsupported", "This provider has no speech-to-text model.")
         fields: dict = {"model": model, "file": (filename or "voice", audio, media_type)}
@@ -66,7 +78,7 @@ class OpenAICompatibleEngine(Engine):
 
     def extract(self, *, images: list[ImageInput], instructions: str, schema: dict,
                 max_output_tokens: int = 32000, text: str = "") -> EngineResult:
-        base_url = (self.provider.base_url or "").rstrip("/")
+        base_url = self.base_url()
         if not base_url:
             raise EngineError("provider_misconfigured", "This provider has no base URL.")
         mode = self.options.get("json_mode", "schema")
@@ -143,3 +155,16 @@ class OpenAICompatibleEngine(Engine):
             model=payload.get("model") or self.provider.model,
             usage={"input_tokens": usage.get("prompt_tokens", 0), "output_tokens": usage.get("completion_tokens", 0)},
         )
+
+
+class GapGPTEngine(OpenAICompatibleEngine):
+    """GapGPT (gapgpt.ir): one OpenAI-protocol gateway to GPT, Claude, Gemini,
+    DeepSeek and more; the model id picks the model (e.g. "gpt-4o").
+
+    Its docs do not promise json_schema for every model behind it, so the
+    schema goes in the prompt with response_format json_object; speech to
+    text uses its own Whisper. Both can be overridden in options (set
+    transcribe_model to "" to keep this provider out of voice scans)."""
+
+    default_base_url = GAPGPT_BASE_URL
+    default_options = {"json_mode": "object", "transcribe_model": GAPGPT_TRANSCRIBE_MODEL}

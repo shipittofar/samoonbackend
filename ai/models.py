@@ -19,9 +19,16 @@ class ProviderKind(models.TextChoices):
     # Any service that speaks the OpenAI chat-completions protocol:
     # OpenAI itself, Google Gemini's compatible endpoint, many regional ones.
     OPENAI_COMPATIBLE = "openai_compatible", "OpenAI-compatible API"
+    # GapGPT (gapgpt.ir): an Iranian gateway to many models (GPT, Claude,
+    # Gemini, DeepSeek…) over the OpenAI protocol, paid in rials.
+    GAPGPT = "gapgpt", "GapGPT"
 
 
 ALL_COUNTRIES = "*"
+
+# GapGPT's API root; api.gapapi.com/v1 is its CDN alternative.
+GAPGPT_BASE_URL = "https://api.gapgpt.ir/v1"
+GAPGPT_TRANSCRIBE_MODEL = "gapgpt/whisper-1"
 
 
 class AIProvider(models.Model):
@@ -31,7 +38,7 @@ class AIProvider(models.Model):
     model = models.CharField(max_length=120, help_text="Model id as the provider names it.")
     base_url = models.URLField(
         blank=True,
-        help_text="OpenAI-compatible only: API root, e.g. https://api.openai.com/v1",
+        help_text="OpenAI-compatible: API root, e.g. https://api.openai.com/v1 (GapGPT: optional).",
     )
     api_key_encrypted = models.TextField(blank=True, editable=False)
     api_key_hint = models.CharField(max_length=8, blank=True, editable=False)
