@@ -12,6 +12,8 @@ from core.exceptions import FloorPlanEmptyException, FloorPlanExistsException, F
 from floorplans.models import Area, Fixture, Floor, FloorPlan, Table
 from tenants.models import Branch
 
+from .tables import retire_table_codes
+
 # Sizes are centimetres.
 LIMITS = {
     "floors": 20,
@@ -223,8 +225,11 @@ def save_layout(branch, floors: list[dict], *, version: int, actor=None, copied_
         ):
             raise ValidationError({"floors": "An id belongs to another floor plan."})
 
-        # Removed tables go first, so their codes are free for the rest.
-        Table.objects.filter(plan=plan).exclude(id__in=list(rows["tables"])).delete()
+        # Removed tables go first, so their codes are free for the rest; their
+        # printed QR codes stop working.
+        removed = Table.objects.filter(plan=plan).exclude(id__in=list(rows["tables"]))
+        retire_table_codes(removed.values_list("id", flat=True))
+        removed.delete()
         # Codes may swap between tables (A-1 <-> A-2): park the kept ones on a
         # unique stand-in so the unique code never trips halfway.
         kept = list(Table.objects.filter(plan=plan, id__in=list(rows["tables"])))

@@ -31,6 +31,10 @@ def branch_reservation_public_path(tenant_slug: str, branch_slug: str) -> str:
     return f"/{tenant_slug}/{branch_slug}/reservation"
 
 
+def branch_table_public_path(tenant_slug: str, branch_slug: str, table_id) -> str:
+    return f"/{tenant_slug}/{branch_slug}/table/{table_id}"
+
+
 def absolute_public_url(path: str) -> str:
     base = public_site_url()
     if not path.startswith("/"):
@@ -59,6 +63,7 @@ def destination_path(
     *,
     tenant_slug: str,
     branch_slug: str | None = None,
+    table_id=None,
 ) -> str:
     if destination_type == "tenant":
         return tenant_public_path(tenant_slug)
@@ -68,6 +73,8 @@ def destination_path(
         return branch_menu_public_path(tenant_slug, branch_slug)
     if destination_type == "reservation":
         return branch_reservation_public_path(tenant_slug, branch_slug)
+    if destination_type == "table" and table_id:
+        return branch_table_public_path(tenant_slug, branch_slug, table_id)
     return branch_public_path(tenant_slug, branch_slug)
 
 

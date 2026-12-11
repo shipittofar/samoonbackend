@@ -99,6 +99,8 @@ class OrderRequestSerializerBase(serializers.Serializer):
     table_number = serializers.IntegerField(
         required=False, allow_null=True, min_value=1
     )
+    # A table of the branch's floor plan (its QR code carries it).
+    table_id = serializers.UUIDField(required=False, allow_null=True)
     discount_code = serializers.CharField(required=False, allow_blank=True, default="")
     notes = serializers.CharField(required=False, allow_blank=True, default="")
 
@@ -115,7 +117,7 @@ class OrderRequestSerializerBase(serializers.Serializer):
                 {"delivery_address": "Required when order_type is 'delivery'."}
             )
 
-        if order_type == OrderType.DINE_IN and not attrs.get("table_number"):
+        if order_type == OrderType.DINE_IN and not (attrs.get("table_number") or attrs.get("table_id")):
             raise serializers.ValidationError(
                 {"table_number": "Required when order_type is 'dine_in'."}
             )
@@ -169,6 +171,7 @@ class StaffOrderRequestSerializer(serializers.Serializer):
 
     order_type = serializers.ChoiceField(choices=["dine_in", "pickup"], default="dine_in")
     table_number = serializers.IntegerField(min_value=1, required=False, allow_null=True)
+    table_id = serializers.UUIDField(required=False, allow_null=True)
     payment_method = serializers.ChoiceField(choices=["cash", "card"], default="cash")
     paid = serializers.BooleanField(default=False)
     customer_id = serializers.UUIDField(required=False, allow_null=True)

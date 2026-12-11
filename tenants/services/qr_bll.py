@@ -52,6 +52,7 @@ ALLOWED_DESTINATIONS = {
     ),
     QrEntityType.MENU: frozenset({QrDestinationType.MENU}),
     QrEntityType.RESERVATION: frozenset({QrDestinationType.RESERVATION}),
+    QrEntityType.TABLE: frozenset({QrDestinationType.TABLE}),
 }
 
 
@@ -62,6 +63,8 @@ def _default_destination(entity_type: str) -> str:
         return QrDestinationType.MENU
     if entity_type == QrEntityType.RESERVATION:
         return QrDestinationType.RESERVATION
+    if entity_type == QrEntityType.TABLE:
+        return QrDestinationType.TABLE
     return QrDestinationType.BRANCH
 
 
@@ -71,6 +74,8 @@ def _owned_destination(qr: QrCode) -> str:
         return QrDestinationType.MENU
     if qr.entity_type == QrEntityType.RESERVATION:
         return QrDestinationType.RESERVATION
+    if qr.entity_type == QrEntityType.TABLE:
+        return QrDestinationType.TABLE
     return qr.destination_type or _default_destination(qr.entity_type)
 
 
@@ -106,6 +111,15 @@ class QrCodeBusinessLogicLayer:
             entity_type=QrEntityType.RESERVATION,
             entity_id=branch.id,
             destination_type=QrDestinationType.RESERVATION,
+        )
+
+    @staticmethod
+    def ensure_for_table(table) -> QrCode:
+        """The active code printed on a floor plan table (made on first use)."""
+        return QrCodeBusinessLogicLayer._ensure(
+            entity_type=QrEntityType.TABLE,
+            entity_id=table.id,
+            destination_type=QrDestinationType.TABLE,
         )
 
     @staticmethod
@@ -197,6 +211,7 @@ class QrCodeBusinessLogicLayer:
             dest_type,
             tenant_slug=tenant.slug,
             branch_slug=branch.slug if branch is not None else None,
+            table_id=qr.entity_id if qr.entity_type == QrEntityType.TABLE else None,
         )
         logger.info(
             "qr.resolve ok entity_type=%s destination_type=%s",
@@ -214,10 +229,20 @@ class QrCodeBusinessLogicLayer:
                 raise TenantNotFoundException()
             return tenant, None
 
-        if qr.entity_type in BRANCH_OWNED_ENTITY_TYPES:
+        if qr.entity_type in BRANCH_OWNED_ENTITY_TYPES or qr.entity_type == QrEntityType.TABLE:
+            branch_id = qr.entity_id
+            if qr.entity_type == QrEntityType.TABLE:
+                from floorplans.models import Table
+
+                branch_id = (
+                    Table.objects.filter(id=qr.entity_id).values_list("plan__branch_id", flat=True).first()
+                )
+                if branch_id is None:
+                    logger.info("qr.resolve table_removed")
+                    raise QrNotFoundException()
             branch = (
                 Branch.objects.select_related("tenant")
-                .filter(id=qr.entity_id)
+                .filter(id=branch_id)
                 .first()
             )
             if (
@@ -276,6 +301,11 @@ class QrCodeBusinessLogicLayer:
     @staticmethod
     def regenerate(user, qr: QrCode) -> QrCode:
         QrCodeBusinessLogicLayer._assert_can_manage(user, qr)
+        return QrCodeBusinessLogicLayer.replace_code(qr)
+
+    @staticmethod
+    def replace_code(qr: QrCode) -> QrCode:
+        """Retire ``qr`` and give its entity a new code (the caller checked access)."""
         with transaction.atomic():
             qr.is_active = False
             qr.save(update_fields=["is_active", "updated_at"])

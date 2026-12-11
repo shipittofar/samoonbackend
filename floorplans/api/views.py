@@ -9,6 +9,7 @@ from floorplans.api.serializers import CopyIn, LayoutIn, PublicQuery
 from floorplans.models import FixtureKind, FloorPlan, TableKind, TableShape, TableTag
 from floorplans.services import access
 from floorplans.services.layout import LIMITS, copy_layout, plan_of, save_layout, serialize, summary, tables_for_party
+from floorplans.services.tables import public_table, regenerate_table_qr, table_qr_codes
 from reservations.selectors import ReservationsDataAccessLayer
 
 CHOICES = {
@@ -122,3 +123,47 @@ class PublicLayoutView(APIView):
                     table["fits"] = table["id"] in fitting
             out["suggested_table_ids"] = suggested
         return Response(out)
+
+
+class ConsoleTableQrCodesView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        tags=["Floor plans - Console"], summary="QR codes of a branch's tables",
+        description="Every table of the saved layout with its printed QR code (one is made for a table "
+                    "that has none yet). The code opens the table's page for guests.",
+        responses={200: OpenApiTypes.OBJECT},
+    )
+    def get(self, request, tenant_id, branch_id):
+        branch = access.branch_for(user=request.user, tenant_id=tenant_id, branch_id=branch_id, edit=False)
+        return Response(table_qr_codes(branch, request))
+
+
+class ConsoleTableQrRegenerateView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        tags=["Floor plans - Console"], summary="Give a table a new QR code",
+        description="The old printed code stops working (e.g. a copied sticker). 400 table_not_found "
+                    "for a table that is not on the saved layout.",
+        request=None, responses={200: OpenApiTypes.OBJECT},
+    )
+    def post(self, request, tenant_id, branch_id, table_id):
+        branch = access.branch_for(user=request.user, tenant_id=tenant_id, branch_id=branch_id, edit=True)
+        return Response(regenerate_table_qr(branch, table_id, request))
+
+
+class PublicTableView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def perform_authentication(self, request):
+        return
+
+    @extend_schema(
+        tags=["Floor plans"], summary="A table a guest scanned",
+        description="The table (code, seats, floor, area) and its branch, so the guest can order to it. "
+                    "400 table_not_found when it was removed from the plan.",
+        responses={200: OpenApiTypes.OBJECT},
+    )
+    def get(self, request, table_id):
+        return Response(public_table(table_id))

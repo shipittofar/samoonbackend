@@ -71,6 +71,7 @@ def _person_name(user):
 
 
 class OrderResponseSerializer(serializers.ModelSerializer):
+    table_id = serializers.UUIDField(source="floor_table_id", read_only=True, allow_null=True)
     branch_id = serializers.UUIDField(source="branch.id", read_only=True)
     branch_name = serializers.CharField(source="branch.name", read_only=True)
     branch_slug = serializers.CharField(source="branch.slug", read_only=True)
@@ -122,6 +123,8 @@ class OrderResponseSerializer(serializers.ModelSerializer):
             "payment_method",
             "payment_status",
             "table_number",
+            "table_code",
+            "table_id",
             "discount_code",
             "subtotal",
             "discount_amount",
@@ -166,6 +169,7 @@ class OrderListItemLightweightResponseSerializer(serializers.ModelSerializer):
 
 
 class OrderListItemResponseSerializer(serializers.ModelSerializer):
+    table_id = serializers.UUIDField(source="floor_table_id", read_only=True, allow_null=True)
     branch_id = serializers.UUIDField(source="branch.id", read_only=True)
     branch_name = serializers.CharField(source="branch.name", read_only=True)
     tenant_id = serializers.UUIDField(source="branch.tenant.id", read_only=True)
@@ -214,6 +218,8 @@ class OrderListItemResponseSerializer(serializers.ModelSerializer):
             "display_total",
             "created_at",
             "table_number",
+            "table_code",
+            "table_id",
             "payment_method",
             "guest_name",
             "ready_at",

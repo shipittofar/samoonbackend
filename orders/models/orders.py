@@ -134,6 +134,17 @@ class Order(models.Model):
         blank=True,
         help_text="Required only for dine-in orders",
     )
+    # The floor plan table a dine-in order is for (e.g. scanned from its QR
+    # code), and that table's code as it was then ("A-01"; kept if the table
+    # is renamed or removed). table_number stays for screens showing numbers.
+    floor_table = models.ForeignKey(
+        "floorplans.Table",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="orders",
+    )
+    table_code = models.CharField(max_length=16, blank=True, default="")
 
     subtotal = models.DecimalField(max_digits=10, decimal_places=2, default=0)
     discount_amount = models.DecimalField(

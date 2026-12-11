@@ -4,6 +4,7 @@ __all__ = [
     "FloorPlanVersionConflictException",
     "FloorPlanExistsException",
     "FloorPlanEmptyException",
+    "FloorTableNotFoundException",
 ]
 
 
@@ -27,3 +28,9 @@ class FloorPlanEmptyException(BaseAppException):
     status_code = 400
     code = "floor_plan_empty"
     message = "This branch has no floor plan to copy yet."
+
+
+class FloorTableNotFoundException(BaseAppException):
+    status_code = 400
+    code = "table_not_found"
+    message = "This table is not on the branch's floor plan any more."

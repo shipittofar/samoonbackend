@@ -73,6 +73,17 @@ def find_customer(*, user, tenant_id, branch_id, phone: str):
     return {"id": str(found.id), "name": f"{(found.first_name or '').strip()} {last[:1] + '.' if last else ''}".strip()}
 
 
+def _staff_table_fields(branch, order_type, data) -> dict:
+    if order_type != OrderType.DINE_IN:
+        return {"table_number": None, "floor_table": None, "table_code": ""}
+    from floorplans.services.tables import table_for_order
+
+    table, code, number = table_for_order(
+        branch, table_id=data.get("table_id"), table_number=data.get("table_number")
+    )
+    return {"table_number": number, "floor_table": table, "table_code": code}
+
+
 def take_order(*, user, tenant_id, branch_id, data: dict) -> Order:
     bll = OrdersBusinessLogicLayer()
     branch = get_console_branch(tenant_id=tenant_id, branch_id=branch_id)
@@ -83,8 +94,7 @@ def take_order(*, user, tenant_id, branch_id, data: dict) -> Order:
     order_type = data.get("order_type") or OrderType.DINE_IN
     if order_type not in STAFF_ORDER_TYPES:
         raise ValidationError({"order_type": "Staff orders are dine-in or pickup."})
-    table = data.get("table_number")
-    if order_type == OrderType.DINE_IN and not table:
+    if order_type == OrderType.DINE_IN and not (data.get("table_number") or data.get("table_id")):
         raise ValidationError({"table_number": "Enter the table number."})
     payment_method = data.get("payment_method") or PaymentMethod.CASH
     if payment_method not in IN_PERSON_PAYMENTS:
@@ -114,7 +124,7 @@ def take_order(*, user, tenant_id, branch_id, data: dict) -> Order:
             payment_method=payment_method,
             payment_status=PaymentStatus.PAID if paid else PaymentStatus.PENDING,
             status=OrderStatus.CONFIRMED,
-            table_number=table if order_type == OrderType.DINE_IN else None,
+            **_staff_table_fields(branch, order_type, data),
             notes=data.get("notes", ""),
             taken_by=user,
             guest_name="" if customer else (data.get("guest_name") or "").strip()[:120],

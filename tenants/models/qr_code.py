@@ -10,6 +10,8 @@ class QrEntityType(models.TextChoices):
     # There is no Menu aggregate and no reservation-page aggregate in the domain.
     MENU = "menu", "Menu"
     RESERVATION = "reservation", "Reservation"
+    # A table on a branch's floor plan. entity_id is the floorplans Table UUID.
+    TABLE = "table", "Table"
 
 
 class QrDestinationType(models.TextChoices):
@@ -17,6 +19,7 @@ class QrDestinationType(models.TextChoices):
     BRANCH = "branch", "Branch"
     MENU = "menu", "Menu"
     RESERVATION = "reservation", "Reservation"
+    TABLE = "table", "Table"
 
 
 class QrCode(models.Model):

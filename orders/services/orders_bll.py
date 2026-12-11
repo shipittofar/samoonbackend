@@ -111,7 +111,7 @@ class OrdersBusinessLogicLayer:
                 order_type=order_type,
                 payment_method=validated_data["payment_method"],
                 status=OrderStatus.PENDING,
-                table_number=validated_data.get("table_number") or None,
+                **self._table_fields(branch, order_type, validated_data),
                 delivery_address=delivery_address,
                 discount_code=validated_data.get("discount_code", ""),
                 notes=validated_data.get("notes", ""),
@@ -196,7 +196,7 @@ class OrdersBusinessLogicLayer:
                 branch=branch,
                 order_type=order_type,
                 payment_method=validated_data["payment_method"],
-                table_number=validated_data.get("table_number") or None,
+                **self._table_fields(branch, order_type, validated_data),
                 delivery_address=delivery_address,
                 discount_code=validated_data.get("discount_code", ""),
                 notes=validated_data.get("notes", ""),
@@ -544,8 +544,23 @@ class OrdersBusinessLogicLayer:
     def _validate_order_type_requirements(self, order_type, validated_data):
         if order_type == OrderType.DELIVERY and not validated_data.get("delivery_address"):
             raise DeliveryAddressRequiredException()
-        if order_type == OrderType.DINE_IN and not validated_data.get("table_number"):
+        if order_type == OrderType.DINE_IN and not (
+            validated_data.get("table_number") or validated_data.get("table_id")
+        ):
             raise TableNumberRequiredException()
+
+    @staticmethod
+    def _table_fields(branch, order_type, validated_data) -> dict:
+        """The table a dine-in order is for: a floor plan table (by id, or the
+        one whose code is the given number) and its code."""
+        if order_type != OrderType.DINE_IN:
+            return {"table_number": validated_data.get("table_number") or None, "floor_table": None, "table_code": ""}
+        from floorplans.services.tables import table_for_order
+
+        table, code, number = table_for_order(
+            branch, table_id=validated_data.get("table_id"), table_number=validated_data.get("table_number")
+        )
+        return {"table_number": number, "floor_table": table, "table_code": code}
 
     def _validate_branch_checkout(self, branch, *, order_type: str, payment_method: str) -> None:
         if not branch.ordering_enabled:
