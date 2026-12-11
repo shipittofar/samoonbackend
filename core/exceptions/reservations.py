@@ -65,3 +65,11 @@ class PartySizeExceedsCapacityException(BaseAppException):
     status_code = 400
     code = "party_size_exceeds_capacity"
     message = "Party size exceeds this branch's maximum capacity."
+
+
+class ReservationTableUnavailableException(BaseAppException):
+    """The chosen table is taken at that time, or does not suit the party."""
+
+    status_code = 400
+    code = "reservation_table_unavailable"
+    message = "That table is not free for this reservation."

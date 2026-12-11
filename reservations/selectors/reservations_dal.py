@@ -1,10 +1,18 @@
 from typing import Optional
 from uuid import UUID
 
+from django.db.models import Prefetch
+
+from floorplans.models import Table
+
 from reservations.constants import PENDING_RESERVATION_STATUSES
 from reservations.models import Reservation
 from tenants.models import Branch
 from tenants.selectors.tenant_availability import OPERATIONAL_TENANT_LOOKUP
+
+
+# The tables each reservation holds, with what the API shows of them.
+WITH_TABLES = Prefetch("tables", queryset=Table.objects.select_related("floor", "area"))
 
 
 class ReservationsDataAccessLayer:
@@ -28,6 +36,7 @@ class ReservationsDataAccessLayer:
                 "branch__tenant__owner",
                 "customer",
             )
+            .prefetch_related(WITH_TABLES)
             .filter(pk=reservation_id)
             .first()
         )
@@ -37,6 +46,7 @@ class ReservationsDataAccessLayer:
         return (
             Reservation.objects.filter(customer=customer)
             .select_related("branch", "branch__tenant")
+            .prefetch_related(WITH_TABLES)
             .order_by("-reserved_at", "-created_at")
         )
 
@@ -77,6 +87,7 @@ class ReservationsDataAccessLayer:
         return (
             Reservation.objects.filter(branch_id__in=branch_ids)
             .select_related("branch", "branch__tenant", "customer")
+            .prefetch_related(WITH_TABLES)
             .order_by("reserved_at", "created_at")
         )
 

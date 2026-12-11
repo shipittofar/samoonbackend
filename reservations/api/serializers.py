@@ -1,9 +1,11 @@
 from django.utils import timezone
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from reservations.models import Reservation, ReservationStatus
 from reservations.services.rules import LIMITS
 from reservations.services.slots import branch_zone, longest_end
+from reservations.services.tables import table_rows
 
 
 class CreateReservationRequestSerializer(serializers.Serializer):
@@ -17,6 +19,8 @@ class CreateReservationRequestSerializer(serializers.Serializer):
     time = serializers.TimeField(required=False)
     reserved_at = serializers.DateTimeField(required=False)
     notes = serializers.CharField(required=False, allow_blank=True, default="", max_length=1000)
+    # A table the guest chose from the free ones; left out: the best free one.
+    table_id = serializers.UUIDField(required=False, allow_null=True)
 
     def validate(self, attrs):
         if not attrs.get("reserved_at") and not (attrs.get("date") and attrs.get("time")):
@@ -30,6 +34,79 @@ class AvailableSlotsQuerySerializer(serializers.Serializer):
     guests = serializers.IntegerField(min_value=1, required=False, default=1)
     # 1: every time of the day with its status, not only the free ones.
     detail = serializers.BooleanField(required=False, default=False)
+
+
+class AvailableTablesQuerySerializer(serializers.Serializer):
+    branch_id = serializers.UUIDField()
+    date = serializers.DateField()
+    time = serializers.TimeField()
+    guests = serializers.IntegerField(min_value=1)
+
+
+class ChangeSlotsQuerySerializer(serializers.Serializer):
+    """Free times for one's own reservation."""
+
+    date = serializers.DateField()
+    guests = serializers.IntegerField(min_value=1)
+
+
+class ChangeTablesQuerySerializer(ChangeSlotsQuerySerializer):
+    """Free tables at one time for one's own reservation."""
+
+    time = serializers.TimeField()
+
+
+class AvailableTableSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    code = serializers.CharField()
+    name = serializers.CharField()
+    kind = serializers.CharField()
+    seats = serializers.IntegerField()
+    tags = serializers.ListField(child=serializers.CharField())
+    floor_name = serializers.CharField(source="floor.name")
+    area_name = serializers.SerializerMethodField()
+
+    def get_area_name(self, obj) -> str:
+        return obj.area.name if obj.area_id else ""
+
+
+class ReservationTableSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    code = serializers.CharField()
+    name = serializers.CharField()
+    seats = serializers.IntegerField()
+    floor_name = serializers.CharField()
+    area_name = serializers.CharField()
+
+
+class ConsoleTableOptionSerializer(ReservationTableSerializer):
+    kind = serializers.CharField()
+    min_party = serializers.IntegerField()
+    max_party = serializers.IntegerField()
+    bookable = serializers.BooleanField()
+    floor_id = serializers.UUIDField()
+    suits = serializers.BooleanField(help_text="The party size is within its min_party..max_party.")
+    free = serializers.BooleanField(help_text="No other reservation holds it during this one.")
+    selected = serializers.BooleanField(help_text="This reservation holds it.")
+
+
+class SetReservationTablesRequestSerializer(serializers.Serializer):
+    table_ids = serializers.ListField(child=serializers.UUIDField(), allow_empty=True, max_length=20)
+
+
+class ChangeReservationRequestSerializer(serializers.Serializer):
+    # The branch's local day and time; each one left out stays as it is.
+    date = serializers.DateField(required=False)
+    time = serializers.TimeField(required=False)
+    party_size = serializers.IntegerField(min_value=1, required=False)
+    # A table from the free ones; null: any free table that suits the party.
+    table_id = serializers.UUIDField(required=False, allow_null=True)
+    notes = serializers.CharField(required=False, allow_blank=True, max_length=1000)
+
+    def validate(self, attrs):
+        if not attrs:
+            raise serializers.ValidationError("Nothing to change.")
+        return attrs
 
 
 class ConsoleReservationsQuerySerializer(serializers.Serializer):
@@ -63,6 +140,8 @@ class ReservationResponseSerializer(serializers.ModelSerializer):
     confirmation_code = serializers.SerializerMethodField()
     tenant_id = serializers.UUIDField(source="branch.tenant_id", read_only=True)
     branch_id = serializers.UUIDField(source="branch.id", read_only=True)
+    tables = serializers.SerializerMethodField()
+    can_edit = serializers.SerializerMethodField()
 
     class Meta:
         model = Reservation
@@ -84,7 +163,9 @@ class ReservationResponseSerializer(serializers.ModelSerializer):
             "confirmation_code",
             "notes",
             "status",
+            "tables",
             "can_cancel",
+            "can_edit",
             "created_at",
             "updated_at",
         ]
@@ -112,6 +193,16 @@ class ReservationResponseSerializer(serializers.ModelSerializer):
             obj.status in (ReservationStatus.PENDING, ReservationStatus.CONFIRMED)
             and obj.reserved_at > timezone.now()
         )
+
+
+    @extend_schema_field(ReservationTableSerializer(many=True))
+    def get_tables(self, obj) -> list[dict]:
+        """The floor plan tables it holds; empty when the branch has none."""
+        return ReservationTableSerializer(table_rows(obj), many=True).data
+
+    def get_can_edit(self, obj) -> bool:
+        """The customer may still change its time, guests or table."""
+        return self.get_can_cancel(obj) and obj.branch.reservations_enabled
 
 
 class ConsoleReservationResponseSerializer(ReservationResponseSerializer):

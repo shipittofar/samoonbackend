@@ -128,6 +128,15 @@ TYPES: dict[str, NotificationType] = {
             "ar": "نقل {customer} حجز {previous} في {branch} إلى {when}",
         },
     ),
+    "reservation_changed_by_customer": NotificationType(
+        category="reservation", priority="high", link_type="reservation",
+        title={"fa": "رزرو تغییر کرد", "en": "Reservation changed", "ar": "تم تعديل الحجز"},
+        message={
+            "fa": "{customer} رزرو {previous} در {branch} را تغییر داد: {when}، {party_size} نفر",
+            "en": "{customer} changed the {previous} booking at {branch}: {when}, {party_size} guests",
+            "ar": "عدّل {customer} حجز {previous} في {branch}: {when}، {party_size} أشخاص",
+        },
+    ),
     "appointment_created": NotificationType(
         category="reservation", priority="high", link_type="appointment",
         title={"fa": "نوبت تازه", "en": "New appointment", "ar": "موعد جديد"},

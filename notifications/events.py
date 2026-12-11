@@ -220,6 +220,26 @@ def reservation_moved_by_customer(reservation, *, previous) -> None:
 
 
 @_safe
+def reservation_changed_by_customer(reservation, *, previous) -> None:
+    """The customer changed the party size or table (and maybe the time)."""
+    tenant = reservation.branch.tenant
+    notify(
+        recipients=tenant_staff_with(tenant, RESERVATION_STAFF_PERMISSIONS, branch=reservation.branch),
+        type_="reservation_changed_by_customer",
+        tenant=tenant,
+        branch=reservation.branch,
+        actor=getattr(reservation, "customer", None),
+        data={
+            **_reservation_data(reservation),
+            "previous": _when(previous, reservation.branch),
+            "tables": ", ".join(sorted(t.code for t in reservation.tables.all())),
+        },
+        link_id=reservation.id,
+        link_href=f"/console/reservations/{reservation.id}",
+    )
+
+
+@_safe
 def reservation_reminder(reservation) -> None:
     customer = getattr(reservation, "customer", None)
     if customer is None:

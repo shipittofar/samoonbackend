@@ -6,10 +6,13 @@ import uuid
 from collections.abc import Iterable
 
 from django.db import transaction
+from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from core.exceptions import FloorPlanEmptyException, FloorPlanExistsException, FloorPlanVersionConflictException
 from floorplans.models import Area, Fixture, Floor, FloorPlan, Table
+from reservations.models import Reservation
+from reservations.services.tables import reseat
 from tenants.models import Branch
 
 from .tables import retire_table_codes
@@ -229,6 +232,9 @@ def save_layout(branch, floors: list[dict], *, version: int, actor=None, copied_
         # printed QR codes stop working.
         removed = Table.objects.filter(plan=plan).exclude(id__in=list(rows["tables"]))
         retire_table_codes(removed.values_list("id", flat=True))
+        # Reservations still to come lose these tables; they are seated again
+        # once the new layout is written.
+        unseated = set(_upcoming_at(removed))
         removed.delete()
         # Codes may swap between tables (A-1 <-> A-2): park the kept ones on a
         # unique stand-in so the unique code never trips halfway.
@@ -253,7 +259,22 @@ def save_layout(branch, floors: list[dict], *, version: int, actor=None, copied_
         if copied_from is not None:
             plan.copied_from = copied_from
         plan.save()
+        if unseated:
+            reseat(unseated)
     return plan_of(branch)
+
+
+def _upcoming_at(tables) -> list:
+    """Active reservations, not yet over, that hold any of these tables."""
+    from reservations.services.slots import ACTIVE_STATUSES
+
+    return list(
+        Reservation.tables.through.objects.filter(
+            table__in=tables,
+            reservation__status__in=ACTIVE_STATUSES,
+            reservation__ends_at__gt=timezone.now(),
+        ).values_list("reservation_id", flat=True)
+    )
 
 
 # ── Copying ──────────────────────────────────────────────────────────────────

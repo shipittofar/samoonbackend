@@ -51,7 +51,7 @@ class CustomerReservationsTests(TestCase):
     def test_pages_and_query_count(self):
         for i in range(25):
             self.make(hours=i + 1)
-        with self.assertNumQueries(2):  # count + one joined page
+        with self.assertNumQueries(3):  # count + one joined page + the page's tables
             first = self.client.get(URL).data
         self.assertEqual((first["count"], len(first["results"])), (25, 20))
         self.assertEqual(len(self.client.get(URL, {"page": 2}).data["results"]), 5)

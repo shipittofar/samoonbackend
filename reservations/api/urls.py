@@ -2,6 +2,11 @@ from django.urls import path
 
 from reservations.api.views import (
     AvailableSlotsView,
+    AvailableTablesView,
+    ConsoleReservationTablesView,
+    ReservationChangeSlotsView,
+    ReservationChangeTablesView,
+    ReservationChangeView,
     BranchReservationRulesView,
     ConsoleReservationDetailView,
     ConsoleReservationListView,
@@ -52,6 +57,15 @@ urlpatterns = [
     ),
     path("<uuid:reservation_id>/duration/", ReservationDurationView.as_view(), name="reservation-duration"),
     path("available-slots/", AvailableSlotsView.as_view(), name="available-slots"),
+    path("available-tables/", AvailableTablesView.as_view(), name="available-tables"),
+    path("<uuid:reservation_id>/", ReservationChangeView.as_view(), name="reservation-change"),
+    path("<uuid:reservation_id>/change-slots/", ReservationChangeSlotsView.as_view(), name="reservation-change-slots"),
+    path("<uuid:reservation_id>/change-tables/", ReservationChangeTablesView.as_view(), name="reservation-change-tables"),
+    path(
+        "console-reservations/tenants/<uuid:tenant_id>/<uuid:reservation_id>/tables/",
+        ConsoleReservationTablesView.as_view(),
+        name="console-reservation-tables",
+    ),
     path(
         "console-reservations/tenants/<uuid:tenant_id>/",
         ConsoleReservationListView.as_view(),

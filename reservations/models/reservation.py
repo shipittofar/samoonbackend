@@ -42,6 +42,10 @@ class Reservation(models.Model):
     # reserved_at + duration_minutes, kept by save() for overlap queries.
     ends_at = models.DateTimeField(editable=False)
     notes = models.TextField(blank=True, default="")
+    # The floor plan tables it holds: one picked when booked, or several put
+    # together by staff for a large party. Empty when the branch has no
+    # floor plan (or its table was removed and no other one was free).
+    tables = models.ManyToManyField("floorplans.Table", blank=True, related_name="reservations")
     # Set when the customer was reminded (or the reminder was skipped), so
     # each reservation gets at most one.
     reminder_sent_at = models.DateTimeField(null=True, blank=True, editable=False)

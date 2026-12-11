@@ -9,6 +9,13 @@ from drf_spectacular.utils import extend_schema
 
 from reservations.api.serializers import (
     AvailableSlotsQuerySerializer,
+    AvailableTableSerializer,
+    AvailableTablesQuerySerializer,
+    ChangeSlotsQuerySerializer,
+    ChangeTablesQuerySerializer,
+    ChangeReservationRequestSerializer,
+    ConsoleTableOptionSerializer,
+    SetReservationTablesRequestSerializer,
     ConsoleReservationDetailSerializer,
     ConsoleReservationResponseSerializer,
     ConsoleReservationsQuerySerializer,
@@ -286,3 +293,128 @@ class ConsolePendingReservationCountView(APIView):
             branch_id=branch_id,
         )
         return Response(PendingCountResponseSerializer({"count": count}).data)
+
+
+@extend_schema(
+    tags=["Reservations"],
+    summary="Free tables at a time",
+    description=(
+        "The floor plan tables guests may choose for this time and party, best first (the fewest "
+        "empty chairs). Empty when the branch is not booked by table or the time is not free. Public."
+    ),
+    parameters=[AvailableTablesQuerySerializer],
+    responses={200: AvailableTableSerializer(many=True)},
+)
+class AvailableTablesView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def perform_authentication(self, request):
+        return
+
+    def get(self, request, *args, **kwargs):
+        query = AvailableTablesQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        data = query.validated_data
+        tables = ReservationsBusinessLogicLayer().get_available_tables(
+            branch_id=data["branch_id"], day=data["date"], at=data["time"], party_size=data["guests"]
+        )
+        return Response(AvailableTableSerializer(tables, many=True).data)
+
+
+@extend_schema(
+    tags=["Reservations"],
+    summary="Change my reservation",
+    description=(
+        "The customer changes their own open reservation (pending or confirmed, not started): its day, "
+        "time, number of guests, table (null: any free table) or notes. A new time or party size needs a "
+        "free time and a free table that suits it, like a new booking. The business is told."
+    ),
+    request=ChangeReservationRequestSerializer,
+    responses={200: ReservationResponseSerializer},
+)
+class ReservationChangeView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def patch(self, request, reservation_id, *args, **kwargs):
+        serializer = ChangeReservationRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        reservation = ReservationsBusinessLogicLayer().change_reservation(
+            customer=request.user, reservation_id=reservation_id, changes=dict(serializer.validated_data)
+        )
+        return Response(ReservationResponseSerializer(reservation).data)
+
+
+@extend_schema(
+    tags=["Reservations"],
+    summary="Times my reservation could move to",
+    description="Every time of the day with its status, for this many guests; the reservation does not block itself.",
+    parameters=[ChangeSlotsQuerySerializer],
+    responses={200: OpenApiTypes.OBJECT},
+)
+class ReservationChangeSlotsView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, reservation_id, *args, **kwargs):
+        query = ChangeSlotsQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        data = query.validated_data
+        return Response(
+            ReservationsBusinessLogicLayer().get_change_slots(
+                customer=request.user, reservation_id=reservation_id, day=data["date"], party_size=data["guests"]
+            )
+        )
+
+
+@extend_schema(
+    tags=["Reservations"],
+    summary="Tables my reservation could move to",
+    description="Free tables at that day and time for this many guests, its own included, best first.",
+    parameters=[ChangeTablesQuerySerializer],
+    responses={200: AvailableTableSerializer(many=True)},
+)
+class ReservationChangeTablesView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, reservation_id, *args, **kwargs):
+        query = ChangeTablesQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        data = query.validated_data
+        tables = ReservationsBusinessLogicLayer().get_change_tables(
+            customer=request.user, reservation_id=reservation_id, day=data["date"], at=data["time"],
+            party_size=data["guests"],
+        )
+        return Response(AvailableTableSerializer(tables, many=True).data)
+
+
+class ConsoleReservationTablesView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        tags=["Reservations - Console"],
+        summary="Tables for a reservation",
+        description="Every table of the branch's floor plan: whether it suits the party, is free for this "
+                    "reservation's time, and is held by it. Reservations view permission.",
+        responses={200: ConsoleTableOptionSerializer(many=True)},
+    )
+    def get(self, request, tenant_id, reservation_id, *args, **kwargs):
+        rows = ReservationsBusinessLogicLayer().get_table_options(
+            user=request.user, tenant_id=tenant_id, reservation_id=reservation_id
+        )
+        return Response(ConsoleTableOptionSerializer(rows, many=True).data)
+
+    @extend_schema(
+        tags=["Reservations - Console"],
+        summary="Seat a reservation at tables",
+        description="One table, several put together, or none. Each must be free for its time; tables not "
+                    "offered online may be used. reservations.manage at its branch.",
+        request=SetReservationTablesRequestSerializer,
+        responses={200: ConsoleReservationDetailSerializer},
+    )
+    def put(self, request, tenant_id, reservation_id, *args, **kwargs):
+        serializer = SetReservationTablesRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        reservation = ReservationsBusinessLogicLayer().set_tables(
+            user=request.user, tenant_id=tenant_id, reservation_id=reservation_id,
+            table_ids=serializer.validated_data["table_ids"],
+        )
+        return Response(ConsoleReservationDetailSerializer(reservation).data)

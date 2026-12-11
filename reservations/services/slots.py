@@ -4,8 +4,10 @@ Slots lie inside the branch's working hours, in the branch's own time zone;
 their spacing, length and horizon come from reservations.services.rules. Two
 limits apply to everything running at the same moment: the guests
 (``branch.max_capacity``) and the number of reservations (``max_concurrent``).
-A branch that set neither takes one reservation at a time, so a booked time
-is taken for everybody else.
+A branch with a floor plan is also booked by table (reservations.services.
+tables): a time needs a free table that suits the party. A branch with no
+floor plan that set neither limit takes one reservation at a time, so a
+booked time is taken for everybody else.
 """
 from __future__ import annotations
 
@@ -18,12 +20,14 @@ from django.utils import timezone
 
 from reservations.models import Reservation, ReservationStatus
 from reservations.services.rules import LIMITS, rules_for
+from reservations.services.tables import TableBook
 
 # A branch that never filled in its working hours.
 DEFAULT_OPEN, DEFAULT_CLOSE = time(12, 0), time(22, 0)
 ACTIVE_STATUSES = (ReservationStatus.PENDING, ReservationStatus.CONFIRMED, ReservationStatus.SEATED)
 LONGEST = timedelta(minutes=LIMITS["duration_minutes"][1])
-# Reservations at once when the branch set no guest capacity and no max_concurrent.
+# Reservations at once when the branch set no guest capacity, no max_concurrent
+# and has no floor plan tables.
 DEFAULT_MAX_CONCURRENT = 1
 
 
@@ -51,7 +55,8 @@ class Occupancy:
     def __init__(self, branch, start: datetime, end: datetime, rules: dict, *, exclude_id=None):
         self.max_guests = branch.max_capacity
         self.max_reservations = rules["max_concurrent"]
-        if self.max_guests is None and self.max_reservations is None:
+        self.tables = TableBook(branch, start, end, exclude_id=exclude_id)
+        if self.max_guests is None and self.max_reservations is None and not self.tables.enabled:
             self.max_reservations = DEFAULT_MAX_CONCURRENT
         qs = Reservation.objects.filter(
             branch=branch, status__in=ACTIVE_STATUSES, reserved_at__lt=end, ends_at__gt=start
@@ -77,7 +82,9 @@ class Occupancy:
         return limit
 
     def fits(self, start: datetime, end: datetime, guests: int) -> bool:
-        return self.free_until(start, end, guests) >= end
+        if self.free_until(start, end, guests) < end:
+            return False
+        return not self.tables.enabled or bool(self.tables.free(start, end, guests))
 
 
 def _opening(day: date_type, hours: dict, zone: ZoneInfo):
@@ -144,4 +151,7 @@ def longest_end(reservation) -> datetime:
     branch = reservation.branch
     limit = reservation.reserved_at + LONGEST
     busy = Occupancy(branch, reservation.reserved_at, limit, rules_for(branch), exclude_id=reservation.id)
-    return busy.free_until(reservation.reserved_at, limit, reservation.party_size)
+    end = busy.free_until(reservation.reserved_at, limit, reservation.party_size)
+    # Its tables must stay free too.
+    held = [t.id for t in reservation.tables.all()]
+    return min(end, busy.tables.free_until(held, reservation.reserved_at, limit)) if held else end
