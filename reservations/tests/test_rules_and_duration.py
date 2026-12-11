@@ -119,9 +119,12 @@ class DurationTests(Base):
         self.assertEqual(self.change(150).status_code, 400)
         self.assertEqual(self.change(120).status_code, 200)
 
-    def test_no_limits_means_always_free(self):
+    def test_no_limits_means_one_at_a_time(self):
         rules.save_branch_rules(self.branch, {}, actor=None)
         self.make(14)
+        self.assertEqual(self.change(600).status_code, 400)
+        self.assertEqual(self.change(60).status_code, 200)
+        rules.save_branch_rules(self.branch, {"max_concurrent": 5}, actor=None)
         self.assertEqual(self.change(600).status_code, 200)
 
     def test_who_and_when(self):

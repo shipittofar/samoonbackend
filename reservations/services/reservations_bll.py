@@ -31,7 +31,14 @@ from notifications.live import push_changes
 from reservations.models import Reservation, ReservationStatus
 from reservations.selectors import ReservationsDataAccessLayer
 from reservations.services.rules import rules_for
-from reservations.services.slots import ACTIVE_STATUSES, available_slots, branch_zone, longest_end
+from reservations.services.slots import (
+    ACTIVE_STATUSES,
+    SlotStatus,
+    available_slots,
+    branch_zone,
+    day_slots,
+    longest_end,
+)
 
 
 CANCELLABLE_STATUSES = {ReservationStatus.PENDING, ReservationStatus.CONFIRMED}
@@ -104,14 +111,19 @@ class ReservationsBusinessLogicLayer:
 
         return self.dal.get_by_id(reservation.id)
 
-    def get_available_slots(self, *, branch_id: UUID, day, party_size: int = 1) -> list[str]:
-        """Bookable local times ("19:30") of one day. Public."""
+    def get_available_slots(self, *, branch_id: UUID, day, party_size: int = 1, detail: bool = False) -> list:
+        """Bookable local times ("19:30") of one day. Public.
+        ``detail``: every time of the day as {"time", "status"} (SlotStatus),
+        so a full or passed time can be shown as taken."""
         branch = self.dal.get_active_branch(branch_id)
         if branch is None:
             raise BranchNotFoundException()
         if not branch.reservations_enabled:
             raise ReservationsDisabledException()
-        return [at.strftime("%H:%M") for at in available_slots(branch, day, party_size=party_size)]
+        slots = day_slots(branch, day, party_size=party_size)
+        if detail:
+            return [{"time": at.strftime("%H:%M"), "status": status} for at, status in slots]
+        return [at.strftime("%H:%M") for at, status in slots if status == SlotStatus.AVAILABLE]
 
     # ── Console ──────────────────────────────────────────────────────────────
 
@@ -134,20 +146,27 @@ class ReservationsBusinessLogicLayer:
         return branches
 
     def list_console_reservations(
-        self, *, user, tenant_id: UUID, branch_id=None, day=None, status: str = "", search: str = ""
+        self, *, user, tenant_id: UUID, branch_id=None, day=None, date_from=None, date_to=None,
+        status: str = "", search: str = "",
     ):
         """(queryset, {status: count}) for the branches ``user`` may view.
-        ``day`` is each branch's local day; counts ignore the status filter."""
+        ``day``, or the days ``date_from``..``date_to`` (both included, either
+        open), are each branch's local days; counts ignore the status filter."""
         branches = self._viewable_branches(user=user, tenant_id=tenant_id, branch_id=branch_id)
         qs = self.dal.list_for_branches([b.id for b in branches])
         if day is not None:
-            on_day = Q()
+            date_from = date_to = day
+        if date_from is not None or date_to is not None:
+            in_range = Q()
             for branch in branches:
                 zone = branch_zone(branch)
-                start = datetime.combine(day, time.min, tzinfo=zone)
-                end = datetime.combine(day + timedelta(days=1), time.min, tzinfo=zone)
-                on_day |= Q(branch_id=branch.id, reserved_at__gte=start, reserved_at__lt=end)
-            qs = qs.filter(on_day)
+                when = Q(branch_id=branch.id)
+                if date_from is not None:
+                    when &= Q(reserved_at__gte=datetime.combine(date_from, time.min, tzinfo=zone))
+                if date_to is not None:
+                    when &= Q(reserved_at__lt=datetime.combine(date_to + timedelta(days=1), time.min, tzinfo=zone))
+                in_range |= when
+            qs = qs.filter(in_range)
         if search:
             qs = qs.filter(
                 Q(guest_name__icontains=search) | Q(guest_phone__icontains=search) | Q(notes__icontains=search)

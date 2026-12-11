@@ -4,6 +4,8 @@ Slots lie inside the branch's working hours, in the branch's own time zone;
 their spacing, length and horizon come from reservations.services.rules. Two
 limits apply to everything running at the same moment: the guests
 (``branch.max_capacity``) and the number of reservations (``max_concurrent``).
+A branch that set neither takes one reservation at a time, so a booked time
+is taken for everybody else.
 """
 from __future__ import annotations
 
@@ -21,6 +23,14 @@ from reservations.services.rules import LIMITS, rules_for
 DEFAULT_OPEN, DEFAULT_CLOSE = time(12, 0), time(22, 0)
 ACTIVE_STATUSES = (ReservationStatus.PENDING, ReservationStatus.CONFIRMED, ReservationStatus.SEATED)
 LONGEST = timedelta(minutes=LIMITS["duration_minutes"][1])
+# Reservations at once when the branch set no guest capacity and no max_concurrent.
+DEFAULT_MAX_CONCURRENT = 1
+
+
+class SlotStatus:
+    AVAILABLE = "available"
+    FULL = "full"  # already booked up for this party
+    PAST = "past"  # too soon to book (before now + lead time)
 
 
 def branch_zone(branch) -> ZoneInfo:
@@ -41,9 +51,8 @@ class Occupancy:
     def __init__(self, branch, start: datetime, end: datetime, rules: dict, *, exclude_id=None):
         self.max_guests = branch.max_capacity
         self.max_reservations = rules["max_concurrent"]
-        self.rows: list[tuple[datetime, datetime, int]] = []
         if self.max_guests is None and self.max_reservations is None:
-            return  # nothing to run out of
+            self.max_reservations = DEFAULT_MAX_CONCURRENT
         qs = Reservation.objects.filter(
             branch=branch, status__in=ACTIVE_STATUSES, reserved_at__lt=end, ends_at__gt=start
         )
@@ -86,11 +95,13 @@ def _opening(day: date_type, hours: dict, zone: ZoneInfo):
     return start, end
 
 
-def available_slots(
+def day_slots(
     branch, day: date_type, *, party_size: int = 1, now=None, rules: dict | None = None, exclude_id=None
-) -> list[datetime]:
-    """Bookable start times on the branch's local ``day``, earliest first.
-    ``exclude_id``: a reservation being moved, which does not block itself."""
+) -> list[tuple[datetime, str]]:
+    """Every start time of the branch's local ``day`` with its SlotStatus,
+    earliest first; empty when the day can't be booked at all (closed, past,
+    too far ahead). ``exclude_id``: a reservation being moved, which does not
+    block itself."""
     now = now or timezone.now()
     rules = rules or rules_for(branch)
     zone = branch_zone(branch)
@@ -104,7 +115,7 @@ def available_slots(
     hours = {row.day: row for row in branch.working_hours.all()}
     day_start = datetime.combine(day, time.min, tzinfo=zone)
     busy = Occupancy(branch, day_start, day_start + timedelta(days=1) + length, rules, exclude_id=exclude_id)
-    slots: set[datetime] = set()
+    slots: dict[datetime, str] = {}
     # Yesterday too: its opening hours may run past midnight into this day.
     for opening_day in (day - timedelta(days=1), day):
         window = _opening(opening_day, hours, zone)
@@ -112,10 +123,20 @@ def available_slots(
             continue
         at, end = window
         while at < end and at + last <= end:
-            if at.date() == day and at >= now + lead and busy.fits(at, at + length, party_size):
-                slots.add(at)
+            if at.date() == day:
+                if at < now + lead:
+                    slots[at] = SlotStatus.PAST
+                elif busy.fits(at, at + length, party_size):
+                    slots[at] = SlotStatus.AVAILABLE
+                else:
+                    slots[at] = SlotStatus.FULL
             at += step
-    return sorted(slots)
+    return sorted(slots.items())
+
+
+def available_slots(branch, day: date_type, **kwargs) -> list[datetime]:
+    """Bookable start times on the branch's local ``day``, earliest first."""
+    return [at for at, status in day_slots(branch, day, **kwargs) if status == SlotStatus.AVAILABLE]
 
 
 def longest_end(reservation) -> datetime:

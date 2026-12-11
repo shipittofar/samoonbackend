@@ -75,7 +75,10 @@ class ReservationCreateView(APIView):
 @extend_schema(
     tags=["Reservations"],
     summary="Available times",
-    description='Bookable local times ("19:30") of a branch on one day. ?branch_id=&date=&guests=',
+    description=(
+        'Bookable local times ("19:30") of a branch on one day. ?branch_id=&date=&guests=. '
+        'With &detail=1, every time of the day as {"time", "status"}: available, full or past.'
+    ),
     parameters=[AvailableSlotsQuerySerializer],
     responses={200: OpenApiTypes.OBJECT},
 )
@@ -92,7 +95,7 @@ class AvailableSlotsView(APIView):
         data = query.validated_data
         return Response(
             ReservationsBusinessLogicLayer().get_available_slots(
-                branch_id=data["branch_id"], day=data["date"], party_size=data["guests"]
+                branch_id=data["branch_id"], day=data["date"], party_size=data["guests"], detail=data["detail"]
             )
         )
 
@@ -106,7 +109,7 @@ class ConsoleReservationPagination(CustomerReservationPagination):
     summary="Console reservations",
     description=(
         "Reservations of the branches the caller may view (owner, or staff with "
-        "reservations.view). ?branch_id=&date=&status=&search=&page="
+        "reservations.view). ?branch_id=&date=|date_from=&date_to=&status=&search=&page="
     ),
     parameters=[ConsoleReservationsQuerySerializer],
     responses={200: ConsoleReservationResponseSerializer(many=True)},
@@ -120,7 +123,7 @@ class ConsoleReservationListView(APIView):
         data = query.validated_data
         qs, counts = ReservationsBusinessLogicLayer().list_console_reservations(
             user=request.user, tenant_id=tenant_id, branch_id=data.get("branch_id"), day=data.get("date"),
-            status=data.get("status", ""), search=data.get("search", "").strip(),
+            date_from=data.get("date_from"), date_to=data.get("date_to"), status=data.get("status", ""), search=data.get("search", "").strip(),
         )
         paginator = ConsoleReservationPagination()
         rows = paginator.paginate_queryset(qs, request, view=self)

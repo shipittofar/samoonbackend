@@ -28,13 +28,24 @@ class AvailableSlotsQuerySerializer(serializers.Serializer):
     branch_id = serializers.UUIDField()
     date = serializers.DateField()
     guests = serializers.IntegerField(min_value=1, required=False, default=1)
+    # 1: every time of the day with its status, not only the free ones.
+    detail = serializers.BooleanField(required=False, default=False)
 
 
 class ConsoleReservationsQuerySerializer(serializers.Serializer):
     branch_id = serializers.UUIDField(required=False)
+    # One day, or a range of days (both ends included; either may be left open).
     date = serializers.DateField(required=False)
+    date_from = serializers.DateField(required=False)
+    date_to = serializers.DateField(required=False)
     status = serializers.ChoiceField(choices=ReservationStatus.choices, required=False)
     search = serializers.CharField(required=False, allow_blank=True, max_length=100)
+
+    def validate(self, attrs):
+        start, end = attrs.get("date_from"), attrs.get("date_to")
+        if start and end and end < start:
+            raise serializers.ValidationError({"date_to": "Must not be before date_from."})
+        return attrs
 
 
 class UpdateReservationStatusRequestSerializer(serializers.Serializer):
