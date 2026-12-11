@@ -125,7 +125,11 @@ def _apply(provider: AIProvider, data: dict, *, creating: bool) -> AIProvider:
         provider.cost_currency = str(data.get("costCurrency") or "").upper()[:10]
     key = data.get("apiKey")
     if key:
-        provider.set_api_key(str(key).strip())
+        key = str(key).strip()
+        if any(ch.isspace() for ch in key) or not key.isascii():
+            errors["apiKey"] = "The key has spaces or unusual characters in it: paste only the key."
+        else:
+            provider.set_api_key(key)
     elif creating:
         errors["apiKey"] = "Required."
     if errors:
@@ -164,6 +168,54 @@ class ProviderView(_Admin):
         return Response(status=204)
 
 
+def _test_image() -> bytes:
+    """A small picture with a word on it: shows whether the model takes images."""
+    import io
+
+    from PIL import Image, ImageDraw
+
+    picture = Image.new("RGB", (240, 80), "white")
+    ImageDraw.Draw(picture).text((20, 30), "MENU TEST 42", fill="black")
+    out = io.BytesIO()
+    picture.save(out, format="PNG")
+    return out.getvalue()
+
+
+TEST_SCHEMA = {
+    "type": "object",
+    "properties": {"ok": {"type": "boolean"}, "text": {"type": "string"}},
+    "required": ["ok", "text"],
+    "additionalProperties": False,
+}
+
+
+class ProviderTestView(_Admin):
+    """One small real request (a picture + JSON answer), the way menu scans call it."""
+
+    def post(self, request, provider_id):
+        import time
+
+        from ai.engines import ImageInput
+        from ai.secrets import SecretUnreadable
+
+        provider = get_object_or_404(AIProvider, id=provider_id)
+        started = time.monotonic()
+        try:
+            result = get_engine(provider).extract(
+                images=[ImageInput(data=_test_image(), media_type="image/png")],
+                instructions="This is a connection test. Read the text in the picture.",
+                schema=TEST_SCHEMA, max_output_tokens=2000,
+                text='Answer with {"ok": true, "text": "<the text in the picture>"}.',
+            )
+        except SecretUnreadable as exc:
+            return Response({"ok": False, "code": "provider_auth", "message": str(exc)})
+        except EngineError as exc:
+            return Response({"ok": False, "code": exc.code, "message": exc.message[:500],
+                             "seconds": round(time.monotonic() - started, 1)})
+        return Response({"ok": True, "model": result.model, "answer": result.data,
+                         "seconds": round(time.monotonic() - started, 1)})
+
+
 class ProvidersForCountryView(_Admin):
     def get(self, request):
         from ai.router import providers_for
@@ -176,4 +228,5 @@ urlpatterns = [
     path("admin/providers/", ProvidersView.as_view(), name="providers"),
     path("admin/providers/for-country/", ProvidersForCountryView.as_view(), name="providers-for-country"),
     path("admin/providers/<uuid:provider_id>/", ProviderView.as_view(), name="provider"),
+    path("admin/providers/<uuid:provider_id>/test/", ProviderTestView.as_view(), name="provider-test"),
 ]

@@ -24,6 +24,49 @@ from ai.models import GAPGPT_BASE_URL, GAPGPT_TRANSCRIBE_MODEL
 _http = urllib3.PoolManager()
 
 
+def _error_text(data: bytes) -> str:
+    """The provider's own error message (what a superuser needs to fix it)."""
+    try:
+        payload = json.loads(data)
+        error = payload.get("error") if isinstance(payload, dict) else None
+        if isinstance(error, dict) and error.get("message"):
+            return str(error["message"])[:300]
+        if isinstance(error, str):
+            return error[:300]
+        if isinstance(payload, dict) and payload.get("message"):
+            return str(payload["message"])[:300]
+    except (ValueError, TypeError):
+        pass
+    return data[:300].decode("utf-8", "replace")
+
+
+def _adjust(body: dict, data: bytes, schema: dict) -> dict | None:
+    """A changed request after a 400 that names one of the known differences, else None."""
+    text = _error_text(data).lower()
+    body = dict(body)
+    if "max_tokens" in body and "max_tokens" in text and ("max_completion_tokens" in text or "unsupported" in text
+                                                         or "not supported" in text):
+        body["max_completion_tokens"] = body.pop("max_tokens")
+        return body
+    if "max_completion_tokens" in body and "max_completion_tokens" in text and (
+            "unsupported" in text or "not supported" in text or "unrecognized" in text or "unknown" in text):
+        body["max_tokens"] = body.pop("max_completion_tokens")
+        return body
+    field = "max_tokens" if "max_tokens" in body else "max_completion_tokens"
+    if "token" in text and any(w in text for w in ("too large", "maximum", "at most", "exceeds", "max_tokens is too")):
+        if body.get(field, 0) > 8192:
+            body[field] = 8192
+            return body
+    if "response_format" in body and any(w in text for w in ("response_format", "json_schema", "json_object", "json mode")):
+        body.pop("response_format")
+        messages = [dict(m) for m in body["messages"]]
+        if "JSON schema" not in messages[0]["content"]:
+            messages[0]["content"] += "\n\nAnswer with one JSON object that matches this JSON schema:\n" + json.dumps(schema)
+        body["messages"] = messages
+        return body
+    return None
+
+
 class OpenAICompatibleEngine(Engine):
     # Defaults a subclass (a known service such as GapGPT) may preset.
     default_base_url = ""
@@ -38,6 +81,17 @@ class OpenAICompatibleEngine(Engine):
 
     def can_transcribe(self) -> bool:
         return bool(str(self.options.get("transcribe_model") or "").strip() and self.base_url())
+
+    def _post(self, url: str, body: dict):
+        try:
+            return _http.request(
+                "POST", url, body=json.dumps(body).encode(),
+                headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.provider.api_key()}"},
+                timeout=urllib3.Timeout(connect=10, read=float(self.provider.timeout_seconds)),
+                retries=urllib3.Retry(total=1, status_forcelist=(502, 503, 504), allowed_methods=None),
+            )
+        except urllib3.exceptions.HTTPError as exc:
+            raise EngineError("provider_unreachable", str(exc)) from exc
 
     def transcribe(self, *, audio: bytes, media_type: str, filename: str, language: str = "") -> Transcript:
         model = str(self.options.get("transcribe_model") or "").strip()
@@ -60,11 +114,11 @@ class OpenAICompatibleEngine(Engine):
         except urllib3.exceptions.HTTPError as exc:
             raise EngineError("provider_unreachable", str(exc)) from exc
         if response.status in (401, 403):
-            raise EngineError("provider_auth", f"HTTP {response.status}")
+            raise EngineError("provider_auth", f"HTTP {response.status}: {_error_text(response.data)}")
         if response.status == 429:
-            raise EngineError("provider_rate_limited", "HTTP 429")
+            raise EngineError("provider_rate_limited", f"HTTP 429: {_error_text(response.data)}")
         if response.status >= 400:
-            raise EngineError("provider_error", f"HTTP {response.status}: {response.data[:300]!r}")
+            raise EngineError("provider_error", f"HTTP {response.status}: {_error_text(response.data)}")
         try:
             payload = json.loads(response.data)
             text = str(payload.get("text") or "").strip()
@@ -108,23 +162,23 @@ class OpenAICompatibleEngine(Engine):
         elif mode == "object":
             body["response_format"] = {"type": "json_object"}
 
-        try:
-            response = _http.request(
-                "POST", f"{base_url}/chat/completions",
-                body=json.dumps(body).encode(),
-                headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.provider.api_key()}"},
-                timeout=urllib3.Timeout(connect=10, read=float(self.provider.timeout_seconds)),
-                retries=urllib3.Retry(total=1, status_forcelist=(502, 503, 504), allowed_methods=None),
-            )
-        except urllib3.exceptions.HTTPError as exc:
-            raise EngineError("provider_unreachable", str(exc)) from exc
-
+        # Models behind one API differ in what they accept (newer OpenAI models
+        # want max_completion_tokens, some refuse response_format or a large
+        # token limit). On a 400 that names the problem, adjust and ask again.
+        for _ in range(4):
+            response = self._post(f"{base_url}/chat/completions", body)
+            if response.status != 400:
+                break
+            adjusted = _adjust(body, response.data, schema)
+            if adjusted is None:
+                break
+            body = adjusted
         if response.status in (401, 403):
-            raise EngineError("provider_auth", f"HTTP {response.status}")
+            raise EngineError("provider_auth", f"HTTP {response.status}: {_error_text(response.data)}")
         if response.status == 429:
-            raise EngineError("provider_rate_limited", "HTTP 429")
+            raise EngineError("provider_rate_limited", f"HTTP 429: {_error_text(response.data)}")
         if response.status >= 400:
-            raise EngineError("provider_error", f"HTTP {response.status}: {response.data[:300]!r}")
+            raise EngineError("provider_error", f"HTTP {response.status}: {_error_text(response.data)}")
         try:
             payload = json.loads(response.data)
             choice = payload["choices"][0]

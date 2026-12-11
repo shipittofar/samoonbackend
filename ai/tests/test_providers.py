@@ -114,3 +114,78 @@ class GapGPTTests(TestCase):
         moved = client.patch(f"/api/ai/admin/providers/{res.json()['id']}/",
                              {"baseUrl": "https://api.gapapi.com/v1"}, format="json")
         self.assertEqual(moved.status_code, 200, moved.content)
+
+
+class AdaptiveRequestTests(TestCase):
+    """A 400 that names a known difference is fixed and asked again."""
+
+    def _provider(self):
+        provider = AIProvider(name="GapGPT", kind="gapgpt", model="gpt-6-luna", countries=["*"])
+        provider.set_api_key("gap-key-1234")
+        provider.save()
+        return provider
+
+    @staticmethod
+    def _answer(status, payload):
+        import json
+        from unittest import mock
+
+        return mock.Mock(status=status, data=json.dumps(payload).encode())
+
+    def test_switches_to_max_completion_tokens_then_drops_response_format(self):
+        import json
+        from unittest import mock
+
+        from ai.engines import get_engine, openai_compatible
+
+        replies = [
+            self._answer(400, {"error": {"message": "Unsupported parameter: 'max_tokens' is not supported with this "
+                                                    "model. Use 'max_completion_tokens' instead."}}),
+            self._answer(400, {"error": {"message": "Invalid parameter: 'response_format' of type 'json_object'."}}),
+            self._answer(200, {"choices": [{"finish_reason": "stop", "message": {"content": '{"items": []}'}}]}),
+        ]
+        with mock.patch.object(openai_compatible._http, "request", side_effect=replies) as request:
+            result = get_engine(self._provider()).extract(images=[], instructions="Read.", schema={"type": "object"})
+        bodies = [json.loads(c.kwargs["body"]) for c in request.call_args_list]
+        self.assertIn("max_tokens", bodies[0])
+        self.assertIn("max_completion_tokens", bodies[1])
+        self.assertNotIn("response_format", bodies[2])
+        self.assertIn("JSON schema", bodies[2]["messages"][0]["content"])
+        self.assertEqual(result.data, {"items": []})
+
+    def test_bad_key_reports_the_providers_message(self):
+        from unittest import mock
+
+        from ai.engines import EngineError, get_engine, openai_compatible
+
+        reply = self._answer(401, {"error": {"message": "Invalid API key provided."}})
+        with mock.patch.object(openai_compatible._http, "request", return_value=reply):
+            with self.assertRaises(EngineError) as caught:
+                get_engine(self._provider()).extract(images=[], instructions="Read.", schema={"type": "object"})
+        self.assertEqual(caught.exception.code, "provider_auth")
+        self.assertIn("Invalid API key", caught.exception.message)
+
+    def test_superuser_can_test_a_provider(self):
+        from unittest import mock
+
+        from ai.engines import openai_compatible
+
+        admin = make_user(suffix="tester")
+        admin.is_superuser = True
+        admin.is_staff = True
+        admin.save()
+        client = APIClient()
+        client.force_authenticate(admin)
+        provider = self._provider()
+        ok = self._answer(200, {"model": "gpt-6-luna", "choices": [
+            {"finish_reason": "stop", "message": {"content": '{"ok": true, "text": "MENU TEST 42"}'}}]})
+        with mock.patch.object(openai_compatible._http, "request", return_value=ok):
+            res = client.post(f"/api/ai/admin/providers/{provider.id}/test/")
+        self.assertEqual(res.status_code, 200, res.content)
+        self.assertEqual((res.json()["ok"], res.json()["answer"]["text"]), (True, "MENU TEST 42"))
+        bad = self._answer(401, {"error": {"message": "Invalid API key provided."}})
+        with mock.patch.object(openai_compatible._http, "request", return_value=bad):
+            res = client.post(f"/api/ai/admin/providers/{provider.id}/test/")
+        self.assertEqual((res.json()["ok"], res.json()["code"]), (False, "provider_auth"))
+        spaced = client.patch(f"/api/ai/admin/providers/{provider.id}/", {"apiKey": "sk-abc def"}, format="json")
+        self.assertEqual(spaced.status_code, 400)
