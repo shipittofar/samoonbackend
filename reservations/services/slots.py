@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 from django.conf import settings
 from django.utils import timezone
 
+from core.utils.timezones import branch_zone as _branch_zone
 from reservations.models import Reservation, ReservationStatus
 from reservations.services.rules import LIMITS, rules_for
 from reservations.services.tables import TableBook
@@ -37,16 +38,9 @@ class SlotStatus:
     PAST = "past"  # too soon to book (before now + lead time)
 
 
-def branch_zone(branch) -> ZoneInfo:
-    """The branch's time zone. "UTC" is the untouched model default, not a
-    place, so it means the platform's BUSINESS_TIME_ZONE."""
-    name = (getattr(branch, "time_zone", "") or "").strip()
-    if name and name != "UTC":
-        try:
-            return ZoneInfo(name)
-        except (KeyError, ValueError, OSError):
-            pass
-    return ZoneInfo(settings.BUSINESS_TIME_ZONE)
+# The branch's time zone ("UTC" or missing means BUSINESS_TIME_ZONE); one
+# rule for the whole backend, kept importable from here.
+branch_zone = _branch_zone
 
 
 class Occupancy:

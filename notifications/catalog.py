@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 
+from core.utils.timezones import localize_when
+
 LANGUAGES = ("fa", "en", "ar")
 DEFAULT_LANGUAGE = "fa"
 
@@ -519,6 +521,11 @@ TYPES: dict[str, NotificationType] = {
 }
 
 
+# Data keys that hold a branch's wall-clock time ("2026-12-11 19:30" or
+# "19:30"): written in the reader's calendar and digits when rendered.
+TIME_KEYS = ("when", "previous", "until", "time", "leave", "arrive")
+
+
 class _SafeDict(dict):
     def __missing__(self, key):
         return ""
@@ -555,6 +562,9 @@ def render(type_: str, data: dict, language: str) -> tuple[str, str]:
     status = (data or {}).get("status")
     if status:
         values["status_label"] = ORDER_STATUS.get(lang, {}).get(status, status)
+    for key in TIME_KEYS:
+        if isinstance(values.get(key), str):
+            values[key] = localize_when(values[key], lang)
     title = spec.title.get(lang) or spec.title["en"]
     message = (spec.message.get(lang) or spec.message["en"]).format_map(values)
     return title, " ".join(message.split())
