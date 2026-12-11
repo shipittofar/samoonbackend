@@ -175,6 +175,7 @@ INSTALLED_APPS = [
     'orders.apps.OrdersConfig',
     'reservations.apps.ReservationsConfig',
     'appointments.apps.AppointmentsConfig',
+    'floorplans.apps.FloorplansConfig',
     'loyalty.apps.LoyaltyConfig',
     'day_route.apps.DayRouteConfig',
     'access.apps.AccessConfig',

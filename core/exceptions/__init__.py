@@ -13,3 +13,4 @@ from .uploads import *
 from .appointments import *
 
 from .loyalty import *
+from .floorplans import *

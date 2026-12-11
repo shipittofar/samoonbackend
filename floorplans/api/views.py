@@ -1,0 +1,124 @@
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
+from rest_framework import permissions
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from core.exceptions import BranchNotFoundException, ReservationsDisabledException
+from floorplans.api.serializers import CopyIn, LayoutIn, PublicQuery
+from floorplans.models import FixtureKind, FloorPlan, TableKind, TableShape, TableTag
+from floorplans.services import access
+from floorplans.services.layout import LIMITS, copy_layout, plan_of, save_layout, serialize, summary, tables_for_party
+from reservations.selectors import ReservationsDataAccessLayer
+
+CHOICES = {
+    "table_kinds": TableKind.values,
+    "table_shapes": TableShape.values,
+    "table_tags": TableTag.values,
+    "fixture_kinds": FixtureKind.values,
+}
+
+
+def _console_out(plan, *, editable: bool) -> dict:
+    return {**serialize(plan), "can_edit": editable, "limits": LIMITS, "choices": CHOICES}
+
+
+class ConsoleBranchesView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        tags=["Floor plans - Console"], summary="Floor plans of the business's branches",
+        description="One row per branch the caller may view: whether it has a layout and its size, "
+                    "e.g. to choose where to copy a layout.",
+        responses={200: OpenApiTypes.OBJECT},
+    )
+    def get(self, request, tenant_id):
+        rows = []
+        for branch in access.viewable_branches(user=request.user, tenant_id=tenant_id):
+            rows.append({
+                "branch_id": branch.id,
+                "branch_name": branch.name,
+                "can_edit": access.can_edit(user=request.user, tenant_id=tenant_id, branch_id=branch.id),
+                **summary(FloorPlan.objects.filter(branch=branch).first()),
+            })
+        return Response(rows)
+
+
+class ConsoleLayoutView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(tags=["Floor plans - Console"], summary="A branch's floor plan", responses={200: OpenApiTypes.OBJECT})
+    def get(self, request, tenant_id, branch_id):
+        branch = access.branch_for(user=request.user, tenant_id=tenant_id, branch_id=branch_id, edit=False)
+        editable = access.can_edit(user=request.user, tenant_id=tenant_id, branch_id=branch.id)
+        return Response(_console_out(plan_of(branch), editable=editable))
+
+    @extend_schema(
+        tags=["Floor plans - Console"], summary="Save a branch's floor plan",
+        description="The whole layout. Rows keep their ids; rows left out are removed. "
+                    "`version` must be the one the edit started from (409 when someone saved meanwhile).",
+        request=LayoutIn, responses={200: OpenApiTypes.OBJECT},
+    )
+    def put(self, request, tenant_id, branch_id):
+        branch = access.branch_for(user=request.user, tenant_id=tenant_id, branch_id=branch_id, edit=True)
+        body = LayoutIn(data=request.data)
+        body.is_valid(raise_exception=True)
+        plan = save_layout(branch, body.validated_data["floors"], version=body.validated_data["version"], actor=request.user)
+        return Response(_console_out(plan, editable=True))
+
+
+class ConsoleCopyView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        tags=["Floor plans - Console"], summary="Copy a branch's floor plan to other branches",
+        description="All or none. A branch that already has a layout is replaced only with `replace: true` "
+                    "(else 409 floor_plan_exists, listing them).",
+        request=CopyIn, responses={200: OpenApiTypes.OBJECT},
+    )
+    def post(self, request, tenant_id, branch_id):
+        source = access.branch_for(user=request.user, tenant_id=tenant_id, branch_id=branch_id, edit=False)
+        body = CopyIn(data=request.data)
+        body.is_valid(raise_exception=True)
+        targets = [
+            access.branch_for(user=request.user, tenant_id=tenant_id, branch_id=target_id, edit=True)
+            for target_id in dict.fromkeys(body.validated_data["branch_ids"])
+            if target_id != source.id
+        ]
+        plans = copy_layout(source=source, targets=targets, replace=body.validated_data["replace"], actor=request.user)
+        return Response({"copied": [{"branch_id": p.branch_id, **summary(p)} for p in plans]})
+
+
+class PublicLayoutView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def perform_authentication(self, request):
+        # Public, and never looks at the user: an expired token must not turn it into a 401.
+        return
+
+    @extend_schema(
+        tags=["Floor plans"], summary="A branch's floor plan for guests",
+        description="With ?guests=, each table says whether it suits that many guests, and "
+                    "`suggested_table_ids` lists the suitable bookable ones, best first.",
+        parameters=[PublicQuery], responses={200: OpenApiTypes.OBJECT},
+    )
+    def get(self, request, branch_id):
+        query = PublicQuery(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        branch = ReservationsDataAccessLayer.get_active_branch(branch_id)
+        if branch is None:
+            raise BranchNotFoundException()
+        if not branch.reservations_enabled:
+            raise ReservationsDisabledException()
+        plan = plan_of(branch)
+        out = serialize(plan)
+        out.pop("copied_from")
+        guests = query.validated_data.get("guests")
+        if guests is not None:
+            suggested = [t.id for t in tables_for_party(plan, guests)]
+            fitting = set(suggested)
+            for floor in out["floors"]:
+                for table in floor["tables"]:
+                    table["fits"] = table["id"] in fitting
+            out["suggested_table_ids"] = suggested
+        return Response(out)
