@@ -16,6 +16,8 @@ from tenants.selectors import TenantDataAccessLayer
 from accounts.models import User
 
 DISCOVER_URL = "/api/public/discover/"
+# Branches here sit on UTC+0 all year (Africa/Abidjan): a branch zone of
+# "UTC" means "not set" and is read as the platform zone, like bookings.
 MONDAY_OPEN = datetime(2026, 7, 27, 12, 0, tzinfo=ZoneInfo("UTC"))
 MONDAY_CLOSED = datetime(2026, 7, 27, 6, 0, tzinfo=ZoneInfo("UTC"))
 
@@ -489,7 +491,7 @@ class PublicDiscoverListTests(TestCase):
     def test_open_now_returns_true_during_open_window(self, mock_now):
         mock_now.return_value = MONDAY_OPEN
         tenant = make_tenant()
-        branch = make_branch(tenant, time_zone="UTC")
+        branch = make_branch(tenant, time_zone="Africa/Abidjan")
         add_working_hours(branch, monday=(time(9, 0), time(22, 0), False))
 
         response = self.client.get(DISCOVER_URL)
@@ -502,7 +504,7 @@ class PublicDiscoverListTests(TestCase):
     def test_open_now_returns_false_when_closed(self, mock_now):
         mock_now.return_value = MONDAY_CLOSED
         tenant = make_tenant()
-        branch = make_branch(tenant, time_zone="UTC")
+        branch = make_branch(tenant, time_zone="Africa/Abidjan")
         add_working_hours(branch, monday=(time(9, 0), time(22, 0), False))
 
         response = self.client.get(DISCOVER_URL)
@@ -514,7 +516,7 @@ class PublicDiscoverListTests(TestCase):
     def test_today_hours_returns_current_day_schedule(self, mock_now):
         mock_now.return_value = MONDAY_OPEN
         tenant = make_tenant()
-        branch = make_branch(tenant, time_zone="UTC")
+        branch = make_branch(tenant, time_zone="Africa/Abidjan")
         add_working_hours(branch, monday=(time(10, 30), time(18, 45), False))
 
         response = self.client.get(DISCOVER_URL)
@@ -549,7 +551,7 @@ class PublicDiscoverListTests(TestCase):
         mock_now.return_value = MONDAY_CLOSED
         tenant = make_tenant()
         plant_settings(tenant, {"marketplace": {"openNow": True}})
-        branch = make_branch(tenant, time_zone="UTC")
+        branch = make_branch(tenant, time_zone="Africa/Abidjan")
         add_working_hours(branch, monday=(time(9, 0), time(22, 0), False))
 
         response = self.client.get(DISCOVER_URL)

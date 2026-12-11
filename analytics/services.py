@@ -29,6 +29,7 @@ from rest_framework.exceptions import NotFound, PermissionDenied, ValidationErro
 from access.authorization.console_workspace import user_has_console_permissions, user_is_tenant_owner
 from analytics import stats
 from analytics.models import BranchDayStats, ItemDayStats
+from core.utils.timezones import branch_zone_name, business_zone
 from menu.models import MenuItem
 from orders.models import Order, OrderItem, OrderStatus
 from reservations.models import Reservation
@@ -51,10 +52,8 @@ class Scope:
         self.start = start
         self.end = end
         self.prev_start = start - (end - start)
-        try:
-            self.tz = ZoneInfo(next((b.time_zone for b in branches if b.time_zone), "UTC"))
-        except (ZoneInfoNotFoundError, ValueError):
-            self.tz = ZoneInfo("UTC")
+        # The first branch's zone (or the platform's) — the zone daily stats use.
+        self.tz = ZoneInfo(branch_zone_name(branches[0])) if branches else business_zone()
 
     @property
     def currency(self) -> str:

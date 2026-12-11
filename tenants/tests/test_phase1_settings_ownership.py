@@ -315,7 +315,7 @@ class DiscoverComputedOwnershipTests(TestCase):
             name="Real",
             slug="real-slug",
             is_default=True,
-            time_zone="UTC",
+            time_zone="Africa/Abidjan",
             cuisines=["Italian"],
             amenities=["WiFi"],
         )

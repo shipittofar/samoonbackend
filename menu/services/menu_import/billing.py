@@ -26,6 +26,8 @@ from django.db.models import Q, Sum
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from core.utils.timezones import branch_zone
+
 from menu.models.menu_import import OPEN_STATUSES, PLATFORM_FAILURE_CODES, MenuImport, MenuImportStatus
 
 SETTINGS_KEY = "menu_scan"
@@ -162,11 +164,7 @@ def branch_currency(branch) -> str:
 # ── Allowances ───────────────────────────────────────────────────────────────
 
 def _day_start(branch) -> datetime:
-    zone_name = getattr(branch, "time_zone", "") or getattr(branch.tenant, "time_zone", "") or "UTC"
-    try:
-        zone = ZoneInfo(zone_name)
-    except Exception:  # noqa: BLE001 — an unknown zone falls back to UTC
-        zone = ZoneInfo("UTC")
+    zone = branch_zone(branch)
     today = timezone.now().astimezone(zone).date()
     return datetime.combine(today, time.min, tzinfo=zone)
 

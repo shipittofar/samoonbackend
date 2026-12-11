@@ -294,7 +294,10 @@ def _clean(data: dict) -> dict:
             visit_date = date.fromisoformat(str(visit_date)[:10])
         except ValueError:
             raise ValidationError({"visitDate": "Use a date like 2026-12-04."})
-        if visit_date > timezone.localdate():
+        # Today on the platform's clock (Tehran), not the server's UTC day.
+        from core.utils.timezones import business_zone
+
+        if visit_date > timezone.localdate(timezone=business_zone()):
             raise ValidationError({"visitDate": "The visit cannot be in the future."})
     language = str(data.get("language") or "")[:8]
     return {"rating": rating, "comment": comment, "title": title, "visit_type": visit_type,

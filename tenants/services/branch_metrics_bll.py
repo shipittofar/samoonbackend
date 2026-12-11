@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 from django.utils import timezone as django_timezone
 
 from core.exceptions import BranchNotFoundException
+from core.utils.timezones import branch_zone_name
 from tenants.selectors.branch_metrics_dal import BranchMetricsDataAccessLayer
 
 VALID_PERIODS = frozenset({"day", "week", "month", "all"})
@@ -30,7 +31,7 @@ class BranchMetricsBusinessLogicLayer:
         if branch is None:
             raise BranchNotFoundException()
 
-        period_start = self._period_start(branch.time_zone or "UTC", resolved_period)
+        period_start = self._period_start(branch_zone_name(branch), resolved_period)
 
         order_metrics = self.dal.compute_order_metrics(
             branch_id=branch_id,

@@ -18,6 +18,7 @@ from django.db.models.functions import TruncDate
 from django.utils import timezone
 
 from analytics.models import BranchDayStats, ItemDayStats
+from core.utils.timezones import branch_zone_name
 from orders.models import Order, OrderItem, OrderStatus
 from tenants.models import Branch
 
@@ -26,13 +27,9 @@ LIVE_DAYS = 2
 
 
 def zone_name(branch: Branch) -> str:
-    """The time zone the branch's days are counted in ("UTC" when unset or unknown)."""
-    name = branch.time_zone or "UTC"
-    try:
-        ZoneInfo(name)
-    except (ZoneInfoNotFoundError, ValueError):
-        return "UTC"
-    return name
+    """The time zone the branch's days are counted in: its own, or the
+    platform's when it has none (the same rule as for bookings)."""
+    return branch_zone_name(branch)
 
 
 def local_today(tz) -> date:

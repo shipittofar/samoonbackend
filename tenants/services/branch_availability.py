@@ -5,6 +5,8 @@ from zoneinfo import ZoneInfo
 
 from django.utils import timezone as django_timezone
 
+from core.utils.timezones import branch_zone
+
 
 def _resolve_now(now: datetime | None) -> datetime:
     if now is not None:
@@ -15,10 +17,8 @@ def _resolve_now(now: datetime | None) -> datetime:
 
 
 def _branch_timezone(branch) -> ZoneInfo:
-    try:
-        return ZoneInfo(getattr(branch, "time_zone", None) or "UTC")
-    except Exception:
-        return ZoneInfo("UTC")
+    # "UTC" or no zone means the platform's zone, as for bookings.
+    return branch_zone(branch)
 
 
 def _iter_working_hours(branch):
