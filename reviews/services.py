@@ -350,8 +350,11 @@ def set_photos(*, review: Review, user, asset_ids) -> None:
     if not isinstance(asset_ids, (list, tuple)):
         raise ValidationError({"photoAssetIds": "Send a list of uploaded photos."})
     ids = list(dict.fromkeys(str(i) for i in asset_ids))
-    if len(ids) > MAX_PHOTOS:
-        raise ValidationError({"photoAssetIds": f"At most {MAX_PHOTOS} photos."})
+    from platform_settings.services.storage_settings import review_max_photos
+
+    max_photos = review_max_photos()
+    if len(ids) > max_photos:
+        raise ValidationError({"photoAssetIds": f"At most {max_photos} photos."})
     current = {str(p.asset_id): p for p in review.photos.select_related("asset") if p.asset_id}
     for order, asset_id in enumerate(ids):
         if asset_id in current:

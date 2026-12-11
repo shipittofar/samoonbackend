@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 from access.authorization import RequirePermission
 from superadmin.api.permissions import IsPlatformSuperuser
 from tenants.models import Tenant
-from platform_settings.services import homepage_hero, platform_config, site_footer
+from platform_settings.services import homepage_hero, platform_config, site_footer, storage_settings
 
 
 @extend_schema(tags=["Platform - Homepage"])
@@ -147,3 +147,57 @@ class SiteFooterView(_PublicReadMixin, APIView):
     def delete(self, request):
         site_footer.reset_footer()
         return Response({"footer": None, "stats": site_footer.live_stats()})
+
+@extend_schema(tags=["Platform - Storage"])
+class UploadPoliciesView(_PublicReadMixin, APIView):
+    """GET (public): the upload rules in use per purpose (size, file types,
+    picture size) and the review photo limit, so the browser can check a file
+    before sending it. The server checks every upload again."""
+
+    def get(self, request):
+        response = Response(storage_settings.policies())
+        response["Cache-Control"] = "public, max-age=60"
+        return response
+
+
+@extend_schema(tags=["Platform - Storage"])
+class StorageSettingsView(APIView):
+    """Upload and object-storage settings (platform superusers only).
+
+    GET: saved settings, the connection in use, defaults, and whether the
+    storage keys are set in the server .env (never the keys themselves).
+    PUT: ``{"settings": {...}, "reason": "", "force": false}`` replaces them;
+    a new bucket/endpoint/region must pass a connection test unless forced.
+    DELETE: back to the built-in defaults.
+    """
+
+    permission_classes = [IsPlatformSuperuser]
+
+    def get(self, request):
+        response = Response(storage_settings.admin_view())
+        response["Cache-Control"] = "no-store"
+        return response
+
+    def put(self, request):
+        storage_settings.save(user=request.user, data=request.data)
+        return Response(storage_settings.admin_view())
+
+    def delete(self, request):
+        storage_settings.reset(user=request.user)
+        return Response(storage_settings.admin_view())
+
+
+@extend_schema(tags=["Platform - Storage"])
+class StorageConnectionTestView(APIView):
+    """POST (superusers): try a connection with the server .env keys.
+    Body: optional ``{"connection": {endpointUrl, bucketName, region}}`` to
+    test before saving; empty = the connection in use."""
+
+    permission_classes = [IsPlatformSuperuser]
+
+    def post(self, request):
+        raw = (request.data or {}).get("connection") if isinstance(request.data, dict) else None
+        conn = storage_settings.connection()
+        if raw:
+            conn.update({k: v for k, v in storage_settings._connection(raw).items() if v})
+        return Response(storage_settings.check_connection(conn))

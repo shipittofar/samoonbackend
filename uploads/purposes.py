@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 
 IMAGE_MIME_TYPES = frozenset({
@@ -197,10 +197,48 @@ PURPOSE_REGISTRY: dict[str, PurposePolicy] = {
 }
 
 
+BASE_PURPOSE_REGISTRY = PURPOSE_REGISTRY
+
+# MIME type -> extensions, for narrowing a picture purpose's allowed types.
+_TYPE_EXTENSIONS = {
+    "image/jpeg": ("jpg", "jpeg"),
+    "image/png": ("png",),
+    "image/webp": ("webp",),
+    "image/gif": ("gif",),
+}
+
+
+def _with_overrides(policy: PurposePolicy) -> PurposePolicy:
+    """Apply the superuser's upload settings (platform_settings
+    storage_settings) to a built-in policy. Types can only be narrowed."""
+    from platform_settings.services import storage_settings
+
+    rules = storage_settings.purpose_overrides(policy.purpose)
+    if not rules:
+        return policy
+    changes = {}
+    max_mb = rules.get("maxMb")
+    if isinstance(max_mb, int) and max_mb > 0:
+        changes["max_bytes"] = max_mb * 1024 * 1024
+    types = rules.get("types")
+    if policy.require_image and isinstance(types, list) and types:
+        mimes = frozenset(t for t in types if t in policy.allowed_mime_types)
+        if mimes:
+            changes["allowed_mime_types"] = mimes
+            changes["allowed_extensions"] = frozenset(
+                ext for mime in mimes for ext in _TYPE_EXTENSIONS.get(mime, ())
+                if ext in policy.allowed_extensions
+            )
+    dimension = rules.get("maxDimension")
+    if policy.require_image and isinstance(dimension, int) and dimension > 0:
+        changes["max_dimension"] = dimension
+    return replace(policy, **changes) if changes else policy
+
+
 def get_purpose(purpose: str) -> PurposePolicy:
     policy = PURPOSE_REGISTRY.get(purpose)
     if policy is None:
         from core.exceptions.uploads import UploadValidationException
 
         raise UploadValidationException(f"Unknown upload purpose: {purpose}")
-    return policy
+    return _with_overrides(policy)

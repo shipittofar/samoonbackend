@@ -8,7 +8,7 @@ from django.core.files.base import ContentFile
 
 from uploads.keys import variant_storage_key
 from uploads.object_store import open_object, save_bytes
-from uploads.purposes import MEDIUM_MAX, THUMBNAIL_MAX, WEBP_QUALITY, get_purpose
+from uploads.purposes import MEDIUM_MAX, THUMBNAIL_MAX, get_purpose
 
 logger = logging.getLogger(__name__)
 
@@ -55,7 +55,9 @@ def _to_webp_bytes(img: Image.Image, *, max_dimension: int) -> bytes:
     clone = img.copy()
     clone.thumbnail((max_dimension, max_dimension), Image.LANCZOS)
     buffer = io.BytesIO()
-    clone.save(buffer, format="WEBP", quality=WEBP_QUALITY)
+    from platform_settings.services.storage_settings import webp_quality
+
+    clone.save(buffer, format="WEBP", quality=webp_quality())
     return buffer.getvalue()
 
 

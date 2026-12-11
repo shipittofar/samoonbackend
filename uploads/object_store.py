@@ -18,8 +18,11 @@ _PUBLIC_READ_ACL = "public-read"
 
 
 def _s3_client():
-    bucket = getattr(settings, "AWS_STORAGE_BUCKET_NAME", None)
-    endpoint = getattr(settings, "AWS_S3_ENDPOINT_URL", None)
+    from platform_settings.services.storage_settings import connection
+
+    conn = connection()
+    bucket = conn["bucketName"]
+    endpoint = conn["endpointUrl"] or None
     access_key = getattr(settings, "AWS_ACCESS_KEY_ID", None)
     secret = getattr(settings, "AWS_SECRET_ACCESS_KEY", None)
     if not bucket or not access_key or not secret:
@@ -30,7 +33,7 @@ def _s3_client():
         "endpoint_url": endpoint,
         "aws_access_key_id": access_key,
         "aws_secret_access_key": secret,
-        "region_name": getattr(settings, "AWS_S3_REGION_NAME", "default"),
+        "region_name": conn["region"] or "default",
     }
     if client_config is not None:
         kwargs["config"] = client_config
