@@ -29,7 +29,13 @@ def main() -> int:
     parser.add_argument(
         "--endpoint",
         default=os.getenv("ARVAN_S3_REGIONAL_ENDPOINT", "https://s3.ir-thr-at1.arvanstorage.ir"),
-        help="Regional S3 endpoint for bucket APIs (default: Tehran Arvan).",
+        help="Regional S3 endpoint for bucket APIs (default: Tehran Arvan), "
+        "e.g. https://hot.ir-central1.arvanstorage.ir for a bucket at stsamoon.hot.ir-central1.arvanstorage.ir.",
+    )
+    parser.add_argument(
+        "--bucket",
+        default="",
+        help="Bucket name (default: the one in use, as set in the console or .env).",
     )
     args = parser.parse_args()
 
@@ -47,7 +53,9 @@ def main() -> int:
     from botocore.config import Config
     from django.conf import settings
 
-    bucket = settings.AWS_STORAGE_BUCKET_NAME
+    from platform_settings.services.storage_settings import connection
+
+    bucket = args.bucket or connection()["bucketName"]
     from platform_settings.services.storage_secrets import credentials
 
     access_key, secret_key = credentials()  # console keys, else .env
