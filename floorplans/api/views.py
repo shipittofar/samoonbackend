@@ -9,6 +9,7 @@ from floorplans.api.serializers import CopyIn, LayoutIn, PublicQuery
 from floorplans.models import FixtureKind, FloorPlan, TableKind, TableShape, TableTag
 from floorplans.services import access
 from floorplans.services.layout import LIMITS, copy_layout, plan_of, save_layout, serialize, summary, tables_for_party
+from floorplans.services.live import live_floor
 from floorplans.services.tables import public_table, regenerate_table_qr, table_qr_codes
 from reservations.selectors import ReservationsDataAccessLayer
 
@@ -123,6 +124,21 @@ class PublicLayoutView(APIView):
                     table["fits"] = table["id"] in fitting
             out["suggested_table_ids"] = suggested
         return Response(out)
+
+
+class ConsoleLiveView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        tags=["Floor plans - Console"], summary="What is happening at the branch's tables now",
+        description="Each table's live state (free, reserved, due, seated), the reservation "
+                    "behind it, the next one and its open dine-in orders; `unplaced` lists "
+                    "reservations due soon or seated without a table. Draw it over the layout.",
+        responses={200: OpenApiTypes.OBJECT},
+    )
+    def get(self, request, tenant_id, branch_id):
+        branch = access.branch_for(user=request.user, tenant_id=tenant_id, branch_id=branch_id, edit=False)
+        return Response(live_floor(branch))
 
 
 class ConsoleTableQrCodesView(APIView):

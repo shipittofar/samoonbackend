@@ -12,6 +12,7 @@ urlpatterns = [
     path(console, views.ConsoleBranchesView.as_view(), name="console-branches"),
     path(f"{console}branches/<uuid:branch_id>/", views.ConsoleLayoutView.as_view(), name="console-layout"),
     path(f"{console}branches/<uuid:branch_id>/copy/", views.ConsoleCopyView.as_view(), name="console-copy"),
+    path(f"{console}branches/<uuid:branch_id>/live/", views.ConsoleLiveView.as_view(), name="console-live"),
     path(f"{console}branches/<uuid:branch_id>/qr-codes/", views.ConsoleTableQrCodesView.as_view(), name="console-qr-codes"),
     path(
         f"{console}branches/<uuid:branch_id>/tables/<uuid:table_id>/qr-code/regenerate/",

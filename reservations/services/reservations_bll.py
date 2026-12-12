@@ -31,7 +31,7 @@ from core.ws.publisher import RESERVATION_CHANGED, schedule_console_event_on_com
 from floorplans.models import Table
 from notifications import events as notification_events
 from notifications.live import push_changes
-from reservations.models import Reservation, ReservationStatus
+from reservations.models import Reservation, ReservationSource, ReservationStatus
 from reservations.selectors import ReservationsDataAccessLayer
 from reservations.services.rules import rules_for
 from reservations.services.slots import (
@@ -46,6 +46,8 @@ from reservations.services.tables import TableBook, suits
 
 
 CANCELLABLE_STATUSES = {ReservationStatus.PENDING, ReservationStatus.CONFIRMED}
+# Minutes walk-in guests need at least before the tables' next reservation.
+WALK_IN_SHORTEST = 30
 
 STATUS_TRANSITIONS = {
     ReservationStatus.PENDING: {
@@ -423,6 +425,43 @@ class ReservationsBusinessLogicLayer:
             book = TableBook(reservation.branch, reservation.reserved_at, reservation.ends_at, exclude_id=reservation.id)
             if ids & book.held_between(reservation.reserved_at, reservation.ends_at):
                 raise ReservationTableUnavailableException()
+            reservation.tables.set(tables)
+            self._schedule_changed(reservation)
+
+        return self.dal.get_by_id(reservation.id)
+
+    def seat_walk_in(
+        self, *, user, tenant_id: UUID, branch_id: UUID, table_ids: list, party_size: int,
+        guest_name: str = "", guest_phone: str = "", notes: str = "",
+    ) -> Reservation:
+        """Guests who came in without a reservation, seated by staff at these
+        tables now. They stay the branch's usual time, or until the tables'
+        next reservation when that comes first (WALK_IN_SHORTEST at least)."""
+        branch = authorize_console_branch(
+            user=user, tenant_id=tenant_id, branch_id=branch_id, permission_slugs=("reservations.manage",),
+        )
+        ids = set(table_ids)
+        with transaction.atomic():
+            tables = list(Table.objects.filter(plan__branch_id=branch.id, id__in=ids))
+            if not ids or len(tables) != len(ids):
+                raise FloorTableNotFoundException()
+            self.dal.lock_branch(branch.id)
+            now = timezone.now()
+            # Guests seated past their end are still there.
+            if Reservation.objects.filter(
+                branch=branch, status=ReservationStatus.SEATED, tables__in=ids
+            ).exists():
+                raise ReservationTableUnavailableException()
+            longest = now + timedelta(minutes=rules_for(branch)["duration_minutes"])
+            end = TableBook(branch, now, longest).free_until(ids, now, longest)
+            minutes = int((end - now).total_seconds() // 60)
+            if minutes < WALK_IN_SHORTEST:
+                raise ReservationTableUnavailableException()
+            reservation = self.dal.create_reservation(
+                branch=branch, customer=None, guest_name=guest_name.strip(), guest_phone=guest_phone.strip(),
+                party_size=party_size, reserved_at=now, duration_minutes=minutes, notes=notes.strip(),
+                status=ReservationStatus.SEATED, source=ReservationSource.WALK_IN,
+            )
             reservation.tables.set(tables)
             self._schedule_changed(reservation)
 

@@ -4,6 +4,7 @@ from reservations.api.views import (
     AvailableSlotsView,
     AvailableTablesView,
     ConsoleReservationTablesView,
+    ConsoleWalkInView,
     ReservationChangeSlotsView,
     ReservationChangeTablesView,
     ReservationChangeView,
@@ -90,6 +91,11 @@ urlpatterns = [
         "<uuid:reservation_id>/status/",
         ReservationStatusUpdateView.as_view(),
         name="reservation-status-update",
+    ),
+    path(
+        "console-reservations/tenants/<uuid:tenant_id>/branches/<uuid:branch_id>/walk-ins/",
+        ConsoleWalkInView.as_view(),
+        name="console-reservation-walk-ins",
     ),
     path(
         "console-reservations/tenants/<uuid:tenant_id>/branches/<uuid:branch_id>/pending-count/",

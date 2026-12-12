@@ -16,6 +16,7 @@ from reservations.api.serializers import (
     ChangeReservationRequestSerializer,
     ConsoleTableOptionSerializer,
     SetReservationTablesRequestSerializer,
+    WalkInRequestSerializer,
     ConsoleReservationDetailSerializer,
     ConsoleReservationResponseSerializer,
     ConsoleReservationsQuerySerializer,
@@ -418,3 +419,24 @@ class ConsoleReservationTablesView(APIView):
             table_ids=serializer.validated_data["table_ids"],
         )
         return Response(ConsoleReservationDetailSerializer(reservation).data)
+
+
+class ConsoleWalkInView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        tags=["Reservations - Console"],
+        summary="Seat walk-in guests",
+        description="Guests without a reservation, seated now at free tables of the branch's floor plan. "
+                    "They get the branch's usual time, or until the tables' next reservation (30 minutes at "
+                    "least). reservations.manage at the branch.",
+        request=WalkInRequestSerializer,
+        responses={201: ConsoleReservationDetailSerializer},
+    )
+    def post(self, request, tenant_id, branch_id, *args, **kwargs):
+        serializer = WalkInRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        reservation = ReservationsBusinessLogicLayer().seat_walk_in(
+            user=request.user, tenant_id=tenant_id, branch_id=branch_id, **serializer.validated_data,
+        )
+        return Response(ConsoleReservationDetailSerializer(reservation).data, status=201)

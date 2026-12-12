@@ -14,6 +14,13 @@ class ReservationStatus(models.TextChoices):
     NO_SHOW = "no_show", "No show"
 
 
+class ReservationSource(models.TextChoices):
+    # Booked by the guest (or for them) ahead of time.
+    ONLINE = "online", "Online"
+    # Guests who came in without one, seated by staff at once.
+    WALK_IN = "walk_in", "Walk-in"
+
+
 class Reservation(models.Model):
     """Customer table reservation for a specific branch."""
 
@@ -54,6 +61,11 @@ class Reservation(models.Model):
         max_length=20,
         choices=ReservationStatus.choices,
         default=ReservationStatus.PENDING,
+    )
+    source = models.CharField(
+        max_length=10,
+        choices=ReservationSource.choices,
+        default=ReservationSource.ONLINE,
     )
 
     created_at = models.DateTimeField(auto_now_add=True)

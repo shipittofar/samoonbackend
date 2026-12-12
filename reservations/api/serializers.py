@@ -94,6 +94,14 @@ class SetReservationTablesRequestSerializer(serializers.Serializer):
     table_ids = serializers.ListField(child=serializers.UUIDField(), allow_empty=True, max_length=20)
 
 
+class WalkInRequestSerializer(serializers.Serializer):
+    table_ids = serializers.ListField(child=serializers.UUIDField(), min_length=1, max_length=20)
+    party_size = serializers.IntegerField(min_value=1, max_value=500)
+    guest_name = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
+    guest_phone = serializers.CharField(max_length=32, required=False, allow_blank=True, default="")
+    notes = serializers.CharField(max_length=1000, required=False, allow_blank=True, default="")
+
+
 class ChangeReservationRequestSerializer(serializers.Serializer):
     # The branch's local day and time; each one left out stays as it is.
     date = serializers.DateField(required=False)
@@ -163,6 +171,7 @@ class ReservationResponseSerializer(serializers.ModelSerializer):
             "confirmation_code",
             "notes",
             "status",
+            "source",
             "tables",
             "can_cancel",
             "can_edit",
