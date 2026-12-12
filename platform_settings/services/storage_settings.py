@@ -27,7 +27,7 @@ from __future__ import annotations
 import logging
 import re
 import time
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, urlparse, urlsplit, urlunsplit
 
 from django.conf import settings
 from django.core.cache import cache
@@ -120,6 +120,33 @@ def env_connection() -> dict:
     }
 
 
+_ARVAN_HOST_SUFFIXES = (".arvanstorage.ir", ".arvanstorage.com")
+_ARVAN_SERVICE_LABELS = ("s3", "hot")
+
+
+def regional_endpoint(endpoint: str) -> str:
+    """Arvan's regional endpoint for an address that may carry a bucket in front.
+
+    The Arvan panel shows a bucket's own address (``https://stsamoon.hot.ir-central1
+    .arvanstorage.ir``). Used as the endpoint, the bucket name ends up in the link
+    twice (``…/stsamoon/stsamoon/…``) and uploads are refused. The endpoint must be
+    the regional one (``https://hot.ir-central1.arvanstorage.ir``), see
+    https://www.arvancloud.ir/api/storage/1.0.0 (Regions).
+    """
+    if not endpoint:
+        return endpoint
+    parts = urlsplit(endpoint)
+    host = (parts.hostname or "").lower()
+    if not host.endswith(_ARVAN_HOST_SUFFIXES):
+        return endpoint
+    labels = host.split(".")
+    if len(labels) > 3 and labels[0] not in _ARVAN_SERVICE_LABELS and labels[1] in _ARVAN_SERVICE_LABELS:
+        host = ".".join(labels[1:])
+        netloc = host if not parts.port else f"{host}:{parts.port}"
+        return urlunsplit((parts.scheme, netloc, "", "", "")).rstrip("/")
+    return endpoint
+
+
 def connection() -> dict:
     """The connection in use: saved values over the .env ones."""
     saved = get_saved().get("connection") or {}
@@ -128,6 +155,7 @@ def connection() -> dict:
         value = saved.get(key)
         if isinstance(value, str) and value:
             out[key] = value
+    out["endpointUrl"] = regional_endpoint(out["endpointUrl"])
     return out
 
 
@@ -194,7 +222,7 @@ def _connection(raw) -> dict:
     out = {}
     endpoint = _https_origin(raw.get("endpointUrl"), "connection.endpointUrl")
     if endpoint:
-        out["endpointUrl"] = endpoint
+        out["endpointUrl"] = regional_endpoint(endpoint)
     bucket = raw.get("bucketName") or ""
     if not isinstance(bucket, str):
         _err("connection.bucketName", "Must be text.")

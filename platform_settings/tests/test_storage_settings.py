@@ -358,3 +358,25 @@ class PanelWinsOverHardcodedTests(TestCase):
             process_image_to_webp(field)
         self.assertEqual(save.call_args.kwargs["quality"], 55)
         self.assertEqual(field.saved, "pic.webp")
+
+
+class RegionalEndpointTests(TestCase):
+    def test_bucket_address_becomes_the_regional_endpoint(self):
+        f = storage_settings.regional_endpoint
+        self.assertEqual(f("https://stsamoon.hot.ir-central1.arvanstorage.ir"), "https://hot.ir-central1.arvanstorage.ir")
+        self.assertEqual(f("https://samoon.s3.ir-thr-at1.arvanstorage.ir"), "https://s3.ir-thr-at1.arvanstorage.ir")
+        self.assertEqual(f("https://hot.ir-central1.arvanstorage.ir"), "https://hot.ir-central1.arvanstorage.ir")
+        self.assertEqual(f("https://s3.ir-thr-at1.arvanstorage.ir"), "https://s3.ir-thr-at1.arvanstorage.ir")
+        self.assertEqual(f("https://cdn.example.com"), "https://cdn.example.com")
+        self.assertEqual(f(""), "")
+
+    @override_settings(**ENV)
+    def test_connection_in_use_never_carries_the_bucket_twice(self):
+        _clear()
+        PlatformSetting.objects.create(
+            key=storage_settings.STORAGE_KEY,
+            value={"connection": {"endpointUrl": "https://stsamoon.hot.ir-central1.arvanstorage.ir", "bucketName": "stsamoon"}},
+        )
+        _clear()
+        self.assertEqual(storage_settings.connection()["endpointUrl"], "https://hot.ir-central1.arvanstorage.ir")
+        _clear()
