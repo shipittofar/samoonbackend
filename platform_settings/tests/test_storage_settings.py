@@ -8,7 +8,7 @@ from rest_framework.test import APIClient
 
 from access.tests.helpers import make_user
 from platform_settings.models import PlatformSetting, PlatformSettingChange
-from platform_settings.services import storage_settings
+from platform_settings.services import storage_secrets, storage_settings
 from uploads.purposes import get_purpose
 
 URL = "/api/platform/storage/"
@@ -28,6 +28,7 @@ ENV = dict(
 def _clear():
     cache.clear()
     storage_settings._forget_local()
+    storage_secrets.forget_local()
 
 
 @override_settings(**ENV)
@@ -60,7 +61,8 @@ class StorageSettingsTests(TestCase):
         self.client.force_authenticate(self.root)
         res = self.client.get(URL)
         self.assertEqual(res.status_code, 200)
-        self.assertEqual(res.json()["keys"], {"accessKeySet": True, "secretKeySet": True})
+        keys = res.json()["keys"]
+        self.assertEqual((keys["accessKeySet"], keys["secretKeySet"], keys["source"]), (True, True, "env"))
         self.assertNotIn("SHOULD-NEVER-SHOW", res.content.decode())
         self.assertEqual(res.json()["connection"]["bucketName"], "env-bucket")
 
@@ -181,3 +183,101 @@ class PlatformS3StorageTests(TestCase):
         self.assertEqual(store.bucket_name, "new-bucket")
         self.assertEqual(store.endpoint_url, "https://env.example.ir")
         self.assertEqual(store.url("tenants/1/x.webp"), "https://cdn.example.ir/tenants/1/x.webp")
+
+
+KEYS_URL = "/api/platform/storage/keys/"
+NEW_ACCESS = "PANELACCESSKEY1234"
+NEW_SECRET = "panel-secret-value-5678"
+
+
+@override_settings(**ENV)
+class StorageKeysTests(TestCase):
+    """Keys entered in the console: encrypted, write-only, used everywhere."""
+
+    def setUp(self):
+        _clear()
+        self.client = APIClient()
+        self.root = make_user(is_superuser=True, is_staff=True)
+        self.client.force_authenticate(self.root)
+
+    def tearDown(self):
+        _clear()
+
+    def put_keys(self, body, ok=True):
+        with self.captureOnCommitCallbacks(execute=True):
+            with mock.patch.object(
+                storage_settings, "check_connection",
+                return_value={"ok": ok, "code": "ok" if ok else "InvalidAccessKeyId", "message": "" if ok else "bad key"},
+            ) as check:
+                res = self.client.put(KEYS_URL, body, format="json")
+        _clear()
+        return res, check
+
+    def test_saved_keys_are_encrypted_never_returned_and_used(self):
+        res, check = self.put_keys({"accessKey": NEW_ACCESS, "secretKey": NEW_SECRET})
+        self.assertEqual(res.status_code, 200, res.content)
+        # Tested with the new keys against the bucket in use.
+        self.assertEqual(check.call_args.kwargs["keys"], (NEW_ACCESS, NEW_SECRET))
+        body = res.content.decode()
+        self.assertNotIn(NEW_ACCESS, body)
+        self.assertNotIn(NEW_SECRET, body)
+        keys = res.json()["keys"]
+        self.assertEqual(keys["source"], "panel")
+        self.assertEqual(keys["accessKeyHint"], "1234")
+
+        stored = PlatformSetting.objects.get(key=storage_secrets.SECRETS_KEY).value
+        self.assertNotIn(NEW_ACCESS, str(stored))
+        self.assertNotIn(NEW_SECRET, str(stored))
+        change = PlatformSettingChange.objects.get(key=storage_secrets.SECRETS_KEY)
+        self.assertNotIn(NEW_SECRET, str(change.new_value))
+
+        self.assertEqual(storage_secrets.credentials(), (NEW_ACCESS, NEW_SECRET))
+        # The admin view never carries them either.
+        self.assertNotIn(NEW_SECRET, self.client.get(URL).content.decode())
+
+        from uploads.object_store import _s3_client
+        with mock.patch("boto3.client") as client:
+            _s3_client()
+        self.assertEqual(client.call_args.kwargs["aws_access_key_id"], NEW_ACCESS)
+        self.assertEqual(client.call_args.kwargs["aws_secret_access_key"], NEW_SECRET)
+
+        from uploads.storage import PlatformS3Storage
+        store = PlatformS3Storage()
+        store._sync()
+        self.assertEqual((store.access_key, store.secret_key), (NEW_ACCESS, NEW_SECRET))
+
+    def test_keys_that_fail_the_test_are_not_saved_unless_forced(self):
+        res, _ = self.put_keys({"accessKey": NEW_ACCESS, "secretKey": NEW_SECRET}, ok=False)
+        self.assertEqual(res.status_code, 400)
+        self.assertFalse(PlatformSetting.objects.filter(key=storage_secrets.SECRETS_KEY).exists())
+        res, check = self.put_keys({"accessKey": NEW_ACCESS, "secretKey": NEW_SECRET, "force": True}, ok=False)
+        self.assertEqual(res.status_code, 200)
+        check.assert_not_called()
+
+    def test_both_keys_required_and_checked(self):
+        self.assertEqual(self.put_keys({"accessKey": NEW_ACCESS})[0].status_code, 400)
+        self.assertEqual(self.put_keys({"accessKey": "short", "secretKey": NEW_SECRET})[0].status_code, 400)
+        self.assertEqual(self.put_keys({"accessKey": "has space here", "secretKey": NEW_SECRET})[0].status_code, 400)
+
+    def test_removing_goes_back_to_env_keys(self):
+        self.put_keys({"accessKey": NEW_ACCESS, "secretKey": NEW_SECRET})
+        with self.captureOnCommitCallbacks(execute=True):
+            res = self.client.delete(KEYS_URL)
+        _clear()
+        self.assertEqual(res.json()["keys"]["source"], "env")
+        self.assertEqual(storage_secrets.credentials(), (ENV["AWS_ACCESS_KEY_ID"], ENV["AWS_SECRET_ACCESS_KEY"]))
+
+    def test_unreadable_keys_fall_back_to_env(self):
+        self.put_keys({"accessKey": NEW_ACCESS, "secretKey": NEW_SECRET})
+        with override_settings(SECRET_KEY="a-different-secret-key-for-this-test"):
+            _clear()
+            self.assertEqual(storage_secrets.credentials()[0], ENV["AWS_ACCESS_KEY_ID"])
+            status = storage_secrets.status()
+            self.assertTrue(status["panelKeysUnreadable"])
+            self.assertEqual(status["source"], "env")
+
+    def test_only_superusers(self):
+        self.client.force_authenticate(make_user())
+        self.assertEqual(self.client.put(KEYS_URL, {"accessKey": NEW_ACCESS, "secretKey": NEW_SECRET}, format="json").status_code, 403)
+        self.assertEqual(self.client.delete(KEYS_URL).status_code, 403)
+

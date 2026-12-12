@@ -649,6 +649,9 @@ AWS_S3_ENDPOINT_URL = os.getenv("ARVAN_ENDPOINT_URL", "https://samoon.s3.ir-thr-
 AWS_S3_REGION_NAME = os.getenv("ARVAN_REGION", "default")
 # Optional https origin (e.g. a CDN) that serves the bucket's files.
 UPLOADS_PUBLIC_BASE_URL = os.getenv("UPLOADS_PUBLIC_BASE_URL", "")
+# Keys entered in the console are stored encrypted with this Fernet key
+# (optional: without it a key derived from SECRET_KEY is used).
+STORAGE_SECRETS_KEY = os.getenv("STORAGE_SECRETS_KEY", "")
 AWS_DEFAULT_ACL = "public-read"
 AWS_S3_FILE_OVERWRITE = False
 AWS_QUERYSTRING_AUTH = False

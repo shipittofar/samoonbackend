@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 from access.authorization import RequirePermission
 from superadmin.api.permissions import IsPlatformSuperuser
 from tenants.models import Tenant
-from platform_settings.services import homepage_hero, platform_config, site_footer, storage_settings
+from platform_settings.services import homepage_hero, platform_config, site_footer, storage_secrets, storage_settings
 
 
 @extend_schema(tags=["Platform - Homepage"])
@@ -201,3 +201,32 @@ class StorageConnectionTestView(APIView):
         if raw:
             conn.update({k: v for k, v in storage_settings._connection(raw).items() if v})
         return Response(storage_settings.check_connection(conn))
+
+@extend_schema(tags=["Platform - Storage"])
+class StorageKeysView(APIView):
+    """Object-storage keys (platform superusers only). Write-only.
+
+    PUT ``{"accessKey", "secretKey", "force": false, "reason": ""}`` saves both
+    keys encrypted, after they open the bucket in use (unless forced).
+    DELETE removes them: the server .env keys are used again.
+    Both answer with the storage page view, which never contains a key.
+    """
+
+    permission_classes = [IsPlatformSuperuser]
+
+    def put(self, request):
+        conn = storage_settings.connection()
+        storage_secrets.save(
+            user=request.user,
+            data=request.data,
+            check=lambda access, secret: storage_settings.check_connection(conn, keys=(access, secret)),
+        )
+        response = Response(storage_settings.admin_view())
+        response["Cache-Control"] = "no-store"
+        return response
+
+    def delete(self, request):
+        storage_secrets.clear(user=request.user)
+        response = Response(storage_settings.admin_view())
+        response["Cache-Control"] = "no-store"
+        return response

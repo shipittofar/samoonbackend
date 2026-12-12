@@ -48,7 +48,10 @@ def main() -> int:
     from django.conf import settings
 
     bucket = settings.AWS_STORAGE_BUCKET_NAME
-    if not bucket or not settings.AWS_ACCESS_KEY_ID or not settings.AWS_SECRET_ACCESS_KEY:
+    from platform_settings.services.storage_secrets import credentials
+
+    access_key, secret_key = credentials()  # console keys, else .env
+    if not bucket or not access_key or not secret_key:
         print("Missing ARVAN_BUCKET_NAME / ARVAN_ACCESS_KEY / ARVAN_SECRET_KEY", file=sys.stderr)
         return 1
 
@@ -85,8 +88,8 @@ def main() -> int:
     client = boto3.client(
         "s3",
         endpoint_url=args.endpoint,
-        aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
-        aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+        aws_access_key_id=access_key,
+        aws_secret_access_key=secret_key,
         region_name=getattr(settings, "AWS_S3_REGION_NAME", "default"),
         config=Config(signature_version="s3v4", s3={"addressing_style": "path"}),
     )

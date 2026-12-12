@@ -22,10 +22,11 @@ class PlatformS3Storage(S3Storage):
         self._sync_lock = threading.Lock()
 
     def _sync(self) -> None:
+        from platform_settings.services.storage_secrets import credentials, fingerprint
         from platform_settings.services.storage_settings import connection
 
         conn = connection()
-        signature = (conn["endpointUrl"], conn["bucketName"], conn["region"])
+        signature = (conn["endpointUrl"], conn["bucketName"], conn["region"], fingerprint())
         if signature == self._applied:
             return
         with self._sync_lock:
@@ -34,6 +35,7 @@ class PlatformS3Storage(S3Storage):
             self.endpoint_url = conn["endpointUrl"] or None
             self.bucket_name = conn["bucketName"]
             self.region_name = conn["region"] or None
+            self.access_key, self.secret_key = credentials()
             self._connections = threading.local()
             self._unsigned_connections = threading.local()
             self._bucket = None

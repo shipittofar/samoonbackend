@@ -7,6 +7,7 @@ from .views import (
     PlatformConfigView,
     SiteFooterView,
     StorageConnectionTestView,
+    StorageKeysView,
     StorageSettingsView,
     UploadPoliciesView,
 )
@@ -18,6 +19,7 @@ urlpatterns = [
     path("footer/", SiteFooterView.as_view(), name="site-footer"),
     path("storage/", StorageSettingsView.as_view(), name="storage"),
     path("storage/test/", StorageConnectionTestView.as_view(), name="storage-test"),
+    path("storage/keys/", StorageKeysView.as_view(), name="storage-keys"),
     path("upload-policies/", UploadPoliciesView.as_view(), name="upload-policies"),
     path("config/", PlatformConfigView.as_view(), name="config"),
     path("config/history/", PlatformConfigHistoryView.as_view(), name="config-history"),

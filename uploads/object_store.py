@@ -23,8 +23,9 @@ def _s3_client():
     conn = connection()
     bucket = conn["bucketName"]
     endpoint = conn["endpointUrl"] or None
-    access_key = getattr(settings, "AWS_ACCESS_KEY_ID", None)
-    secret = getattr(settings, "AWS_SECRET_ACCESS_KEY", None)
+    from platform_settings.services.storage_secrets import credentials
+
+    access_key, secret = credentials()
     if not bucket or not access_key or not secret:
         return None, None
     client_config = getattr(settings, "AWS_S3_CLIENT_CONFIG", None)

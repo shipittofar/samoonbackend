@@ -132,11 +132,10 @@ def connection() -> dict:
 
 
 def keys_status() -> dict:
-    """Whether each storage key is set in the server .env (never the value)."""
-    return {
-        "accessKeySet": bool(getattr(settings, "AWS_ACCESS_KEY_ID", None)),
-        "secretKeySet": bool(getattr(settings, "AWS_SECRET_ACCESS_KEY", None)),
-    }
+    """Whether the storage keys are set and where from (console or .env). Never a key."""
+    from platform_settings.services import storage_secrets
+
+    return storage_secrets.status()
 
 
 def public_url(key: str) -> str | None:
@@ -301,14 +300,15 @@ def normalize(raw) -> dict:
 # ---------------------------------------------------------------- connection test
 
 
-def check_connection(conn: dict) -> dict:
-    """Try the bucket with the .env keys. {"ok": bool, "code": str, "message": str}.
-
-    Never includes a key in the answer.
+def check_connection(conn: dict, keys: tuple[str, str] | None = None) -> dict:
+    """Try the bucket with ``keys`` (default: the keys in use, console or .env).
+    {"ok": bool, "code": str, "message": str}. Never includes a key in the answer.
     """
-    status = keys_status()
-    if not (status["accessKeySet"] and status["secretKeySet"]):
-        return {"ok": False, "code": "keys_missing", "message": "ARVAN_ACCESS_KEY / ARVAN_SECRET_KEY are not set in the server .env."}
+    from platform_settings.services import storage_secrets
+
+    access, secret = keys or storage_secrets.credentials()
+    if not (access and secret):
+        return {"ok": False, "code": "keys_missing", "message": "The storage keys are not set."}
     if not conn.get("bucketName"):
         return {"ok": False, "code": "bucket_missing", "message": "No bucket name."}
     import boto3
@@ -319,8 +319,8 @@ def check_connection(conn: dict) -> dict:
         client = boto3.client(
             "s3",
             endpoint_url=conn.get("endpointUrl") or None,
-            aws_access_key_id=settings.AWS_ACCESS_KEY_ID,
-            aws_secret_access_key=settings.AWS_SECRET_ACCESS_KEY,
+            aws_access_key_id=access,
+            aws_secret_access_key=secret,
             region_name=conn.get("region") or DEFAULT_REGION,
             config=BotoConfig(signature_version="s3v4", connect_timeout=5, read_timeout=10, retries={"max_attempts": 1}),
         )
@@ -330,8 +330,10 @@ def check_connection(conn: dict) -> dict:
         messages = {
             "404": "The bucket was not found at this endpoint.",
             "NoSuchBucket": "The bucket was not found at this endpoint.",
-            "403": "The keys in .env cannot open this bucket.",
-            "AccessDenied": "The keys in .env cannot open this bucket.",
+            "403": "The keys cannot open this bucket.",
+            "AccessDenied": "The keys cannot open this bucket.",
+            "InvalidAccessKeyId": "The access key is not valid.",
+            "SignatureDoesNotMatch": "The secret key does not match the access key.",
         }
         return {"ok": False, "code": code, "message": messages.get(code, "The storage refused the request.")}
     except (BotoCoreError, ValueError) as exc:
