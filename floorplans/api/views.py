@@ -5,11 +5,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.exceptions import BranchNotFoundException, ReservationsDisabledException
-from floorplans.api.serializers import CopyIn, LayoutIn, PublicQuery
+from superadmin.api.permissions import IsPlatformSuperuser
+from floorplans.api.serializers import CopyIn, LayoutIn, PublicQuery, StatsQuery
 from floorplans.models import FixtureKind, FloorPlan, TableKind, TableShape, TableTag
-from floorplans.services import access
+from floorplans.services import access, defaults
 from floorplans.services.layout import LIMITS, copy_layout, plan_of, save_layout, serialize, summary, tables_for_party
 from floorplans.services.live import live_floor
+from floorplans.services.stats import DEFAULT_DAYS, default_range, table_stats
 from floorplans.services.tables import public_table, regenerate_table_qr, table_qr_codes
 from reservations.selectors import ReservationsDataAccessLayer
 
@@ -23,6 +25,38 @@ CHOICES = {
 
 def _console_out(plan, *, editable: bool) -> dict:
     return {**serialize(plan), "can_edit": editable, "limits": LIMITS, "choices": CHOICES}
+
+
+class PlatformDefaultsView(APIView):
+    """Floor plan defaults for every business: palette fixtures and the QR card template."""
+
+    permission_classes = [IsPlatformSuperuser]
+
+    @extend_schema(tags=["Floor plans - Platform"], summary="Floor plan defaults", responses={200: OpenApiTypes.OBJECT})
+    def get(self, request):
+        return Response(defaults.admin_view())
+
+    @extend_schema(
+        tags=["Floor plans - Platform"], summary="Save floor plan defaults",
+        description="`fixture_kinds`: what the editor's palette offers (at least one). "
+                    "`print`: `size` (small, medium, large), `show_branch`, `show_details`, "
+                    "`hint` per language (fa, en, ar; empty = built-in wording).",
+        request=OpenApiTypes.OBJECT, responses={200: OpenApiTypes.OBJECT},
+    )
+    def put(self, request):
+        return Response(defaults.save(request.data, actor=request.user))
+
+
+class ConsoleDefaultsView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        tags=["Floor plans - Console"], summary="Floor plan defaults that apply",
+        description="The palette's fixture kinds and the QR card template, as the platform set them.",
+        responses={200: OpenApiTypes.OBJECT},
+    )
+    def get(self, request):
+        return Response(defaults.current())
 
 
 class ConsoleBranchesView(APIView):
@@ -139,6 +173,28 @@ class ConsoleLiveView(APIView):
     def get(self, request, tenant_id, branch_id):
         branch = access.branch_for(user=request.user, tenant_id=tenant_id, branch_id=branch_id, edit=False)
         return Response(live_floor(branch))
+
+
+class ConsoleStatsView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        tags=["Floor plans - Console"], summary="How the branch's tables were used",
+        description="Per table over the branch's local days date_from..date_to, or the last `days` "
+                    "(default 30, at most 92): visits (guests who came, walk-ins too), guests, no-shows, time taken within "
+                    "opening hours (occupancy 0..1), turns per open day and seat fill; totals and arrivals "
+                    "by hour of the day.",
+        parameters=[StatsQuery], responses={200: OpenApiTypes.OBJECT},
+    )
+    def get(self, request, tenant_id, branch_id):
+        branch = access.branch_for(user=request.user, tenant_id=tenant_id, branch_id=branch_id, edit=False)
+        query = StatsQuery(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        first = query.validated_data.get("date_from")
+        last = query.validated_data.get("date_to")
+        if first is None:
+            first, last = default_range(branch, query.validated_data.get("days") or DEFAULT_DAYS)
+        return Response(table_stats(branch, first, last))
 
 
 class ConsoleTableQrCodesView(APIView):

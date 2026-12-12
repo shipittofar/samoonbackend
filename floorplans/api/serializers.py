@@ -90,3 +90,26 @@ class CopyIn(serializers.Serializer):
 
 class PublicQuery(serializers.Serializer):
     guests = serializers.IntegerField(min_value=PARTY_MIN, max_value=PARTY_MAX, required=False)
+
+
+class StatsQuery(serializers.Serializer):
+    # The branch's local days, both included; or the last ``days`` up to
+    # today; default the last 30.
+    date_from = serializers.DateField(required=False)
+    date_to = serializers.DateField(required=False)
+    days = serializers.IntegerField(required=False, min_value=1, max_value=92)
+
+    def validate(self, attrs):
+        first, last = attrs.get("date_from"), attrs.get("date_to")
+        if first is not None and attrs.get("days") is not None:
+            raise serializers.ValidationError("Give days or dates, not both.")
+        if (first is None) != (last is None):
+            raise serializers.ValidationError("Give both date_from and date_to, or neither.")
+        if first is not None:
+            from floorplans.services.stats import MAX_DAYS
+
+            if last < first:
+                raise serializers.ValidationError({"date_to": "On or after date_from."})
+            if (last - first).days >= MAX_DAYS:
+                raise serializers.ValidationError({"date_to": f"At most {MAX_DAYS} days."})
+        return attrs
