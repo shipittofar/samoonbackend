@@ -4,14 +4,10 @@ from PIL import Image
 from django.core.files.base import ContentFile
 from django.db.models.fields.files import FieldFile
 
-WEBP_QUALITY = 80
-MAX_DIMENSION = 1600
-
-
 def process_image_to_webp(
     image_field: FieldFile,
-    quality: int = WEBP_QUALITY,
-    max_dimension: int = MAX_DIMENSION,
+    quality: int | None = None,
+    max_dimension: int | None = None,
 ) -> None:
     """
     Convert an image field's file to WebP format in place, resizing it if
@@ -24,6 +20,15 @@ def process_image_to_webp(
     """
     if not image_field or not image_field.name:
         return
+    # Defaults come from the superuser's upload settings (console → Upload & storage).
+    if quality is None:
+        from platform_settings.services.storage_settings import webp_quality
+
+        quality = webp_quality()
+    if max_dimension is None:
+        from uploads.purposes import DEFAULT_MAX_DIMENSION
+
+        max_dimension = DEFAULT_MAX_DIMENSION
 
     image_field.open()
     img = Image.open(image_field)

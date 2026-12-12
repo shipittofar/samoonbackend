@@ -28,8 +28,9 @@ def main() -> int:
     )
     parser.add_argument(
         "--endpoint",
-        default=os.getenv("ARVAN_S3_REGIONAL_ENDPOINT", "https://s3.ir-thr-at1.arvanstorage.ir"),
-        help="Regional S3 endpoint for bucket APIs (default: Tehran Arvan), "
+        default=os.getenv("ARVAN_S3_REGIONAL_ENDPOINT", ""),
+        help="Regional S3 endpoint for bucket APIs (default: the endpoint set in the console, "
+        "without a leading '<bucket>.'), "
         "e.g. https://hot.ir-central1.arvanstorage.ir for a bucket at stsamoon.hot.ir-central1.arvanstorage.ir.",
     )
     parser.add_argument(
@@ -55,7 +56,13 @@ def main() -> int:
 
     from platform_settings.services.storage_settings import connection
 
-    bucket = args.bucket or connection()["bucketName"]
+    conn = connection()
+    bucket = args.bucket or conn["bucketName"]
+    endpoint = args.endpoint or conn["endpointUrl"]
+    # Bucket APIs need the regional endpoint, not https://<bucket>.<regional host>.
+    prefix = f"https://{bucket}."
+    if endpoint.startswith(prefix):
+        endpoint = "https://" + endpoint[len(prefix):]
     from platform_settings.services.storage_secrets import credentials
 
     access_key, secret_key = credentials()  # console keys, else .env
@@ -86,7 +93,7 @@ def main() -> int:
     }
 
     print("bucket:", bucket)
-    print("endpoint:", args.endpoint)
+    print("endpoint:", endpoint)
     print("CORSConfiguration:")
     print(json.dumps(cors, indent=2))
 
@@ -95,10 +102,10 @@ def main() -> int:
 
     client = boto3.client(
         "s3",
-        endpoint_url=args.endpoint,
+        endpoint_url=endpoint,
         aws_access_key_id=access_key,
         aws_secret_access_key=secret_key,
-        region_name=getattr(settings, "AWS_S3_REGION_NAME", "default"),
+        region_name=conn["region"] or "default",
         config=Config(signature_version="s3v4", s3={"addressing_style": "path"}),
     )
     try:

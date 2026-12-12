@@ -452,9 +452,12 @@ def _save_private_image(menu_import: MenuImport, data: bytes, *, name: str, mime
     picture = Image.open(io.BytesIO(data))
     picture.load()
     variants = {}
+    from uploads.purposes import get_purpose
+
+    scan_dimension = get_purpose("menu_scan").max_dimension  # console → Upload & storage
     for variant, cap in VARIANT_SPECS:
         variant_key = variant_storage_key(key, variant)
-        save_bytes(variant_key, ContentFile(_to_webp_bytes(picture, max_dimension=cap or 2400)),
+        save_bytes(variant_key, ContentFile(_to_webp_bytes(picture, max_dimension=cap or scan_dimension)),
                    content_type="image/webp", public=False)
         variants[variant] = variant_key
     now = timezone.now()

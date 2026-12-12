@@ -281,3 +281,80 @@ class StorageKeysTests(TestCase):
         self.assertEqual(self.client.put(KEYS_URL, {"accessKey": NEW_ACCESS, "secretKey": NEW_SECRET}, format="json").status_code, 403)
         self.assertEqual(self.client.delete(KEYS_URL).status_code, 403)
 
+
+
+@override_settings(**ENV)
+class PanelWinsOverHardcodedTests(TestCase):
+    """What the console saves is what every upload path and link uses."""
+
+    def setUp(self):
+        _clear()
+
+    def tearDown(self):
+        _clear()
+
+    def _save(self, value):
+        PlatformSetting.objects.update_or_create(key=storage_settings.STORAGE_KEY, defaults={"value": value})
+        _clear()
+
+    def test_media_base_url_follows_the_console(self):
+        self._save({"connection": {"publicBaseUrl": "https://stsamoon.hot.ir-central1.arvanstorage.ir"}})
+        self.assertEqual(storage_settings.media_base_url(), "https://stsamoon.hot.ir-central1.arvanstorage.ir")
+        body = APIClient().get(POLICIES_URL).json()
+        self.assertEqual(body["mediaBaseUrl"], "https://stsamoon.hot.ir-central1.arvanstorage.ir")
+
+    def test_media_base_url_without_public_url_uses_the_bucket_in_use(self):
+        from uploads.storage import PlatformS3Storage
+
+        self._save({"connection": {"endpointUrl": "https://hot.ir-central1.arvanstorage.ir", "bucketName": "stsamoon"}})
+        # Production's default storage (local dev settings use the file system).
+        with mock.patch("django.core.files.storage.default_storage", PlatformS3Storage()):
+            base = storage_settings.media_base_url()
+        self.assertIn("stsamoon", base)
+        self.assertIn("hot.ir-central1.arvanstorage.ir", base)
+        self.assertNotIn("env-bucket", base)
+
+    def test_legacy_image_fields_follow_the_console_limits(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        from core.exceptions.uploads import UploadValidationException
+        from core.models.mixins import _check_upload, _legacy_policy
+        from menu.models import MenuItem
+
+        self._save({"purposes": {"menu_item": {"maxMb": 1, "types": ["image/png"], "maxDimension": 800}}})
+        policy = _legacy_policy(MenuItem, "image")
+        self.assertEqual(policy.max_bytes, 1024 * 1024)
+        self.assertEqual(policy.max_dimension, 800)
+        big = SimpleUploadedFile("a.png", b"x" * (1024 * 1024 + 1), content_type="image/png")
+        with self.assertRaises(UploadValidationException):
+            _check_upload(policy, big)
+        jpeg = SimpleUploadedFile("a.jpg", b"x" * 10, content_type="image/jpeg")
+        with self.assertRaises(UploadValidationException):
+            _check_upload(policy, jpeg)
+        _check_upload(policy, SimpleUploadedFile("a.png", b"x" * 10, content_type="image/png"))
+
+    def test_legacy_webp_conversion_uses_the_console_quality(self):
+        import io
+
+        from PIL import Image
+
+        from core.utils.image import process_image_to_webp
+
+        self._save({"images": {"webpQuality": 55}})
+        buffer = io.BytesIO()
+        Image.new("RGB", (40, 40), "red").save(buffer, format="PNG")
+
+        class Field(io.BytesIO):
+            name = "pic.png"
+
+            def open(self):
+                self.seek(0)
+
+            def save(self, name, content, save=False):
+                self.saved = name
+
+        field = Field(buffer.getvalue())
+        with mock.patch.object(Image.Image, "save", autospec=True) as save:
+            process_image_to_webp(field)
+        self.assertEqual(save.call_args.kwargs["quality"], 55)
+        self.assertEqual(field.saved, "pic.webp")

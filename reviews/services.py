@@ -29,7 +29,6 @@ FINISHED_ORDER = ("served", "delivered", "completed")
 FINISHED_RESERVATION = ("seated", "completed")
 MAX_COMMENT = 2000
 MAX_EXTERNAL_LINKS = 12
-MAX_PHOTOS = 4
 PHOTO_PURPOSE = "review_photo"
 
 
@@ -346,7 +345,7 @@ def write_review(*, user, tenant_id, data: dict) -> tuple[Review, bool]:
 
 def set_photos(*, review: Review, user, asset_ids) -> None:
     """Make the review's photos exactly ``asset_ids`` (the customer's own
-    review_photo uploads, in this order, at most MAX_PHOTOS)."""
+    review_photo uploads, in this order, at most the photos-per-review limit in the console's upload settings)."""
     from uploads.services.attach import _mark, detach_asset, get_ready_asset
     from uploads.state import UploadAssetStatus
 

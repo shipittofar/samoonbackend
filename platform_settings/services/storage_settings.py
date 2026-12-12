@@ -429,7 +429,24 @@ def policies() -> dict:
             "allowedExtensions": sorted(policy.allowed_extensions),
             "maxDimension": policy.max_dimension,
         }
-    return {"purposes": out, "reviewMaxPhotos": review_max_photos()}
+    return {"purposes": out, "reviewMaxPhotos": review_max_photos(), "mediaBaseUrl": media_base_url()}
+
+
+def media_base_url() -> str:
+    """Where a stored file's key is served from, as the storage builds links
+    (the public base URL, else the bucket on the endpoint in use). The website
+    joins bare keys to this, so it follows the console instead of a fixed host."""
+    base = connection()["publicBaseUrl"]
+    if base:
+        return base
+    try:
+        from django.core.files.storage import default_storage
+
+        probe = "probe"
+        link = default_storage.url(probe)
+    except Exception:  # noqa: BLE001 - no usable connection yet
+        return ""
+    return link[: -len(probe)].rstrip("/") if link.endswith(probe) else ""
 
 
 def admin_view() -> dict:
