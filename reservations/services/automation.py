@@ -82,6 +82,10 @@ def close_past(now=None) -> dict:
         for reservation_id in ids:
             if _move(reservation_id, current, new):
                 counts[str(new)] += 1
+    # Waitlists of days that are over.
+    from reservations.services.waitlist import expire_past
+
+    counts["waitlist_expired"] = expire_past(now)
     return counts
 
 

@@ -268,7 +268,7 @@ def initiate_upload(
 
     stored_entity_type = entity_type or ""
     stored_entity_id = str(entity_id or "")
-    if policy.authz in {"menu", "branch_settings"} and resolved_branch_id and not stored_entity_id:
+    if policy.authz in {"menu", "branch_settings", "floor_plan"} and resolved_branch_id and not stored_entity_id:
         stored_entity_type = stored_entity_type or "branch"
         stored_entity_id = str(resolved_branch_id)
 

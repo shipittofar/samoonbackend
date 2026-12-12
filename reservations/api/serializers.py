@@ -247,3 +247,94 @@ class RescheduleReservationRequestSerializer(serializers.Serializer):
 
 class PendingCountResponseSerializer(serializers.Serializer):
     count = serializers.IntegerField()
+
+
+# ── Waitlist ─────────────────────────────────────────────────────────────────
+
+
+class JoinWaitlistRequestSerializer(serializers.Serializer):
+    branch_id = serializers.UUIDField()
+    # The branch's local day and a time of it that is full.
+    date = serializers.DateField()
+    time = serializers.TimeField()
+    party_size = serializers.IntegerField(min_value=1, max_value=500)
+    guest_name = serializers.CharField(max_length=255)
+    guest_phone = serializers.CharField(max_length=32)
+    notes = serializers.CharField(required=False, allow_blank=True, default="", max_length=1000)
+
+
+class AddWaitlistWalkInRequestSerializer(serializers.Serializer):
+    party_size = serializers.IntegerField(min_value=1, max_value=500)
+    guest_name = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
+    guest_phone = serializers.CharField(max_length=32, required=False, allow_blank=True, default="")
+    notes = serializers.CharField(max_length=1000, required=False, allow_blank=True, default="")
+
+
+class CallWaitlistRequestSerializer(serializers.Serializer):
+    table_id = serializers.UUIDField(required=False, allow_null=True)
+
+
+class SeatWaitlistRequestSerializer(serializers.Serializer):
+    table_ids = serializers.ListField(child=serializers.UUIDField(), min_length=1, max_length=20)
+
+
+class BookWaitlistRequestSerializer(serializers.Serializer):
+    table_id = serializers.UUIDField()
+
+
+class WaitlistQuerySerializer(serializers.Serializer):
+    # The branch's local day; default today.
+    date = serializers.DateField(required=False)
+
+
+class WaitlistTableSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    code = serializers.CharField()
+    seats = serializers.IntegerField()
+    bookable = serializers.BooleanField()
+
+
+class WaitlistEntrySerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    branch_id = serializers.UUIDField()
+    source = serializers.CharField()
+    status = serializers.CharField()
+    date = serializers.DateField(source="day")
+    wanted_at = serializers.DateTimeField(allow_null=True)
+    wanted_time = serializers.SerializerMethodField(help_text="The wanted time in the branch's zone (HH:MM), or null.")
+    party_size = serializers.IntegerField()
+    guest_name = serializers.CharField()
+    guest_phone = serializers.CharField()
+    notes = serializers.CharField()
+    created_at = serializers.DateTimeField()
+    called_at = serializers.DateTimeField(allow_null=True)
+    called_table_code = serializers.SerializerMethodField()
+    reservation_id = serializers.UUIDField(allow_null=True)
+
+    def get_wanted_time(self, obj) -> str | None:
+        if obj.wanted_at is None:
+            return None
+        return obj.wanted_at.astimezone(branch_zone(obj.branch)).strftime("%H:%M")
+
+    def get_called_table_code(self, obj) -> str:
+        return obj.called_table.code if obj.called_table_id else ""
+
+
+class MyWaitlistEntrySerializer(WaitlistEntrySerializer):
+    branch_name = serializers.CharField(source="branch.name")
+    position = serializers.SerializerMethodField(help_text="1 for the first in line.")
+
+    def get_position(self, obj) -> int:
+        from reservations.services.waitlist import position
+
+        return position(obj)
+
+
+class ConsoleWaitlistEntrySerializer(serializers.Serializer):
+    """An entry with the tables that fit it (best first)."""
+
+    def to_representation(self, row):
+        return {
+            **WaitlistEntrySerializer(row["entry"]).data,
+            "fits": WaitlistTableSerializer(row["fits"], many=True).data,
+        }

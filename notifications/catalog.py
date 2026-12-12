@@ -275,6 +275,34 @@ TYPES: dict[str, NotificationType] = {
             "ar": "تم إلغاء حجزك في {branch} بتاريخ {when}",
         },
     ),
+    # ── Waitlist ──────────────────────────────────────────────────────────
+    "waitlist_joined": NotificationType(
+        category="reservation", priority="normal", link_type="reservation",
+        title={"fa": "مهمان در لیست انتظار", "en": "New on the waitlist", "ar": "ضيف في قائمة الانتظار"},
+        message={
+            "fa": "{customer} برای {when} در {branch} در لیست انتظار است، {party_size} نفر",
+            "en": "{customer} is waiting for {when} at {branch}, {party_size} guests",
+            "ar": "{customer} في قائمة الانتظار لموعد {when} في {branch}، {party_size} أشخاص",
+        },
+    ),
+    "waitlist_called": NotificationType(
+        category="reservation", priority="high", link_type="reservation",
+        title={"fa": "میزتان آماده است", "en": "Your table is ready", "ar": "طاولتك جاهزة"},
+        message={
+            "fa": "میز شما در {branch} آماده است{table_part}. لطفاً به میزبان مراجعه کنید.",
+            "en": "Your table at {branch} is ready{table_part}. Please see the host.",
+            "ar": "طاولتك في {branch} جاهزة{table_part}. يرجى التوجه إلى المضيف.",
+        },
+    ),
+    "waitlist_booked": NotificationType(
+        category="reservation", priority="high", link_type="reservation",
+        title={"fa": "میز خالی شد، رزرو شدید", "en": "A table freed up for you", "ar": "توفرت طاولة لك"},
+        message={
+            "fa": "از لیست انتظار: رزرو شما در {branch} برای {when} تأیید شد",
+            "en": "From the waitlist: your booking at {branch} for {when} is confirmed",
+            "ar": "من قائمة الانتظار: تم تأكيد حجزك في {branch} بتاريخ {when}",
+        },
+    ),
     "reservation_reminder": NotificationType(
         category="reservation", priority="high", link_type="reservation",
         title={"fa": "یادآوری رزرو", "en": "Reservation reminder", "ar": "تذكير بالحجز"},

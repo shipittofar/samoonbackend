@@ -65,6 +65,18 @@ class FixtureIn(_ShapeIn):
     label = serializers.CharField(max_length=60, required=False, allow_blank=True, default="")
 
 
+class BackgroundIn(serializers.Serializer):
+    """A floor's picture: an upload (purpose floor_plan_background) placed in cm."""
+
+    asset_id = serializers.UUIDField()
+    x = serializers.IntegerField(min_value=0, max_value=FLOOR_MAX)
+    y = serializers.IntegerField(min_value=0, max_value=FLOOR_MAX)
+    width = serializers.IntegerField(min_value=10, max_value=FLOOR_MAX)
+    height = serializers.IntegerField(min_value=10, max_value=FLOOR_MAX)
+    opacity = serializers.IntegerField(min_value=5, max_value=100, default=40)
+    public = serializers.BooleanField(default=False)
+
+
 class FloorIn(serializers.Serializer):
     id = serializers.UUIDField(required=False)
     name = serializers.CharField(max_length=60)
@@ -74,6 +86,8 @@ class FloorIn(serializers.Serializer):
     areas = AreaIn(many=True, required=False)
     tables = TableIn(many=True, required=False)
     fixtures = FixtureIn(many=True, required=False)
+    # Left out: the floor keeps its picture (none for a new floor); null: removed.
+    background = BackgroundIn(required=False, allow_null=True)
 
 
 class LayoutIn(serializers.Serializer):
@@ -90,6 +104,11 @@ class CopyIn(serializers.Serializer):
 
 class PublicQuery(serializers.Serializer):
     guests = serializers.IntegerField(min_value=PARTY_MIN, max_value=PARTY_MAX, required=False)
+
+
+class TimelineQuery(serializers.Serializer):
+    # The branch's local day; default today.
+    date = serializers.DateField(required=False)
 
 
 class StatsQuery(serializers.Serializer):

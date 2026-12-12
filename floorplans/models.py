@@ -61,6 +61,20 @@ class Floor(models.Model):
     width_cm = models.PositiveIntegerField()
     height_cm = models.PositiveIntegerField()
     sort_order = models.PositiveIntegerField(default=0)
+    # A picture under the drawing (the architect's plan, a photo from above)
+    # to draw over. Placed in cm like everything else; staff see it faded.
+    background = models.ImageField(upload_to="floor_plans/", null=True, blank=True, max_length=512)
+    background_asset = models.ForeignKey(
+        "uploads.UploadAsset", on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+    )
+    background_x = models.PositiveIntegerField(default=0)
+    background_y = models.PositiveIntegerField(default=0)
+    background_width = models.PositiveIntegerField(default=0)
+    background_height = models.PositiveIntegerField(default=0)
+    # 5..100 percent.
+    background_opacity = models.PositiveSmallIntegerField(default=40)
+    # Shown to guests and on the live floor too, not only in the editor.
+    background_public = models.BooleanField(default=False)
 
     class Meta:
         db_table = "floor_plan_floor"

@@ -87,7 +87,7 @@ class PastReservationTests(TestCase):
         unanswered = make_reservation(self.branch, customer=self.guest, starts_in=-timedelta(minutes=1), status=ReservationStatus.PENDING)
         with self.captureOnCommitCallbacks(execute=True):
             counts = close_past()
-        self.assertEqual(counts, {"no_show": 1, "completed": 1, "cancelled": 1})
+        self.assertEqual(counts, {"no_show": 1, "completed": 1, "cancelled": 1, "waitlist_expired": 0})
         for obj, expected in (
             (late, "no_show"), (early, "confirmed"), (seated, "completed"),
             (still_seated, "seated"), (unanswered, "cancelled"),

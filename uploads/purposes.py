@@ -29,7 +29,7 @@ class PurposePolicy:
     allow_multiple: bool
     tenant_required: bool
     permission_slug: str | None
-    # "self" | "tenant_settings" | "branch_settings" | "menu"
+    # "self" | "tenant_settings" | "branch_settings" | "menu" | "floor_plan" | "platform"
     authz: str
     # Storefront images are fetched anonymously by Next.js. Private purposes must set this False.
     public_object: bool = True
@@ -177,6 +177,21 @@ PURPOSE_REGISTRY: dict[str, PurposePolicy] = {
         max_dimension=0,
         allow_multiple=False,
         public_object=False,
+    ),
+    # A picture under a floor of a branch's floor plan (floorplans.Floor.background):
+    # whoever edits the plan. Large, so a drawn plan stays readable.
+    "floor_plan_background": PurposePolicy(
+        purpose="floor_plan_background",
+        tenant_required=True,
+        permission_slug=None,
+        authz="floor_plan",
+        allowed_mime_types=frozenset({"image/jpeg", "image/png", "image/webp"}),
+        allowed_extensions=frozenset({"jpg", "jpeg", "png", "webp"}),
+        max_bytes=DEFAULT_MAX_BYTES,
+        require_image=True,
+        variant_profile="image",
+        max_dimension=2400,
+        allow_multiple=False,
     ),
     "website_media": PurposePolicy(
         purpose="website_media",

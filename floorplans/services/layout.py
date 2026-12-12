@@ -14,8 +14,11 @@ from floorplans.models import Area, Fixture, Floor, FloorPlan, Table
 from reservations.models import Reservation
 from reservations.services.tables import reseat
 from tenants.models import Branch
+from uploads.services.attach import attach_asset_to_instance, detach_asset
 
 from .tables import retire_table_codes
+
+BACKGROUND_PURPOSE = "floor_plan_background"
 
 # Sizes are centimetres.
 LIMITS = {
@@ -55,6 +58,36 @@ def _shape(row) -> dict:
     return {f: getattr(row, f) for f in ("x", "y", "width", "height", "rotation")}
 
 
+def background_of(floor: Floor) -> dict | None:
+    """A floor's picture and where it lies, or None."""
+    if not floor.background:
+        return None
+    try:
+        url = floor.background.url
+    except (ValueError, AttributeError):
+        return None
+    return {
+        "asset_id": floor.background_asset_id,
+        "url": url,
+        "x": floor.background_x,
+        "y": floor.background_y,
+        "width": floor.background_width or floor.width_cm,
+        "height": floor.background_height or floor.height_cm,
+        "opacity": floor.background_opacity,
+        "public": floor.background_public,
+    }
+
+
+def public_backgrounds(out: dict) -> dict:
+    """A serialized layout as guests see it: only the pictures shown to them."""
+    for floor in out["floors"]:
+        bg = floor.get("background")
+        floor["background"] = (
+            {k: v for k, v in bg.items() if k != "asset_id"} if bg and bg["public"] else None
+        )
+    return out
+
+
 def serialize(plan: FloorPlan | None) -> dict:
     """The whole layout as the console edits it; an empty one without a plan."""
     if plan is None:
@@ -70,6 +103,7 @@ def serialize(plan: FloorPlan | None) -> dict:
                 "level": floor.level,
                 "width_cm": floor.width_cm,
                 "height_cm": floor.height_cm,
+                "background": background_of(floor),
                 "areas": [
                     {"id": a.id, "name": a.name, "color": a.color, "x": a.x, "y": a.y, "width": a.width, "height": a.height}
                     for a in floor.areas.all()
@@ -252,7 +286,13 @@ def save_layout(branch, floors: list[dict], *, version: int, actor=None, copied_
 
         Fixture.objects.filter(floor__plan=plan).exclude(id__in=list(rows["fixtures"])).delete()
         Area.objects.filter(floor__plan=plan).exclude(id__in=list(rows["areas"])).delete()
-        Floor.objects.filter(plan=plan).exclude(id__in=list(rows["floors"])).delete()
+        gone = Floor.objects.filter(plan=plan).exclude(id__in=list(rows["floors"]))
+        for floor in gone.filter(background_asset__isnull=False).select_related("background_asset"):
+            detach_asset(floor.background_asset)
+        gone.delete()
+        for floor in floors:
+            if "background" in floor:
+                _set_background(Floor.objects.get(pk=floor["id"]), floor["background"], branch=branch, actor=actor)
 
         plan.version += 1
         plan.updated_by = actor
@@ -262,6 +302,35 @@ def save_layout(branch, floors: list[dict], *, version: int, actor=None, copied_
         if unseated:
             reseat(unseated)
     return plan_of(branch)
+
+
+def _set_background(floor: Floor, value: dict | None, *, branch, actor) -> None:
+    """Give a floor its picture (an upload of this branch's business), move
+    it, or take it away; the previous upload is let go."""
+    if value is None:
+        if floor.background_asset_id or floor.background:
+            attach_asset_to_instance(
+                instance=floor, image_field="background", asset_fk="background_asset", asset=None,
+                user=actor, purpose=BACKGROUND_PURPOSE,
+            )
+            floor.save(update_fields=["background", "background_asset"])
+        return
+    if value["asset_id"] != floor.background_asset_id:
+        if actor is None:
+            raise ValidationError({"floors": "A picture can only be set by a person."})
+        attach_asset_to_instance(
+            instance=floor, image_field="background", asset_fk="background_asset", asset=value["asset_id"],
+            user=actor, purpose=BACKGROUND_PURPOSE, tenant_id=branch.tenant_id, branch_id=branch.id,
+            attached_to_type="floor_plan_floor",
+        )
+    floor.background_x, floor.background_y = value["x"], value["y"]
+    floor.background_width, floor.background_height = value["width"], value["height"]
+    floor.background_opacity = value.get("opacity", 40)
+    floor.background_public = value.get("public", False)
+    floor.save(update_fields=[
+        "background", "background_asset", "background_x", "background_y", "background_width",
+        "background_height", "background_opacity", "background_public",
+    ])
 
 
 def _upcoming_at(tables) -> list:
@@ -286,7 +355,8 @@ def _fresh_ids(floors: list[dict]) -> list[dict]:
     for floor in floors:
         area_ids = {a["id"]: uuid.uuid4() for a in floor["areas"]}
         out.append({
-            **{k: v for k, v in floor.items() if k not in ("areas", "tables", "fixtures")},
+            # A floor's picture stays with its branch (an upload belongs to one place).
+            **{k: v for k, v in floor.items() if k not in ("areas", "tables", "fixtures", "background")},
             "id": uuid.uuid4(),
             "areas": [{**a, "id": area_ids[a["id"]]} for a in floor["areas"]],
             "tables": [

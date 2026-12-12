@@ -198,6 +198,15 @@ def assert_purpose_authorized(
             return branch
         _deny()
 
+    if policy.authz == "floor_plan":
+        if branch is None:
+            raise UploadValidationException("branch_id is required for floor plan uploads.")
+        from floorplans.services.access import can_edit
+
+        if not can_edit(user=user, tenant_id=tenant.id, branch_id=branch.id):
+            _deny()
+        return branch
+
     if policy.authz == "menu":
         if branch is None:
             raise UploadValidationException("branch_id is required for menu uploads.")

@@ -432,7 +432,7 @@ class ReservationsBusinessLogicLayer:
 
     def seat_walk_in(
         self, *, user, tenant_id: UUID, branch_id: UUID, table_ids: list, party_size: int,
-        guest_name: str = "", guest_phone: str = "", notes: str = "",
+        guest_name: str = "", guest_phone: str = "", notes: str = "", customer=None,
     ) -> Reservation:
         """Guests who came in without a reservation, seated by staff at these
         tables now. They stay the branch's usual time, or until the tables'
@@ -458,7 +458,7 @@ class ReservationsBusinessLogicLayer:
             if minutes < WALK_IN_SHORTEST:
                 raise ReservationTableUnavailableException()
             reservation = self.dal.create_reservation(
-                branch=branch, customer=None, guest_name=guest_name.strip(), guest_phone=guest_phone.strip(),
+                branch=branch, customer=customer, guest_name=guest_name.strip(), guest_phone=guest_phone.strip(),
                 party_size=party_size, reserved_at=now, duration_minutes=minutes, notes=notes.strip(),
                 status=ReservationStatus.SEATED, source=ReservationSource.WALK_IN,
             )

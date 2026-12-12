@@ -1,3 +1,9 @@
+from reservations.models.waitlist import (
+    ACTIVE_WAITLIST,
+    WaitlistEntry,
+    WaitlistSource,
+    WaitlistStatus,
+)
 from reservations.models.reservation import (
     BranchReservationRules,
     Reservation,
@@ -5,4 +11,13 @@ from reservations.models.reservation import (
     ReservationStatus,
 )
 
-__all__ = ["BranchReservationRules", "Reservation", "ReservationSource", "ReservationStatus"]
+__all__ = [
+    "ACTIVE_WAITLIST",
+    "BranchReservationRules",
+    "Reservation",
+    "ReservationSource",
+    "ReservationStatus",
+    "WaitlistEntry",
+    "WaitlistSource",
+    "WaitlistStatus",
+]

@@ -73,3 +73,37 @@ class ReservationTableUnavailableException(BaseAppException):
     status_code = 400
     code = "reservation_table_unavailable"
     message = "That table is not free for this reservation."
+
+
+class WaitlistEntryNotFoundException(BaseAppException):
+    status_code = 404
+    code = "waitlist_entry_not_found"
+    message = "This guest is not on the waitlist."
+
+
+class WaitlistEntryClosedException(BaseAppException):
+    """Seated, booked, gone or expired: nothing more can be done with it."""
+
+    status_code = 400
+    code = "waitlist_entry_closed"
+    message = "This guest is no longer waiting."
+
+
+class WaitlistTimeOpenException(BaseAppException):
+    """The waitlist is for full times; a free one is simply booked."""
+
+    status_code = 400
+    code = "waitlist_time_open"
+    message = "That time can still be booked."
+
+
+class WaitlistTimeUnavailableException(BaseAppException):
+    status_code = 400
+    code = "waitlist_time_unavailable"
+    message = "That time is not one of the branch's times on that day."
+
+
+class WaitlistAlreadyJoinedException(BaseAppException):
+    status_code = 400
+    code = "waitlist_already_joined"
+    message = "You are already on this branch's waitlist for that day."

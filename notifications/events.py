@@ -204,6 +204,61 @@ def reservation_status_changed(reservation, *, actor=None) -> None:
     )
 
 
+def _waitlist_data(entry) -> dict:
+    return {
+        "entry_id": str(entry.id),
+        "branch": entry.branch.name,
+        "customer": entry.guest_name or _person(getattr(entry, "customer", None), "—"),
+        "party_size": entry.party_size,
+        "when": _when(entry.wanted_at, entry.branch),
+    }
+
+
+@_safe
+def waitlist_joined(entry) -> None:
+    tenant = entry.branch.tenant
+    notify(
+        recipients=tenant_staff_with(tenant, RESERVATION_STAFF_PERMISSIONS, branch=entry.branch),
+        type_="waitlist_joined",
+        tenant=tenant,
+        branch=entry.branch,
+        actor=entry.customer,
+        data=_waitlist_data(entry),
+        link_id=entry.id,
+        link_href="/console/reservations/live",
+    )
+
+
+@_safe
+def waitlist_called(entry, *, actor=None) -> None:
+    if entry.customer is None:
+        return
+    code = entry.called_table.code if entry.called_table_id else ""
+    notify(
+        recipients=[entry.customer],
+        type_="waitlist_called",
+        actor=actor,
+        # The table's code in the message, each language its own way.
+        data={**_waitlist_data(entry), "table": code, "table_part": f" ({code})" if code else ""},
+        link_id=entry.id,
+        link_href="/dashboard/reservations",
+    )
+
+
+@_safe
+def waitlist_booked(entry, *, actor=None) -> None:
+    if entry.customer is None or entry.reservation is None:
+        return
+    notify(
+        recipients=[entry.customer],
+        type_="waitlist_booked",
+        actor=actor,
+        data={**_waitlist_data(entry), "reservation_id": str(entry.reservation_id)},
+        link_id=entry.reservation_id,
+        link_href="/dashboard/reservations",
+    )
+
+
 @_safe
 def reservation_moved_by_customer(reservation, *, previous) -> None:
     tenant = reservation.branch.tenant

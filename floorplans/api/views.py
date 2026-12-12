@@ -1,3 +1,4 @@
+from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import permissions
@@ -6,14 +7,18 @@ from rest_framework.views import APIView
 
 from core.exceptions import BranchNotFoundException, ReservationsDisabledException
 from superadmin.api.permissions import IsPlatformSuperuser
-from floorplans.api.serializers import CopyIn, LayoutIn, PublicQuery, StatsQuery
+from floorplans.api.serializers import CopyIn, LayoutIn, PublicQuery, StatsQuery, TimelineQuery
 from floorplans.models import FixtureKind, FloorPlan, TableKind, TableShape, TableTag
 from floorplans.services import access, defaults
-from floorplans.services.layout import LIMITS, copy_layout, plan_of, save_layout, serialize, summary, tables_for_party
+from floorplans.services.layout import (
+    LIMITS, copy_layout, plan_of, public_backgrounds, save_layout, serialize, summary, tables_for_party,
+)
 from floorplans.services.live import live_floor
 from floorplans.services.stats import DEFAULT_DAYS, default_range, table_stats
+from floorplans.services.timeline import table_timeline
 from floorplans.services.tables import public_table, regenerate_table_qr, table_qr_codes
 from reservations.selectors import ReservationsDataAccessLayer
+from reservations.services.slots import branch_zone
 
 CHOICES = {
     "table_kinds": TableKind.values,
@@ -147,7 +152,7 @@ class PublicLayoutView(APIView):
         if not branch.reservations_enabled:
             raise ReservationsDisabledException()
         plan = plan_of(branch)
-        out = serialize(plan)
+        out = public_backgrounds(serialize(plan))
         out.pop("copied_from")
         guests = query.validated_data.get("guests")
         if guests is not None:
@@ -173,6 +178,25 @@ class ConsoleLiveView(APIView):
     def get(self, request, tenant_id, branch_id):
         branch = access.branch_for(user=request.user, tenant_id=tenant_id, branch_id=branch_id, edit=False)
         return Response(live_floor(branch))
+
+
+class ConsoleTimelineView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        tags=["Floor plans - Console"], summary="The branch's day, table by table",
+        description="Every reservation of the branch's local `date` (default today) by the tables it "
+                    "holds, for a timeline: `start`..`end` spans the opening hours and every reservation "
+                    "of the day (whole hours); `closed` when the day has no opening hours. Reservations "
+                    "without a table are in `unplaced`.",
+        parameters=[TimelineQuery], responses={200: OpenApiTypes.OBJECT},
+    )
+    def get(self, request, tenant_id, branch_id):
+        branch = access.branch_for(user=request.user, tenant_id=tenant_id, branch_id=branch_id, edit=False)
+        query = TimelineQuery(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        day = query.validated_data.get("date") or timezone.now().astimezone(branch_zone(branch)).date()
+        return Response(table_timeline(branch, day))
 
 
 class ConsoleStatsView(APIView):

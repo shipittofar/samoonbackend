@@ -17,6 +17,15 @@ from reservations.api.serializers import (
     ConsoleTableOptionSerializer,
     SetReservationTablesRequestSerializer,
     WalkInRequestSerializer,
+    AddWaitlistWalkInRequestSerializer,
+    BookWaitlistRequestSerializer,
+    CallWaitlistRequestSerializer,
+    ConsoleWaitlistEntrySerializer,
+    JoinWaitlistRequestSerializer,
+    MyWaitlistEntrySerializer,
+    SeatWaitlistRequestSerializer,
+    WaitlistEntrySerializer,
+    WaitlistQuerySerializer,
     ConsoleReservationDetailSerializer,
     ConsoleReservationResponseSerializer,
     ConsoleReservationsQuerySerializer,
@@ -27,7 +36,7 @@ from reservations.api.serializers import (
     UpdateReservationDurationRequestSerializer,
     UpdateReservationStatusRequestSerializer,
 )
-from reservations.services import ReservationsBusinessLogicLayer, rules
+from reservations.services import ReservationsBusinessLogicLayer, rules, waitlist
 from superadmin.api.permissions import IsPlatformSuperuser
 
 
@@ -440,3 +449,149 @@ class ConsoleWalkInView(APIView):
             user=request.user, tenant_id=tenant_id, branch_id=branch_id, **serializer.validated_data,
         )
         return Response(ConsoleReservationDetailSerializer(reservation).data, status=201)
+
+
+# ── Waitlist ─────────────────────────────────────────────────────────────────
+
+
+class WaitlistJoinView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_scope = "reservation_create"
+
+    def get_throttles(self):
+        return [ScopedRateThrottle()] if self.request.method == "POST" else []
+
+    @extend_schema(
+        tags=["Reservations"], summary="My waitlist entries",
+        description="The signed-in guest's entries still waiting (or called), with their place in line.",
+        responses={200: MyWaitlistEntrySerializer(many=True)},
+    )
+    def get(self, request, *args, **kwargs):
+        return Response(MyWaitlistEntrySerializer(waitlist.my_entries(request.user), many=True).data)
+
+    @extend_schema(
+        tags=["Reservations"], summary="Join a branch's waitlist",
+        description="For a time of the branch's day that is full (`waitlist_time_open` when it can be booked). "
+                    "When a table frees up then, the business may book it for the guest, who is told. "
+                    "One entry per guest, branch and day.",
+        request=JoinWaitlistRequestSerializer, responses={201: MyWaitlistEntrySerializer},
+    )
+    def post(self, request, *args, **kwargs):
+        serializer = JoinWaitlistRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        entry = waitlist.join_online(
+            customer=request.user, branch_id=data["branch_id"], day=data["date"], at=data["time"],
+            party_size=data["party_size"], guest_name=data["guest_name"], guest_phone=data["guest_phone"],
+            notes=data["notes"],
+        )
+        return Response(MyWaitlistEntrySerializer(entry).data, status=201)
+
+
+class WaitlistLeaveView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        tags=["Reservations"], summary="Leave a waitlist", request=None,
+        responses={200: MyWaitlistEntrySerializer},
+    )
+    def post(self, request, entry_id, *args, **kwargs):
+        entry = waitlist.leave(customer=request.user, entry_id=entry_id)
+        return Response(WaitlistEntrySerializer(entry).data)
+
+
+class ConsoleWaitlistView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        tags=["Reservations - Console"], summary="A branch's waitlist",
+        description="Who is waiting on the branch's local `date` (default today), in order: walk-ins and "
+                    "online guests for a full time. `fits`: tables staff could give each now (walk-ins, and "
+                    "online guests whose time has come) or at the time they wanted, best first. `done` counts "
+                    "the day's entries by how they ended. reservations.view.",
+        parameters=[WaitlistQuerySerializer], responses={200: OpenApiTypes.OBJECT},
+    )
+    def get(self, request, tenant_id, branch_id, *args, **kwargs):
+        query = WaitlistQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        data = waitlist.branch_list(
+            user=request.user, tenant_id=tenant_id, branch_id=branch_id, day=query.validated_data.get("date"),
+        )
+        return Response({**data, "entries": ConsoleWaitlistEntrySerializer(data["entries"], many=True).data})
+
+    @extend_schema(
+        tags=["Reservations - Console"], summary="Add walk-in guests to the waitlist",
+        description="Guests at the door when no table is free; today. reservations.manage.",
+        request=AddWaitlistWalkInRequestSerializer, responses={201: WaitlistEntrySerializer},
+    )
+    def post(self, request, tenant_id, branch_id, *args, **kwargs):
+        serializer = AddWaitlistWalkInRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        entry = waitlist.add_walk_in(
+            user=request.user, tenant_id=tenant_id, branch_id=branch_id, **serializer.validated_data,
+        )
+        return Response(WaitlistEntrySerializer(entry).data, status=201)
+
+
+def _entry_args(request, tenant_id, entry_id) -> dict:
+    return {"user": request.user, "tenant_id": tenant_id, "entry_id": entry_id}
+
+
+class ConsoleWaitlistCallView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        tags=["Reservations - Console"], summary="Call guests from the waitlist",
+        description="Their table is ready now: guests with an account are told (with the table, when given). "
+                    "Walk-ins, and online guests whose time has come. reservations.manage.",
+        request=CallWaitlistRequestSerializer, responses={200: WaitlistEntrySerializer},
+    )
+    def post(self, request, tenant_id, entry_id, *args, **kwargs):
+        body = CallWaitlistRequestSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        entry = waitlist.call(**_entry_args(request, tenant_id, entry_id), table_id=body.validated_data.get("table_id"))
+        return Response(WaitlistEntrySerializer(entry).data)
+
+
+class ConsoleWaitlistSeatView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        tags=["Reservations - Console"], summary="Seat guests from the waitlist",
+        description="At free tables now, like walk-ins; the entry keeps the reservation made. reservations.manage.",
+        request=SeatWaitlistRequestSerializer, responses={200: WaitlistEntrySerializer},
+    )
+    def post(self, request, tenant_id, entry_id, *args, **kwargs):
+        body = SeatWaitlistRequestSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        entry = waitlist.seat(**_entry_args(request, tenant_id, entry_id), table_ids=body.validated_data["table_ids"])
+        return Response(WaitlistEntrySerializer(entry).data)
+
+
+class ConsoleWaitlistBookView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        tags=["Reservations - Console"], summary="Book a freed table for online guests",
+        description="A table free at the time they wanted (still to come): a confirmed reservation is made "
+                    "for them and they are told. reservations.manage.",
+        request=BookWaitlistRequestSerializer, responses={200: WaitlistEntrySerializer},
+    )
+    def post(self, request, tenant_id, entry_id, *args, **kwargs):
+        body = BookWaitlistRequestSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        entry = waitlist.book(**_entry_args(request, tenant_id, entry_id), table_id=body.validated_data["table_id"])
+        return Response(WaitlistEntrySerializer(entry).data)
+
+
+class ConsoleWaitlistRemoveView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(
+        tags=["Reservations - Console"], summary="Take guests off the waitlist",
+        description="They left, or no longer wait. reservations.manage.",
+        request=None, responses={200: WaitlistEntrySerializer},
+    )
+    def post(self, request, tenant_id, entry_id, *args, **kwargs):
+        entry = waitlist.remove(**_entry_args(request, tenant_id, entry_id))
+        return Response(WaitlistEntrySerializer(entry).data)
