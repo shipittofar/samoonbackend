@@ -41,6 +41,9 @@ from orders.ws.notifications import (
 
 CANCELLABLE_STATUSES = {OrderStatus.PENDING, OrderStatus.CONFIRMED}
 
+# Steps the kitchen display takes (kitchen.manage is enough for these).
+KITCHEN_STATUS_STEPS = frozenset({OrderStatus.PREPARING, OrderStatus.READY})
+
 STATUS_TRANSITIONS = {
     OrderStatus.PENDING: {OrderStatus.CONFIRMED, OrderStatus.CANCELLED},
     OrderStatus.CONFIRMED: {OrderStatus.PREPARING, OrderStatus.CANCELLED},
@@ -297,7 +300,13 @@ class OrdersBusinessLogicLayer:
             if order is None:
                 raise OrderNotFoundException()
 
-            needed = ("orders.cancel",) if new_status == OrderStatus.CANCELLED else ("orders.manage",)
+            if new_status == OrderStatus.CANCELLED:
+                needed = ("orders.cancel",)
+            elif new_status in KITCHEN_STATUS_STEPS:
+                # The kitchen starts an order and marks it ready.
+                needed = ("orders.manage", "kitchen.manage")
+            else:
+                needed = ("orders.manage",)
             if not user_has_console_permissions(
                 user=user,
                 tenant_id=order.branch.tenant_id,

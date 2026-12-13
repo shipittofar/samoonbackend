@@ -309,6 +309,8 @@ ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
                 "branches.view",
                 "notifications.view",
                 "operations.view",
+                "kitchen.view",
+                "kitchen.manage",
                 "reviews.view",
                 "reviews.manage",
             }

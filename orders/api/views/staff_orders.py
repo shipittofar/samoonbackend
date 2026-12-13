@@ -87,3 +87,15 @@ class StaffOrderPaidView(APIView):
         order = staff_orders.mark_paid(user=request.user, order_id=order_id,
                                        payment_method=body.validated_data.get("payment_method"))
         return Response(OrderResponseSerializer(order).data)
+
+
+@extend_schema(tags=TAGS, summary="Kitchen display queue (accepted, preparing, ready)")
+class KitchenQueueView(APIView):
+    """GET /orders/console-orders/tenants/<t>/branches/<b>/kitchen/ (kitchen.view or orders.view)."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, tenant_id, branch_id):
+        from orders.services.kitchen import kitchen_queue
+
+        return Response(kitchen_queue(user=request.user, tenant_id=tenant_id, branch_id=branch_id))
