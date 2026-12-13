@@ -179,8 +179,14 @@ class StorageSettingsView(APIView):
         return response
 
     def put(self, request):
-        storage_settings.save(user=request.user, data=request.data)
-        return Response(storage_settings.admin_view())
+        before = storage_settings.connection()
+        value = storage_settings.save(user=request.user, data=request.data)
+        after = storage_settings.effective_connection(value.get("connection") or {})
+        body = storage_settings.admin_view()
+        if any(before[k] != after[k] for k in ("endpointUrl", "bucketName", "region")):
+            # A new bucket has no CORS: set it so uploads from the website work.
+            body["corsSetup"] = storage_settings.ensure_cors(user=request.user, conn=after)
+        return Response(body)
 
     def delete(self, request):
         storage_settings.reset(user=request.user)
@@ -202,6 +208,23 @@ class StorageConnectionTestView(APIView):
             conn.update({k: v for k, v in storage_settings._connection(raw).items() if v})
         return Response(storage_settings.check_connection(conn))
 
+
+@extend_schema(tags=["Platform - Storage"])
+class StorageCorsView(APIView):
+    """The bucket's CORS (platform superusers only): whether the website may
+    upload to the bucket in use. GET: the state. POST: set it (rules already on
+    the bucket are kept; the website's rule is added)."""
+
+    permission_classes = [IsPlatformSuperuser]
+
+    def get(self, request):
+        response = Response(storage_settings.cors_status())
+        response["Cache-Control"] = "no-store"
+        return response
+
+    def post(self, request):
+        return Response(storage_settings.apply_cors(user=request.user))
+
 @extend_schema(tags=["Platform - Storage"])
 class StorageKeysView(APIView):
     """Object-storage keys (platform superusers only). Write-only.
@@ -221,7 +244,10 @@ class StorageKeysView(APIView):
             data=request.data,
             check=lambda access, secret: storage_settings.check_connection(conn, keys=(access, secret)),
         )
-        response = Response(storage_settings.admin_view())
+        body = storage_settings.admin_view()
+        keys = (str(request.data.get("accessKey") or "").strip(), str(request.data.get("secretKey") or "").strip())
+        body["corsSetup"] = storage_settings.ensure_cors(user=request.user, conn=conn, keys=keys)
+        response = Response(body)
         response["Cache-Control"] = "no-store"
         return response
 

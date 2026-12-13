@@ -37,6 +37,9 @@ class StorageSettingsTests(TestCase):
         _clear()
         self.client = APIClient()
         self.root = make_user(is_superuser=True, is_staff=True)
+        cors = mock.patch.object(storage_settings, "cors_status", return_value={"state": "unknown"})
+        cors.start()
+        self.addCleanup(cors.stop)
 
     def tearDown(self):
         _clear()
@@ -140,7 +143,9 @@ class StorageSettingsTests(TestCase):
         with mock.patch("boto3.client") as client:
             client.return_value.head_bucket.return_value = {}
             res = self.client.post(TEST_URL, {"connection": {"bucketName": "try-bucket"}}, format="json")
-        self.assertEqual(res.json(), {"ok": True, "code": "ok", "message": ""})
+        body = res.json()
+        self.assertEqual({k: body[k] for k in ("ok", "code", "message")}, {"ok": True, "code": "ok", "message": ""})
+        self.assertIn("cors", body)
         self.assertEqual(client.return_value.head_bucket.call_args.kwargs, {"Bucket": "try-bucket"})
         self.assertNotIn("SHOULD-NEVER-SHOW", res.content.decode())
 
@@ -199,6 +204,9 @@ class StorageKeysTests(TestCase):
         self.client = APIClient()
         self.root = make_user(is_superuser=True, is_staff=True)
         self.client.force_authenticate(self.root)
+        cors = mock.patch.object(storage_settings, "ensure_cors", return_value={"ok": True, "code": "already"})
+        cors.start()
+        self.addCleanup(cors.stop)
 
     def tearDown(self):
         _clear()
@@ -380,3 +388,113 @@ class RegionalEndpointTests(TestCase):
         _clear()
         self.assertEqual(storage_settings.connection()["endpointUrl"], "https://hot.ir-central1.arvanstorage.ir")
         _clear()
+
+
+CORS_URL = "/api/platform/storage/cors/"
+
+
+class _FakeBucket:
+    """A bucket client that only knows CORS."""
+
+    def __init__(self, rules=None):
+        self.rules = rules
+        self.put_calls = []
+
+    def head_bucket(self, Bucket):
+        return {}
+
+    def get_bucket_cors(self, Bucket):
+        from botocore.exceptions import ClientError
+
+        if self.rules is None:
+            raise ClientError({"Error": {"Code": "NoSuchCORSConfiguration"}}, "GetBucketCors")
+        return {"CORSRules": self.rules}
+
+    def put_bucket_cors(self, Bucket, CORSConfiguration):
+        self.put_calls.append(CORSConfiguration)
+        self.rules = CORSConfiguration["CORSRules"]
+
+
+@override_settings(
+    **ENV,
+    CORS_ALLOWED_ORIGINS=["https://kadover.ir"],
+    PUBLIC_SITE_URL="https://www.kadover.ir/",
+)
+class BucketCorsTests(TestCase):
+    def setUp(self):
+        _clear()
+        self.client = APIClient()
+        self.root = make_user(is_superuser=True, is_staff=True)
+
+    def tearDown(self):
+        _clear()
+
+    def _with(self, bucket):
+        return mock.patch.object(storage_settings, "_bucket_client", return_value=bucket)
+
+    def test_site_origins_come_from_the_server_settings(self):
+        origins = storage_settings.site_origins()
+        self.assertIn("https://kadover.ir", origins)
+        self.assertIn("https://www.kadover.ir", origins)
+
+    def test_status_missing_incomplete_ok(self):
+        with self._with(_FakeBucket(None)):
+            self.assertEqual(storage_settings.cors_status()["state"], "missing")
+        partial = [{"AllowedOrigins": ["https://kadover.ir"], "AllowedMethods": ["GET", "PUT"]}]
+        with self._with(_FakeBucket(partial)):
+            status = storage_settings.cors_status()
+        self.assertEqual(status["state"], "incomplete")
+        self.assertEqual(status["missingOrigins"], ["https://www.kadover.ir"])
+        with self._with(_FakeBucket([{"AllowedOrigins": ["*"], "AllowedMethods": ["GET", "PUT"]}])):
+            self.assertEqual(storage_settings.cors_status()["state"], "ok")
+
+    def test_apply_keeps_other_rules_and_adds_the_website(self):
+        other = {"AllowedOrigins": ["https://other.example"], "AllowedMethods": ["GET"]}
+        bucket = _FakeBucket([other])
+        with self._with(bucket):
+            result = storage_settings.apply_cors(user=self.root)
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["cors"]["state"], "ok")
+        rules = bucket.put_calls[-1]["CORSRules"]
+        self.assertIn(other, rules)
+        self.assertIn("https://www.kadover.ir", rules[-1]["AllowedOrigins"])
+        # Applying again replaces our rule instead of piling up copies.
+        with self._with(bucket):
+            storage_settings.apply_cors(user=self.root)
+        self.assertEqual(len(bucket.rules), 2)
+        self.assertTrue(PlatformSettingChange.objects.filter(key=storage_settings.CORS_LOG_KEY).exists())
+
+    def test_endpoint_is_superusers_only(self):
+        self.client.force_authenticate(make_user())
+        self.assertEqual(self.client.get(CORS_URL).status_code, 403)
+        self.assertEqual(self.client.post(CORS_URL).status_code, 403)
+
+    def test_endpoint_reports_and_sets(self):
+        bucket = _FakeBucket(None)
+        self.client.force_authenticate(self.root)
+        with self._with(bucket):
+            self.assertEqual(self.client.get(CORS_URL).json()["state"], "missing")
+            body = self.client.post(CORS_URL).json()
+        self.assertTrue(body["ok"], body)
+        self.assertEqual(body["cors"]["state"], "ok")
+
+    def test_saving_a_new_bucket_sets_cors(self):
+        bucket = _FakeBucket(None)
+        self.client.force_authenticate(self.root)
+        with self._with(bucket), self.captureOnCommitCallbacks(execute=True):
+            res = self.client.put(
+                URL,
+                {"settings": {"connection": {"bucketName": "stsamoon",
+                                             "endpointUrl": "https://hot.ir-central1.arvanstorage.ir"}},
+                 "force": True},
+                format="json",
+            )
+        self.assertEqual(res.status_code, 200, res.content)
+        self.assertTrue(res.json()["corsSetup"]["ok"], res.json()["corsSetup"])
+        self.assertEqual(len(bucket.put_calls), 1)
+
+    def test_connection_test_reports_cors(self):
+        with self._with(_FakeBucket(None)):
+            result = storage_settings.check_connection(storage_settings.connection())
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["cors"]["state"], "missing")

@@ -39,6 +39,7 @@ from platform_settings.models import PlatformSetting, PlatformSettingChange
 logger = logging.getLogger(__name__)
 
 STORAGE_KEY = "storage.settings"
+CORS_LOG_KEY = "storage.cors"  # change log only: when the bucket CORS was set
 CACHE_KEY = "platform-storage-settings:v1"
 CACHE_TTL = 300
 # Each process also keeps the value for a moment, so a busy page does not
@@ -339,19 +340,10 @@ def check_connection(conn: dict, keys: tuple[str, str] | None = None) -> dict:
         return {"ok": False, "code": "keys_missing", "message": "The storage keys are not set."}
     if not conn.get("bucketName"):
         return {"ok": False, "code": "bucket_missing", "message": "No bucket name."}
-    import boto3
-    from botocore.config import Config as BotoConfig
     from botocore.exceptions import BotoCoreError, ClientError
 
     try:
-        client = boto3.client(
-            "s3",
-            endpoint_url=conn.get("endpointUrl") or None,
-            aws_access_key_id=access,
-            aws_secret_access_key=secret,
-            region_name=conn.get("region") or DEFAULT_REGION,
-            config=BotoConfig(signature_version="s3v4", connect_timeout=5, read_timeout=10, retries={"max_attempts": 1}),
-        )
+        client = _bucket_client(conn, (access, secret))
         client.head_bucket(Bucket=conn["bucketName"])
     except ClientError as exc:
         code = str((exc.response.get("Error") or {}).get("Code") or "error")
@@ -367,7 +359,194 @@ def check_connection(conn: dict, keys: tuple[str, str] | None = None) -> dict:
     except (BotoCoreError, ValueError) as exc:
         logger.info("Storage connection test failed: %s", type(exc).__name__)
         return {"ok": False, "code": "unreachable", "message": "The endpoint could not be reached."}
-    return {"ok": True, "code": "ok", "message": ""}
+    return {"ok": True, "code": "ok", "message": "", "cors": cors_status(conn, client=client)}
+
+
+def _bucket_client(conn: dict, keys: tuple[str, str]):
+    """An S3 client for bucket calls on Arvan's regional endpoint (path style)."""
+    import boto3
+    from botocore.config import Config as BotoConfig
+
+    access, secret = keys
+    return boto3.client(
+        "s3",
+        endpoint_url=regional_endpoint(conn.get("endpointUrl") or "") or None,
+        aws_access_key_id=access,
+        aws_secret_access_key=secret,
+        region_name=conn.get("region") or DEFAULT_REGION,
+        config=BotoConfig(
+            signature_version="s3v4",
+            connect_timeout=5,
+            read_timeout=10,
+            retries={"max_attempts": 1},
+            s3={"addressing_style": "path"},
+        ),
+    )
+
+
+# ------------------------------------------------------------------ CORS
+#
+# Pictures go from the browser straight to the bucket (presigned PUT). The
+# browser first asks the bucket whether the website may do that; the answer is
+# the bucket's CORS rules. A new bucket has none, so every upload fails with a
+# 403 until they are set. The website's addresses come from the server's own
+# settings (CORS_ALLOWED_ORIGINS and PUBLIC_SITE_URL).
+
+CORS_METHODS = ["GET", "PUT", "POST", "DELETE", "HEAD"]
+CORS_EXPOSE = ["ETag", "Content-Type", "Content-Length", "x-amz-request-id"]
+_DEV_ORIGINS = ("http://localhost:3000", "http://127.0.0.1:3000")
+
+
+def site_origins() -> list[str]:
+    """The website addresses that upload to the bucket."""
+    out: list[str] = []
+    candidates = list(getattr(settings, "CORS_ALLOWED_ORIGINS", []) or [])
+    site = (getattr(settings, "PUBLIC_SITE_URL", "") or "").strip()
+    if site:
+        parts = urlsplit(site)
+        if parts.scheme and parts.netloc:
+            candidates.append(f"{parts.scheme}://{parts.netloc}")
+    candidates.extend(_DEV_ORIGINS)
+    for origin in candidates:
+        origin = (origin or "").strip().rstrip("/")
+        if origin and origin not in out:
+            out.append(origin)
+    return out
+
+
+def _cors_rule() -> dict:
+    return {
+        "AllowedOrigins": site_origins(),
+        "AllowedMethods": list(CORS_METHODS),
+        "AllowedHeaders": ["*"],
+        "ExposeHeaders": list(CORS_EXPOSE),
+        "MaxAgeSeconds": 3600,
+    }
+
+
+def _site_origins_to_check() -> list[str]:
+    return [o for o in site_origins() if o not in _DEV_ORIGINS]
+
+
+def _missing_origins(rules: list[dict]) -> list[str]:
+    missing = []
+    for origin in _site_origins_to_check():
+        covered = False
+        for rule in rules or []:
+            origins = rule.get("AllowedOrigins") or []
+            methods = {m.upper() for m in rule.get("AllowedMethods") or []}
+            if (origin in origins or "*" in origins) and {"PUT", "GET"} <= methods:
+                covered = True
+                break
+        if not covered:
+            missing.append(origin)
+    return missing
+
+
+def cors_status(conn: dict | None = None, keys: tuple[str, str] | None = None, *, client=None) -> dict:
+    """Whether the bucket lets the website upload.
+
+    {"state": "ok" | "missing" | "incomplete" | "unknown", "missingOrigins": [...],
+    "origins": [...]}. "missing": no rules at all; "incomplete": rules that leave
+    out some website address; "unknown": the rules could not be read.
+    """
+    from botocore.exceptions import BotoCoreError, ClientError
+
+    conn = conn or connection()
+    out = {"state": "unknown", "missingOrigins": [], "origins": _site_origins_to_check()}
+    try:
+        if client is None:
+            from platform_settings.services import storage_secrets
+
+            access, secret = keys or storage_secrets.credentials()
+            if not (access and secret and conn.get("bucketName")):
+                return out
+            client = _bucket_client(conn, (access, secret))
+        rules = client.get_bucket_cors(Bucket=conn["bucketName"]).get("CORSRules") or []
+    except ClientError as exc:
+        code = str((exc.response.get("Error") or {}).get("Code") or "")
+        if code == "NoSuchCORSConfiguration":
+            out.update(state="missing", missingOrigins=out["origins"])
+        return out
+    except (BotoCoreError, ValueError):
+        return out
+    missing = _missing_origins(rules)
+    out.update(state="incomplete" if missing else "ok", missingOrigins=missing)
+    return out
+
+
+def apply_cors(*, user=None, conn: dict | None = None, keys: tuple[str, str] | None = None) -> dict:
+    """Set the bucket's CORS so the website can upload. Rules already on the
+    bucket are kept; the website's rule is added (or replaced).
+
+    {"ok": bool, "code": str, "message": str, "cors": cors_status}.
+    """
+    from botocore.exceptions import BotoCoreError, ClientError
+
+    from platform_settings.services import storage_secrets
+
+    conn = conn or connection()
+    access, secret = keys or storage_secrets.credentials()
+    if not (access and secret):
+        return {"ok": False, "code": "keys_missing", "message": "The storage keys are not set."}
+    if not conn.get("bucketName"):
+        return {"ok": False, "code": "bucket_missing", "message": "No bucket name."}
+    ours = _cors_rule()
+    try:
+        client = _bucket_client(conn, (access, secret))
+        try:
+            existing = client.get_bucket_cors(Bucket=conn["bucketName"]).get("CORSRules") or []
+        except ClientError as exc:
+            if str((exc.response.get("Error") or {}).get("Code") or "") != "NoSuchCORSConfiguration":
+                raise
+            existing = []
+        # Drop an earlier copy of our rule (same methods, origins a subset of ours).
+        kept = [
+            r for r in existing
+            if not (
+                sorted(m.upper() for m in r.get("AllowedMethods") or []) == sorted(CORS_METHODS)
+                and set(r.get("AllowedOrigins") or []) <= set(ours["AllowedOrigins"])
+            )
+        ]
+        kept = [{k: v for k, v in r.items() if k != "ID" or v} for r in kept]
+        client.put_bucket_cors(Bucket=conn["bucketName"], CORSConfiguration={"CORSRules": [*kept, ours]})
+        status = cors_status(conn, client=client)
+    except ClientError as exc:
+        code = str((exc.response.get("Error") or {}).get("Code") or "error")
+        logger.info("Setting bucket CORS failed: %s", code)
+        messages = {
+            "403": "The keys may not change this bucket's CORS.",
+            "AccessDenied": "The keys may not change this bucket's CORS.",
+            "404": "The bucket was not found at this endpoint.",
+            "NoSuchBucket": "The bucket was not found at this endpoint.",
+        }
+        return {"ok": False, "code": code, "message": messages.get(code, "The storage refused the request.")}
+    except (BotoCoreError, ValueError) as exc:
+        logger.info("Setting bucket CORS failed: %s", type(exc).__name__)
+        return {"ok": False, "code": "unreachable", "message": "The endpoint could not be reached."}
+    PlatformSettingChange.objects.create(
+        key=CORS_LOG_KEY,
+        previous_value=None,
+        new_value={"bucket": conn["bucketName"], "origins": ours["AllowedOrigins"]},
+        reason="",
+        changed_by=user if getattr(user, "is_authenticated", False) else None,
+    )
+    return {"ok": True, "code": "ok", "message": "", "cors": status}
+
+
+def ensure_cors(*, user=None, conn: dict | None = None, keys: tuple[str, str] | None = None) -> dict:
+    """After the connection or keys change: set the bucket's CORS when it does
+    not already let the website upload. Never raises."""
+    try:
+        status = cors_status(conn, keys)
+        if status["state"] == "ok":
+            return {"ok": True, "code": "already", "message": "", "cors": status}
+        if status["state"] == "unknown":
+            return {"ok": False, "code": "unknown", "message": "The bucket's CORS could not be read.", "cors": status}
+        return apply_cors(user=user, conn=conn, keys=keys)
+    except Exception:  # noqa: BLE001 - saving the settings must not fail because of this
+        logger.exception("Could not set the bucket's CORS")
+        return {"ok": False, "code": "error", "message": "The bucket's CORS could not be set."}
 
 
 # ---------------------------------------------------------------- saving
@@ -380,6 +559,13 @@ def _effective_with(saved_connection: dict) -> dict:
 
 
 @transaction.atomic
+def effective_connection(saved_connection: dict) -> dict:
+    """The connection that ``saved_connection`` gives with the .env values."""
+    out = _effective_with(saved_connection)
+    out["endpointUrl"] = regional_endpoint(out["endpointUrl"])
+    return out
+
+
 def save(*, user, data) -> dict:
     """Replace the settings. When the bucket, endpoint or region change, the new
     connection must pass check_connection unless ``force`` is true (a wrong
@@ -498,6 +684,7 @@ def admin_view() -> dict:
         "connection": connection(),
         "envConnection": env_connection(),
         "keys": keys_status(),
+        "siteOrigins": _site_origins_to_check(),
         "uploadsDirect": bool(getattr(settings, "UPLOADS_DIRECT", True)),
         "defaults": {
             "purposes": defaults,
