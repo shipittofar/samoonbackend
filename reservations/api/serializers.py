@@ -2,6 +2,7 @@ from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from core.utils.timezones import branch_zone_field
 from reservations.models import Reservation, ReservationStatus
 from reservations.services.rules import LIMITS
 from reservations.services.slots import branch_zone, longest_end
@@ -150,6 +151,7 @@ class ReservationResponseSerializer(serializers.ModelSerializer):
     branch_id = serializers.UUIDField(source="branch.id", read_only=True)
     tables = serializers.SerializerMethodField()
     can_edit = serializers.SerializerMethodField()
+    time_zone = branch_zone_field()
 
     class Meta:
         model = Reservation
@@ -158,6 +160,7 @@ class ReservationResponseSerializer(serializers.ModelSerializer):
             "tenant_id",
             "branch_id",
             "branch_name",
+            "time_zone",
             "business_name",
             "guest_name",
             "guest_phone",

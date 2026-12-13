@@ -1,6 +1,7 @@
 # orders/api/serializers/response.py
 from rest_framework import serializers
 
+from core.utils.timezones import branch_zone_field
 from orders.models import Order, OrderDeliveryAddress, OrderItem, OrderItemExtra
 from tenants.api.serializers.response.tenant_summary import TenantSummarySerializer
 
@@ -74,6 +75,7 @@ class OrderResponseSerializer(serializers.ModelSerializer):
     table_id = serializers.UUIDField(source="floor_table_id", read_only=True, allow_null=True)
     branch_id = serializers.UUIDField(source="branch.id", read_only=True)
     branch_name = serializers.CharField(source="branch.name", read_only=True)
+    time_zone = branch_zone_field()
     branch_slug = serializers.CharField(source="branch.slug", read_only=True)
     tenant_id = serializers.UUIDField(source="branch.tenant.id", read_only=True)
     tenant_name = serializers.CharField(source="branch.tenant.name", read_only=True)
@@ -111,6 +113,7 @@ class OrderResponseSerializer(serializers.ModelSerializer):
             "order_number",
             "branch_id",
             "branch_name",
+            "time_zone",
             "branch_slug",
             "tenant_id",
             "tenant_name",
@@ -149,6 +152,7 @@ class OrderResponseSerializer(serializers.ModelSerializer):
 class OrderListItemLightweightResponseSerializer(serializers.ModelSerializer):
     branch_id = serializers.UUIDField(source="branch.id", read_only=True)
     branch_name = serializers.CharField(source="branch.name", read_only=True)
+    time_zone = branch_zone_field()
 
     class Meta:
         model = Order
@@ -157,6 +161,7 @@ class OrderListItemLightweightResponseSerializer(serializers.ModelSerializer):
             "order_number",
             "branch_id",
             "branch_name",
+            "time_zone",
             "order_type",
             "status",
             "payment_status",
@@ -172,6 +177,7 @@ class OrderListItemResponseSerializer(serializers.ModelSerializer):
     table_id = serializers.UUIDField(source="floor_table_id", read_only=True, allow_null=True)
     branch_id = serializers.UUIDField(source="branch.id", read_only=True)
     branch_name = serializers.CharField(source="branch.name", read_only=True)
+    time_zone = branch_zone_field()
     tenant_id = serializers.UUIDField(source="branch.tenant.id", read_only=True)
     tenant_is_active = serializers.BooleanField(
         source="branch.tenant.is_active", read_only=True
@@ -205,6 +211,7 @@ class OrderListItemResponseSerializer(serializers.ModelSerializer):
             "order_number",
             "branch_id",
             "branch_name",
+            "time_zone",
             "tenant_id",
             "tenant_is_active",
             "tenant_status",

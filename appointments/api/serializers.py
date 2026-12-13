@@ -1,6 +1,7 @@
 from django.utils import timezone
 from rest_framework import serializers
 
+from core.utils.timezones import branch_zone_field
 from appointments.models import Appointment, AppointmentStatus, BranchAppointmentSettings, Provider
 from appointments.services.bll import CUSTOMER_CHANGEABLE
 from menu.services.item_kind import duration_of
@@ -147,11 +148,12 @@ class AppointmentSerializer(serializers.ModelSerializer):
     local_end_time = serializers.SerializerMethodField()
     code = serializers.SerializerMethodField()
     can_change = serializers.SerializerMethodField()
+    time_zone = branch_zone_field()
 
     class Meta:
         model = Appointment
         fields = [
-            "id", "code", "tenant_id", "branch_id", "branch_name", "business_name", "provider_id", "provider_name",
+            "id", "code", "tenant_id", "branch_id", "branch_name", "time_zone", "business_name", "provider_id", "provider_name",
             "service_id", "service_name", "price", "currency", "duration_minutes", "starts_at", "ends_at",
             "local_date", "local_time", "local_end_time", "guest_name", "guest_phone", "notes", "status",
             "can_change", "created_at",

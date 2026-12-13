@@ -44,6 +44,23 @@ def branch_zone_name(branch) -> str:
     return branch_zone(branch).key
 
 
+def branch_zone_field():
+    """A read-only serializer field with the object's branch time zone, so a
+    page shows the branch's clock wherever the reader is."""
+    from rest_framework import serializers
+
+    class BranchZoneField(serializers.Field):
+        def __init__(self, **kwargs):
+            kwargs.setdefault("source", "branch")
+            kwargs["read_only"] = True
+            super().__init__(**kwargs)
+
+        def to_representation(self, branch):
+            return branch_zone_name(branch)
+
+    return BranchZoneField()
+
+
 # ── Calendars ────────────────────────────────────────────────────────────────
 
 def gregorian_to_jalali(gy: int, gm: int, gd: int) -> tuple[int, int, int]:
