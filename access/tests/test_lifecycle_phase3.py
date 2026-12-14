@@ -111,7 +111,8 @@ class MembershipLifecycleTests(TestCase):
             tenant_id=self.tenant.id, user_id=self.user.id
         )
         self.assertEqual(restored.id, self.membership.id)
-        self.assertEqual(restored.status, StaffMembershipStatus.ACTIVE)
+        # A re-invite waits for the person to accept, like a first invite.
+        self.assertEqual(restored.status, StaffMembershipStatus.PENDING)
         assignment.refresh_from_db()
         self.assertEqual(assignment.status, AssignmentStatus.REVOKED)
 

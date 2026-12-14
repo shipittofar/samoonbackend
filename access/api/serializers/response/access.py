@@ -163,3 +163,42 @@ class StaffAssignmentSerializer(serializers.Serializer):
             locations.append({"id": str(branch.id), "name": branch.name})
 
         return locations
+
+
+class MyInvitationSerializer(serializers.Serializer):
+    """One of the signed-in person's own pending invitations."""
+
+    id = serializers.UUIDField()
+    status = serializers.CharField()
+    invited_at = serializers.DateTimeField(source="updated_at")
+    business = serializers.SerializerMethodField()
+    invited_by = serializers.SerializerMethodField()
+    roles = serializers.SerializerMethodField()
+
+    def get_business(self, obj):
+        tenant = obj.tenant
+        return {"id": str(tenant.id), "name": tenant.name, "slug": tenant.slug}
+
+    def get_invited_by(self, obj):
+        inviter = obj.invited_by
+        if inviter is None:
+            return None
+        return " ".join(p for p in (inviter.first_name, inviter.last_name) if p) or None
+
+    def get_roles(self, obj):
+        out = []
+        for a in obj.assignments.all():
+            out.append(
+                {
+                    "name": a.role.name,
+                    "slug": a.role.slug,
+                    "mode": a.mode,
+                    "all_locations": a.all_locations,
+                    "locations": [] if a.all_locations else sorted(
+                        {loc.branch.name for loc in a.locations.all()}
+                    ),
+                    "valid_from": a.valid_from.isoformat() if a.valid_from else None,
+                    "valid_until": a.valid_until.isoformat() if a.valid_until else None,
+                }
+            )
+        return out

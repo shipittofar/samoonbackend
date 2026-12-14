@@ -3,4 +3,5 @@ from .access import (
     PermissionSerializer,
     StaffMembershipSerializer,
     StaffAssignmentSerializer,
+    MyInvitationSerializer,
 )

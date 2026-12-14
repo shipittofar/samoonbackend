@@ -154,6 +154,22 @@ class StaffDataAccessLayer:
             .order_by("-created_at")
         )
 
+    def get_pending_invitations_for_user(self, *, user) -> QuerySet[StaffMembership]:
+        """The person's own invitations still waiting for an answer, newest first."""
+        return (
+            StaffMembership.objects.filter(user_id=user.id, status="pending")
+            .select_related("tenant", "invited_by")
+            .prefetch_related(
+                Prefetch(
+                    "assignments",
+                    queryset=StaffAssignment.objects.exclude(status="revoked")
+                    .select_related("role")
+                    .prefetch_related("locations__branch"),
+                )
+            )
+            .order_by("-updated_at")
+        )
+
     def get_membership_by_id(self, *, tenant_id, membership_id) -> StaffMembership | None:
         return (
             StaffMembership.objects.filter(tenant_id=tenant_id, id=membership_id)

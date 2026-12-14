@@ -18,7 +18,10 @@ from access.api.views.memberships import (
     StaffMembershipListCreateView,
     StaffMembershipRemoveView,
     StaffMembershipRetrieveUpdateView,
+    StaffMembershipResendView,
     StaffUserLookupView,
+    MyInvitationListView,
+    MyInvitationAnswerView,
     SwitchActiveTenantAPIView,
     SwitchActiveBranchAPIView,
 )
@@ -46,6 +49,22 @@ urlpatterns = [
         "tenants/<uuid:tenant_id>/staff-memberships/<uuid:membership_id>/",
         StaffMembershipRetrieveUpdateView.as_view(),
         name="staff-membership-retrieve-update",
+    ),
+    path(
+        "tenants/<uuid:tenant_id>/staff-memberships/<uuid:membership_id>/resend/",
+        StaffMembershipResendView.as_view(),
+        name="staff-membership-resend",
+    ),
+    path("my-invitations/", MyInvitationListView.as_view(), name="my-invitations"),
+    path(
+        "my-invitations/<uuid:membership_id>/accept/",
+        MyInvitationAnswerView.as_view(answer="accept"),
+        name="my-invitation-accept",
+    ),
+    path(
+        "my-invitations/<uuid:membership_id>/decline/",
+        MyInvitationAnswerView.as_view(answer="decline"),
+        name="my-invitation-decline",
     ),
     path(
         "tenants/<uuid:tenant_id>/staff-memberships/<uuid:membership_id>/remove/",

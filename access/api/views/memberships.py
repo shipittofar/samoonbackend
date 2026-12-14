@@ -20,7 +20,11 @@ from access.api.serializers.request import (
     SwitchActiveTenantInputSerializer,
     SwitchActiveBranchInputSerializer,
 )
-from access.api.serializers.response import StaffAssignmentSerializer, StaffMembershipSerializer
+from access.api.serializers.response import (
+    MyInvitationSerializer,
+    StaffAssignmentSerializer,
+    StaffMembershipSerializer,
+)
 from access.authorization import RequirePermission
 from core.exceptions import StaffAssignmentNotFoundException, StaffMembershipNotFoundException
 from access.selectors import staff_selector
@@ -45,7 +49,12 @@ class StaffMembershipListCreateView(ListCreateAPIView):
     pagination_class = StaffConsolePagination
 
     def get_queryset(self):
-        return staff_selector.get_membership_queryset(tenant_id=self.kwargs["tenant_id"])
+        qs = staff_selector.get_membership_queryset(tenant_id=self.kwargs["tenant_id"])
+        # ?status=pending or ?status=active,suspended
+        statuses = [s for s in (self.request.query_params.get("status") or "").split(",") if s]
+        if statuses:
+            qs = qs.filter(status__in=statuses)
+        return qs
 
     def get_serializer_class(self):
         if self.request.method == "POST":
@@ -152,6 +161,57 @@ class StaffMembershipRemoveView(GenericAPIView):
             actor_id=request.user.id,
         )
         return Response(StaffMembershipSerializer(membership).data, status=status.HTTP_200_OK)
+
+
+@extend_schema(
+    tags=["Access - Staff Membership"],
+    summary="Resend a pending invitation",
+    description="Sends the invitation notification again; pending invites only, once a minute.",
+)
+class StaffMembershipResendView(GenericAPIView):
+    permission_classes = (IsAuthenticated, RequirePermission("staff.manage"))
+    serializer_class = StaffMembershipSerializer
+
+    def post(self, request, *args, **kwargs):
+        membership = membership_service.resend_invite(
+            tenant_id=kwargs["tenant_id"],
+            membership_id=kwargs["membership_id"],
+            actor_id=request.user.id,
+        )
+        return Response(StaffMembershipSerializer(membership).data, status=status.HTTP_200_OK)
+
+
+@extend_schema(
+    tags=["Access - Staff Membership"],
+    summary="My pending staff invitations",
+    description="The signed-in person's own pending invitations, with the role each one grants.",
+)
+class MyInvitationListView(GenericAPIView):
+    permission_classes = (IsAuthenticated,)
+    serializer_class = MyInvitationSerializer
+
+    def get(self, request, *args, **kwargs):
+        rows = staff_selector.get_pending_invitations_for_user(user=request.user)
+        return Response(MyInvitationSerializer(rows, many=True).data)
+
+
+@extend_schema(
+    tags=["Access - Staff Membership"],
+    summary="Accept or decline one of my invitations",
+)
+class MyInvitationAnswerView(GenericAPIView):
+    permission_classes = (IsAuthenticated,)
+    serializer_class = MyInvitationSerializer
+    answer = "accept"
+
+    def post(self, request, *args, **kwargs):
+        method = (
+            membership_service.accept_invitation
+            if self.answer == "accept"
+            else membership_service.decline_invitation
+        )
+        membership = method(user=request.user, membership_id=kwargs["membership_id"])
+        return Response({"id": str(membership.id), "status": membership.status})
 
 
 @extend_schema(

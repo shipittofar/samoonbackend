@@ -407,6 +407,42 @@ TYPES: dict[str, NotificationType] = {
         },
     ),
     # ── Staff ─────────────────────────────────────────────────────────────
+    "staff_invited": NotificationType(
+        category="staff", priority="high",
+        title={"fa": "دعوت به همکاری", "en": "Team invitation", "ar": "دعوة للانضمام"},
+        message={
+            "fa": "«{business}» شما را به کارکنانش دعوت کرده است. از «دعوت‌های من» بپذیرید یا رد کنید.",
+            "en": "“{business}” invited you to join its staff. Accept or decline it in My invitations.",
+            "ar": "دعاك «{business}» للانضمام إلى فريقه. اقبل الدعوة أو ارفضها من «دعواتي».",
+        },
+    ),
+    "staff_invite_cancelled": NotificationType(
+        category="staff", priority="normal",
+        title={"fa": "دعوت لغو شد", "en": "Invitation withdrawn", "ar": "تم سحب الدعوة"},
+        message={
+            "fa": "«{business}» دعوت همکاری را لغو کرد",
+            "en": "“{business}” withdrew its staff invitation",
+            "ar": "سحب «{business}» دعوة الانضمام",
+        },
+    ),
+    "staff_invite_accepted": NotificationType(
+        category="staff", priority="normal", link_type="tenant",
+        title={"fa": "دعوت پذیرفته شد", "en": "Invitation accepted", "ar": "تم قبول الدعوة"},
+        message={
+            "fa": "{name} دعوت «{business}» را پذیرفت و به کارکنان اضافه شد",
+            "en": "{name} accepted the invitation and joined “{business}”",
+            "ar": "قبل {name} الدعوة وانضم إلى «{business}»",
+        },
+    ),
+    "staff_invite_declined": NotificationType(
+        category="staff", priority="normal", link_type="tenant",
+        title={"fa": "دعوت رد شد", "en": "Invitation declined", "ar": "تم رفض الدعوة"},
+        message={
+            "fa": "{name} دعوت «{business}» را رد کرد",
+            "en": "{name} declined the invitation to “{business}”",
+            "ar": "رفض {name} دعوة «{business}»",
+        },
+    ),
     "staff_created": NotificationType(
         category="staff", priority="normal", link_type="tenant",
         title={"fa": "به تیم اضافه شدید", "en": "You joined a team", "ar": "انضممت إلى فريق"},

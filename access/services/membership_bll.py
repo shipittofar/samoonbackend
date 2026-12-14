@@ -67,15 +67,17 @@ class MembershipBusinessLogicLayer:
                     if existing.status == MembershipStatus.REMOVED:
                         if invited_by_id is not None:
                             existing.invited_by_id = invited_by_id
-                        if existing.joined_at is None:
+                        # Re-invitation reuses the same row; prior assignments stay
+                        # revoked. Like a first invite it waits for the person to
+                        # accept, unless the caller asks for ACTIVE.
+                        existing.status = status
+                        if status == MembershipStatus.ACTIVE and existing.joined_at is None:
                             existing.joined_at = timezone.now()
-                        # Re-invitation restores the same row; prior assignments stay revoked.
-                        existing.status = MembershipStatus.ACTIVE
                         existing.save(
                             update_fields=["status", "invited_by", "joined_at", "updated_at"]
                         )
                         self._schedule_effective_permissions_invalidation(existing)
-                        self._notify_member(existing, "staff_created")
+                        self._notify_member(existing, self._created_notification(status))
                         return existing
                     raise ValidationError(
                         {"user_id": "This user already has a membership for this tenant."}
@@ -89,12 +91,81 @@ class MembershipBusinessLogicLayer:
                     joined_at=timezone.now() if status == MembershipStatus.ACTIVE else None,
                 )
                 self._schedule_effective_permissions_invalidation(membership)
-                self._notify_member(membership, "staff_created")
+                self._notify_member(membership, self._created_notification(status))
                 return membership
         except IntegrityError as exc:
             raise ValidationError(
                 {"user_id": "This user already has a membership for this tenant."}
             ) from exc
+
+    @staticmethod
+    def _created_notification(status: str) -> str:
+        return "staff_invited" if status == MembershipStatus.PENDING else "staff_created"
+
+    RESEND_COOLDOWN_SECONDS = 60
+
+    def resend_invite(self, *, tenant_id, membership_id, actor_id=None) -> StaffMembership:
+        """Send the invitation notification again. Pending invites only, at most
+        once a minute each."""
+        from django.core.cache import cache
+
+        membership = self._get_membership_in_tenant_or_raise(
+            tenant_id=tenant_id, membership_id=membership_id
+        )
+        if membership.status != MembershipStatus.PENDING:
+            raise ValidationError({"status": "Only a pending invitation can be resent."})
+        key = f"staff-invite-resend:{membership.id}"
+        if not cache.add(key, 1, timeout=self.RESEND_COOLDOWN_SECONDS):
+            raise ValidationError(
+                {"detail": "This invitation was just sent. Wait a minute and try again."}
+            )
+        membership.save(update_fields=["updated_at"])
+        self._notify_member(membership, "staff_invited", actor_id=actor_id)
+        return membership
+
+    def _get_own_pending_invitation_or_raise(self, *, user, membership_id) -> StaffMembership:
+        membership = (
+            StaffMembership.objects.select_for_update()
+            .filter(id=membership_id, user_id=user.id, status=MembershipStatus.PENDING)
+            .first()
+        )
+        if membership is None:
+            raise StaffMembershipNotFoundException()
+        return membership
+
+    def accept_invitation(self, *, user, membership_id) -> StaffMembership:
+        """The invited person joins: the membership becomes active."""
+        with transaction.atomic():
+            membership = self._get_own_pending_invitation_or_raise(
+                user=user, membership_id=membership_id
+            )
+            membership.status = MembershipStatus.ACTIVE
+            if membership.joined_at is None:
+                membership.joined_at = timezone.now()
+            membership.save(update_fields=["status", "joined_at", "updated_at"])
+            self._schedule_effective_permissions_invalidation(membership)
+            self._notify_inviter(membership, "staff_invite_accepted")
+        return membership
+
+    def decline_invitation(self, *, user, membership_id) -> StaffMembership:
+        """The invited person says no: the invitation is closed and its role
+        grants revoked. The business may invite them again later."""
+        with transaction.atomic():
+            membership = self._get_own_pending_invitation_or_raise(
+                user=user, membership_id=membership_id
+            )
+            membership.status = MembershipStatus.REMOVED
+            membership.save(update_fields=["status", "updated_at"])
+            self._revoke_non_terminal_assignments(membership=membership, actor_id=user.id)
+            self._schedule_effective_permissions_invalidation(membership)
+            self._notify_inviter(membership, "staff_invite_declined")
+        return membership
+
+    @staticmethod
+    def _notify_inviter(membership: StaffMembership, type_: str) -> None:
+        from notifications import events as notification_events
+
+        notification_events.staff_invitation_answered(membership, type_)
 
     def invite_staff(
         self,
@@ -237,6 +308,7 @@ class MembershipBusinessLogicLayer:
         if membership.status == MembershipStatus.REMOVED:
             return membership
 
+        was_invite = membership.status == MembershipStatus.PENDING
         with transaction.atomic():
             membership.status = MembershipStatus.REMOVED
             membership.save(update_fields=["status", "updated_at"])
@@ -257,7 +329,11 @@ class MembershipBusinessLogicLayer:
                 active_tenant_id=membership.tenant_id,
             ).update(active_tenant_id=None, active_branch_id=None)
             self._schedule_effective_permissions_invalidation(membership)
-            self._notify_member(membership, "staff_removed", actor_id=actor_id)
+            self._notify_member(
+                membership,
+                "staff_invite_cancelled" if was_invite else "staff_removed",
+                actor_id=actor_id,
+            )
 
         return membership
 

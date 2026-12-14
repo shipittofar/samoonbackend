@@ -553,9 +553,17 @@ def business_request_decided(item, *, actor=None) -> None:
 # ── Staff ────────────────────────────────────────────────────────────────────
 
 
+_STAFF_MEMBER_LINKS = {
+    "staff_created": "/console",
+    # The invited person answers from their own account, not the console.
+    "staff_invited": "/dashboard/invitations",
+}
+
+
 @_safe
 def staff_membership_changed(membership, type_: str, *, actor=None) -> None:
-    """type_: staff_created | staff_suspended | staff_removed."""
+    """To the staff member. type_: staff_invited | staff_invite_cancelled |
+    staff_created | staff_suspended | staff_removed."""
     tenant = membership.tenant
     notify(
         recipients=[membership.user],
@@ -564,7 +572,28 @@ def staff_membership_changed(membership, type_: str, *, actor=None) -> None:
         actor=actor,
         data={"business": tenant.name, "tenant_id": str(tenant.id)},
         link_id=tenant.id,
-        link_href="/console" if type_ == "staff_created" else "",
+        link_href=_STAFF_MEMBER_LINKS.get(type_, ""),
+    )
+
+
+@_safe
+def staff_invitation_answered(membership, type_: str) -> None:
+    """To whoever sent the invitation. type_: staff_invite_accepted | staff_invite_declined."""
+    if not membership.invited_by_id:
+        return
+    tenant = membership.tenant
+    person = membership.user
+    name = " ".join(p for p in (person.first_name, person.last_name) if p) or (
+        person.email or person.phone_number or ""
+    )
+    notify(
+        recipients=[membership.invited_by],
+        type_=type_,
+        tenant=tenant,
+        actor=person,
+        data={"business": tenant.name, "tenant_id": str(tenant.id), "name": name},
+        link_id=tenant.id,
+        link_href="/console/staff",
     )
 
 
