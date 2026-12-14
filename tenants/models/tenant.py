@@ -278,6 +278,21 @@ class Branch(WebPImageMixin, models.Model):
     order_warn_minutes = models.PositiveIntegerField(default=10)
     order_auto_cancel_minutes = models.PositiveIntegerField(default=30)
 
+    # --- kitchen display (orders.services.kitchen) ---
+    # Each dish of an order gets a start time so the whole order is ready
+    # together.
+    kitchen_timing_enabled = models.BooleanField(default=True)
+    # Tell the cook when the same dish of another order starts within this
+    # many minutes, so it is made in one go.
+    kitchen_batch_alerts_enabled = models.BooleanField(default=True)
+    kitchen_batch_window_minutes = models.PositiveIntegerField(
+        default=2, validators=[MinValueValidator(1), MaxValueValidator(10)],
+    )
+    # For dishes without a preparation time on the menu.
+    kitchen_default_prep_minutes = models.PositiveIntegerField(
+        default=10, validators=[MinValueValidator(1), MaxValueValidator(180)],
+    )
+
     cuisines = models.JSONField(default=list, blank=True)
     amenities = models.JSONField(default=list, blank=True)
 

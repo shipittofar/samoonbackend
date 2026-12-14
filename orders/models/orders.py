@@ -4,6 +4,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
 
 
 class OrderType(models.TextChoices):
@@ -283,6 +284,16 @@ class OrderItem(models.Model):
     )
 
     notes = models.TextField(blank=True)
+
+    # --- kitchen (see orders.services.kitchen) ---
+    # Minutes the dish takes, copied from the menu item when ordered, so a
+    # later menu change does not move open orders. None = unknown (the
+    # branch's default is used).
+    prep_minutes = models.PositiveIntegerField(null=True, blank=True)
+    # When the line was added (a staff order can get more lines later).
+    added_at = models.DateTimeField(default=timezone.now)
+    kitchen_started_at = models.DateTimeField(null=True, blank=True)
+    kitchen_ready_at = models.DateTimeField(null=True, blank=True)
 
     def calculate_total_price(self) -> Decimal:
         """

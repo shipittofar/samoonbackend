@@ -101,3 +101,166 @@ class KitchenTests(TestCase):
         Order.objects.filter(pk=order_id).update(status=OrderStatus.PENDING)
         body = self.queue(self.kitchen).json()
         self.assertEqual((body["pending_count"], body["orders"]), (1, []))
+
+
+class KitchenTimingTests(KitchenTests):
+    """Dishes start so the whole order is ready together; same dishes are batched."""
+
+    def setUp(self):
+        super().setUp()
+        cat = self.kebab.category
+        self.kebab.preparation_time = 15
+        self.kebab.save(update_fields=["preparation_time"])
+        self.salad = MenuItem.objects.create(branch=self.branch, category=cat, name="Salad",
+                                             price=Decimal("40.00"), preparation_time=5)
+        self.soup = MenuItem.objects.create(branch=self.branch, category=cat, name="Soup", price=Decimal("30.00"))
+
+    def order(self, *lines, table=4):
+        self.client.force_authenticate(self.waiter)
+        res = self.client.post(self.base + "take/", {
+            "table_number": table,
+            "items": [{"menu_item_id": str(item.id), "quantity": qty} for item, qty in lines],
+        }, format="json")
+        self.assertEqual(res.status_code, 201, res.content)
+        return res.json()["id"]
+
+    def row(self, order_id, user=None):
+        body = self.queue(user or self.kitchen).json()
+        return next(r for r in body["orders"] if r["id"] == order_id), body
+
+    def step(self, item_ids, step, user=None):
+        self.client.force_authenticate(user or self.kitchen)
+        return self.client.post(self.base + "kitchen/items/", {"item_ids": item_ids, "step": step}, format="json")
+
+    @staticmethod
+    def at(value):
+        from django.utils.dateparse import parse_datetime
+        return parse_datetime(value)
+
+    def test_each_dish_starts_so_the_order_is_ready_together(self):
+        order_id = self.order((self.kebab, 1), (self.salad, 1))
+        row, body = self.row(order_id)
+        kebab, salad = row["items"]
+        self.assertEqual((kebab["prep_minutes"], salad["prep_minutes"]), (15, 5))
+        target = self.at(row["target_at"])
+        self.assertEqual((target - self.at(kebab["start_by"])).total_seconds(), 15 * 60)
+        self.assertEqual((target - self.at(salad["start_by"])).total_seconds(), 5 * 60)
+        # The slow dish starts now; the salad ten minutes later.
+        self.assertLessEqual(self.at(kebab["start_by"]), self.at(body["server_time"]))
+        self.assertEqual((self.at(salad["start_by"]) - self.at(kebab["start_by"])).total_seconds(), 600)
+
+    def test_the_preparation_time_is_kept_from_when_it_was_ordered(self):
+        order_id = self.order((self.kebab, 1))
+        self.kebab.preparation_time = 40
+        self.kebab.save(update_fields=["preparation_time"])
+        [item] = self.row(order_id)[0]["items"]
+        self.assertEqual((item["prep_minutes"], item["prep_known"]), (15, True))
+
+    def test_a_dish_without_a_time_uses_the_branch_default(self):
+        order_id = self.order((self.soup, 1))
+        [item] = self.row(order_id)[0]["items"]
+        self.assertEqual((item["prep_minutes"], item["prep_known"]), (10, False))
+
+    def test_starting_and_finishing_dishes_moves_the_order(self):
+        order_id = self.order((self.kebab, 1), (self.salad, 1))
+        kebab, salad = self.row(order_id)[0]["items"]
+        res = self.step([kebab["id"]], "start")
+        self.assertEqual(res.status_code, 200, res.content)
+        row = next(r for r in res.json()["orders"] if r["id"] == order_id)
+        self.assertEqual(row["status"], "preparing")
+        self.assertIsNotNone(row["items"][0]["started_at"])
+        self.assertIsNone(row["items"][0]["start_by"])
+        self.assertEqual(self.step([kebab["id"]], "ready").status_code, 200)
+        self.assertEqual(self.row(order_id)[0]["status"], "preparing")
+        self.assertEqual(self.step([salad["id"]], "ready").status_code, 200)
+        row = self.row(order_id)[0]
+        self.assertEqual(row["status"], "ready")
+        self.assertTrue(all(i["done_at"] for i in row["items"]))
+
+    def test_reset_undoes_a_dish(self):
+        order_id = self.order((self.kebab, 1), (self.salad, 1))
+        kebab = self.row(order_id)[0]["items"][0]
+        self.step([kebab["id"]], "start")
+        self.assertEqual(self.step([kebab["id"]], "reset").status_code, 200)
+        self.assertIsNone(self.row(order_id)[0]["items"][0]["started_at"])
+
+    def test_who_may_step_dishes(self):
+        order_id = self.order((self.kebab, 1))
+        [item] = self.row(order_id)[0]["items"]
+        elsewhere = self.staff("kitchen", self.other_branch)
+        self.assertEqual(self.step([item["id"]], "start", user=elsewhere).status_code, 403)
+        self.assertEqual(self.step([item["id"]], "start", user=self.manager).status_code, 200)
+
+    def test_dishes_of_another_branch_are_refused(self):
+        other_cat = MenuCategory.objects.create(branch=self.other_branch, name="Mains")
+        MenuItem.objects.create(branch=self.other_branch, category=other_cat, name="Kebab", price=Decimal("1"))
+        from orders.models import OrderItem
+
+        order_id = self.order((self.kebab, 1))
+        item = OrderItem.objects.get(order_id=order_id)
+        elsewhere = self.staff("kitchen", self.other_branch)
+        self.client.force_authenticate(elsewhere)
+        base = f"/api/orders/console-orders/tenants/{self.tenant.id}/branches/{self.other_branch.id}/"
+        res = self.client.post(base + "kitchen/items/", {"item_ids": [item.id], "step": "start"}, format="json")
+        self.assertEqual(res.status_code, 400)
+
+    def test_the_same_dish_in_two_orders_is_one_batch(self):
+        first = self.order((self.kebab, 2), table=4)
+        second = self.order((self.kebab, 1), (self.salad, 1), table=7)
+        body = self.queue(self.kitchen).json()
+        [batch] = body["batches"]
+        self.assertEqual((batch["name"], batch["total_quantity"], batch["started_quantity"]), ("Kebab", 3, 0))
+        self.assertEqual({line["order_id"] for line in batch["lines"]}, {first, second})
+        keys = {i["batch"] for r in body["orders"] for i in r["items"] if i["name"] == "Kebab"}
+        self.assertEqual(keys, {batch["key"]})
+
+    def test_a_new_dish_joins_one_started_moments_ago(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from orders.models import OrderItem
+
+        first = self.order((self.kebab, 2))
+        OrderItem.objects.filter(order_id=first).update(kitchen_started_at=timezone.now() - timedelta(minutes=1))
+        self.order((self.kebab, 1), table=7)
+        [batch] = self.queue(self.kitchen).json()["batches"]
+        self.assertEqual((batch["total_quantity"], batch["started_quantity"]), (3, 2))
+
+    def test_a_dish_started_long_ago_is_not_joined(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from orders.models import OrderItem
+
+        first = self.order((self.kebab, 2))
+        OrderItem.objects.filter(order_id=first).update(kitchen_started_at=timezone.now() - timedelta(minutes=5))
+        self.order((self.kebab, 1), table=7)
+        self.assertEqual(self.queue(self.kitchen).json()["batches"], [])
+
+    def settings_call(self, user, data=None):
+        self.client.force_authenticate(user)
+        if data is None:
+            return self.client.get(self.base + "kitchen/settings/")
+        return self.client.patch(self.base + "kitchen/settings/", data, format="json")
+
+    def test_settings_turn_the_features_off(self):
+        self.assertEqual(self.settings_call(self.waiter).status_code, 200)
+        self.assertEqual(self.settings_call(self.waiter, {"timing_enabled": False}).status_code, 403)
+        res = self.settings_call(self.kitchen, {"timing_enabled": False, "batch_alerts_enabled": False,
+                                                "batch_window_minutes": 3})
+        self.assertEqual(res.status_code, 200, res.content)
+        self.assertEqual(res.json(), {"timing_enabled": False, "batch_alerts_enabled": False,
+                                      "batch_window_minutes": 3, "default_prep_minutes": 10})
+        self.order((self.kebab, 1))
+        self.order((self.kebab, 1), table=7)
+        body = self.queue(self.kitchen).json()
+        self.assertEqual(body["batches"], [])
+        self.assertEqual(body["settings"]["timing_enabled"], False)
+        self.assertTrue(all(r["target_at"] is None for r in body["orders"]))
+        self.assertTrue(all(i["start_by"] is None for r in body["orders"] for i in r["items"]))
+
+    def test_settings_are_checked(self):
+        res = self.settings_call(self.kitchen, {"batch_window_minutes": 0})
+        self.assertEqual(res.status_code, 400)

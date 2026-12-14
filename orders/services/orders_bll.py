@@ -684,6 +684,7 @@ class OrdersBusinessLogicLayer:
                 unit_price=menu_item.price,
                 total_price=item_total,
                 notes=item_data.get("notes", ""),
+                prep_minutes=menu_item.preparation_time,
             )
 
             for extra_id, extra_price in extras:
