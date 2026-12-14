@@ -32,11 +32,10 @@ class RolePermissionAddSerializer(serializers.Serializer):
     )
 
 
-class StaffMembershipCreateSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = StaffMembership
-        fields = ("user", "status")
-        extra_kwargs = {"status": {"required": False}}
+class StaffUserLookupSerializer(serializers.Serializer):
+    """An email or a phone number, typed in full; never a partial search."""
+
+    identifier = serializers.CharField(max_length=254, trim_whitespace=True)
 
 
 class StaffMembershipUpdateSerializer(serializers.ModelSerializer):
@@ -60,6 +59,60 @@ class _StaffAssignmentScopeValidatorMixin:
                     )
                 }
             )
+
+
+class StaffMembershipCreateSerializer(
+    _StaffAssignmentScopeValidatorMixin, serializers.ModelSerializer
+):
+    """Invite one user; with ``role_id`` the first role grant is made in the same step."""
+
+    role_id = serializers.UUIDField(required=False)
+    location_ids = serializers.ListField(
+        child=serializers.UUIDField(), required=False, allow_empty=True
+    )
+    all_locations = serializers.BooleanField(required=False, default=False)
+    mode = serializers.ChoiceField(
+        choices=AssignmentMode.choices, default=AssignmentMode.MANAGE, required=False
+    )
+    valid_from = serializers.DateTimeField(required=False, allow_null=True)
+    valid_until = serializers.DateTimeField(required=False, allow_null=True)
+
+    class Meta:
+        model = StaffMembership
+        fields = (
+            "user",
+            "status",
+            "role_id",
+            "location_ids",
+            "all_locations",
+            "mode",
+            "valid_from",
+            "valid_until",
+        )
+        extra_kwargs = {"status": {"required": False}}
+
+    def validate_role_id(self, value):
+        role = Role.objects.filter(id=value).first()
+        if role is None:
+            raise serializers.ValidationError("Role not found.")
+        request = self.context.get("request")
+        actor = getattr(request, "user", None) if request is not None else None
+        if actor is not None:
+            assert_role_assignable_by_actor(role=role, actor=actor)
+        return value
+
+    def validate(self, attrs):
+        if attrs.get("role_id"):
+            self._validate_location_scope(
+                all_locations=attrs.get("all_locations", False),
+                location_ids=attrs.get("location_ids", []),
+            )
+        valid_from, valid_until = attrs.get("valid_from"), attrs.get("valid_until")
+        if valid_from and valid_until and valid_until <= valid_from:
+            raise serializers.ValidationError(
+                {"valid_until": "Must be after valid_from."}
+            )
+        return attrs
 
 
 class StaffAssignmentCreateSerializer(

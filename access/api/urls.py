@@ -18,6 +18,7 @@ from access.api.views.memberships import (
     StaffMembershipListCreateView,
     StaffMembershipRemoveView,
     StaffMembershipRetrieveUpdateView,
+    StaffUserLookupView,
     SwitchActiveTenantAPIView,
     SwitchActiveBranchAPIView,
 )
@@ -35,6 +36,11 @@ urlpatterns = [
         "tenants/<uuid:tenant_id>/staff-memberships/",
         StaffMembershipListCreateView.as_view(),
         name="staff-membership-list-create",
+    ),
+    path(
+        "tenants/<uuid:tenant_id>/staff-memberships/lookup-user/",
+        StaffUserLookupView.as_view(),
+        name="staff-membership-lookup-user",
     ),
     path(
         "tenants/<uuid:tenant_id>/staff-memberships/<uuid:membership_id>/",

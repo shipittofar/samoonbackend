@@ -9,11 +9,13 @@ from rest_framework.generics import (
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 
 from access.api.serializers.request import (
     StaffAssignmentCreateSerializer,
     StaffAssignmentUpdateSerializer,
     StaffMembershipCreateSerializer,
+    StaffUserLookupSerializer,
     StaffMembershipUpdateSerializer,
     SwitchActiveTenantInputSerializer,
     SwitchActiveBranchInputSerializer,
@@ -53,15 +55,47 @@ class StaffMembershipListCreateView(ListCreateAPIView):
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
 
-        membership = membership_service.create_membership(
+        membership = membership_service.invite_staff(
             tenant_id=kwargs["tenant_id"],
-            user_id=serializer.validated_data["user"].id,
+            user_id=data["user"].id,
             invited_by_id=request.user.id,
-            status=serializer.validated_data.get("status", "pending"),
+            status=data.get("status", "pending"),
+            assignment={
+                key: data[key]
+                for key in ("role_id", "location_ids", "all_locations", "mode", "valid_from", "valid_until")
+                if key in data
+            },
         )
 
         return Response(StaffMembershipSerializer(membership).data, status=status.HTTP_201_CREATED)
+
+
+@extend_schema(
+    tags=["Access - Staff Membership"],
+    summary="Find one user to invite",
+    description=(
+        "Takes a full email or phone number (in the body, never the URL) and returns "
+        "that one account, or found=false. No partial or name search."
+    ),
+)
+class StaffUserLookupView(GenericAPIView):
+    permission_classes = (IsAuthenticated, RequirePermission("staff.manage"))
+    serializer_class = StaffUserLookupSerializer
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "staff_user_lookup"
+
+    def post(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        result = membership_service.lookup_user_for_invite(
+            tenant_id=kwargs["tenant_id"],
+            identifier=serializer.validated_data["identifier"],
+        )
+        if result.get("found"):
+            result["user"]["id"] = str(result["user"]["id"])
+        return Response(result, status=status.HTTP_200_OK)
 
 
 @extend_schema(

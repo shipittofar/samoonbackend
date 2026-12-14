@@ -3,6 +3,7 @@ from .access import (
     RolePermissionReplaceSerializer,
     RoleCreateSerializer,
     StaffMembershipCreateSerializer,
+    StaffUserLookupSerializer,
     StaffAssignmentCreateSerializer,
     StaffAssignmentUpdateSerializer,
     StaffMembershipUpdateSerializer,

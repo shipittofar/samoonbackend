@@ -96,6 +96,110 @@ class MembershipBusinessLogicLayer:
                 {"user_id": "This user already has a membership for this tenant."}
             ) from exc
 
+    def invite_staff(
+        self,
+        *,
+        tenant_id,
+        user_id,
+        invited_by_id,
+        status: str = MembershipStatus.PENDING,
+        assignment: dict | None = None,
+    ) -> StaffMembership:
+        """Membership plus, when ``assignment`` has a role, its first role grant —
+        both or neither."""
+        with transaction.atomic():
+            membership = self.create_membership(
+                tenant_id=tenant_id,
+                user_id=user_id,
+                invited_by_id=invited_by_id,
+                status=status,
+            )
+            if assignment and assignment.get("role_id"):
+                all_locations = bool(assignment.get("all_locations"))
+                self.create_assignment(
+                    membership_id=membership.id,
+                    role_id=assignment["role_id"],
+                    location_ids=[] if all_locations else assignment.get("location_ids", []),
+                    all_locations=all_locations,
+                    mode=assignment.get("mode"),
+                    valid_from=assignment.get("valid_from"),
+                    valid_until=assignment.get("valid_until"),
+                    granted_by_id=invited_by_id,
+                )
+        return membership
+
+    def lookup_user_for_invite(self, *, tenant_id, identifier: str) -> dict:
+        """Find one account by its full email or phone number — never a partial
+        match, so an admin learns about nobody they did not already know.
+
+        Returns ``{"found": False}`` or the person's name, a masked copy of what
+        was typed, and how they already stand in this tenant.
+        """
+        from accounts import phone as phone_utils
+        from tenants.models import Tenant
+
+        value = (identifier or "").strip()
+        if "@" in value:
+            user = User.objects.filter(email__iexact=value, is_active=True).first()
+            masked = self._mask_email(user.email) if user else ""
+        else:
+            try:
+                candidates = self._phone_candidates(value, phone_utils)
+            except phone_utils.InvalidPhoneNumber as exc:
+                raise ValidationError({"identifier": str(exc)}) from exc
+            user = User.objects.filter(phone_number__in=candidates, is_active=True).first()
+            masked = self._mask_phone(user.phone_number) if user else ""
+
+        if user is None:
+            return {"found": False}
+
+        membership = (
+            StaffMembership.objects.filter(tenant_id=tenant_id, user_id=user.id)
+            .only("id", "status")
+            .first()
+        )
+        owner_user_id = (
+            Tenant.objects.filter(id=tenant_id).values_list("owner__user_id", flat=True).first()
+        )
+        return {
+            "found": True,
+            "user": {
+                "id": user.id,
+                "first_name": user.first_name or "",
+                "last_name": user.last_name or "",
+                "contact": masked,
+            },
+            "membership_status": membership.status if membership else None,
+            "is_owner": owner_user_id is not None and str(owner_user_id) == str(user.id),
+        }
+
+    @staticmethod
+    def _phone_candidates(raw: str, phone_utils) -> list[str]:
+        """Stored forms a typed number may have. Without a + or 00 prefix it is
+        taken as an Iranian number; older accounts may keep the trunk 0."""
+        cleaned = phone_utils._SEPARATORS.sub("", raw.translate(phone_utils._DIGITS))
+        if cleaned.startswith("00"):
+            cleaned = "+" + cleaned[2:]
+        if cleaned.startswith("+"):
+            if not cleaned[1:].isdigit() or not 7 <= len(cleaned) - 1 <= 15:
+                raise phone_utils.InvalidPhoneNumber(
+                    "That is not a valid phone number or email."
+                )
+            return [cleaned]
+        national = phone_utils.normalize_national("+98", cleaned)
+        return [f"+98{national}", f"+980{national}"]
+
+    @staticmethod
+    def _mask_email(email: str) -> str:
+        local, _, domain = email.partition("@")
+        return f"{local[:2]}***@{domain}"
+
+    @staticmethod
+    def _mask_phone(number: str) -> str:
+        if len(number) <= 7:
+            return "***"
+        return f"{number[:-7]}***{number[-4:]}"
+
     def update_membership(self, *, tenant_id, membership_id, **fields) -> StaffMembership:
         membership = self._get_membership_in_tenant_or_raise(
             tenant_id=tenant_id, membership_id=membership_id

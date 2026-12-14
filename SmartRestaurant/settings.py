@@ -326,6 +326,9 @@ REST_FRAMEWORK = {
         'review_write': '20/hour',
         # Coordinates -> city/area label (cached per place; signed-out visitors too).
         'address_geocode': '300/hour',
+        # Invite lookups (one full email or phone each), per user: stops an
+        # admin from probing which numbers have accounts.
+        'staff_user_lookup': '60/hour',
     },
 }
 # IP-to-country database (DB-IP Lite .mmdb, downloaded by deploy/backend-up.sh);
