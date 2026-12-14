@@ -99,3 +99,14 @@ class KitchenQueueView(APIView):
         from orders.services.kitchen import kitchen_queue
 
         return Response(kitchen_queue(user=request.user, tenant_id=tenant_id, branch_id=branch_id))
+
+
+class LiveBoardView(APIView):
+    """GET /orders/console-orders/tenants/<t>/branches/<b>/live/ (operations.view)."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, tenant_id, branch_id):
+        from orders.services.live_board import live_board
+
+        return Response(live_board(user=request.user, tenant_id=tenant_id, branch_id=branch_id))

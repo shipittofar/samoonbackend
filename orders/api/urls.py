@@ -19,6 +19,7 @@ from orders.api.views import (
 from orders.api.views.staff_orders import (
     ConsoleOrderDetailView,
     KitchenQueueView,
+    LiveBoardView,
     StaffFindCustomerView,
     StaffOrderItemsView,
     StaffOrderPaidView,
@@ -94,6 +95,11 @@ urlpatterns = [
         "console-orders/tenants/<uuid:tenant_id>/branches/<uuid:branch_id>/kitchen/",
         KitchenQueueView.as_view(),
         name="console-kitchen-queue",
+    ),
+    path(
+        "console-orders/tenants/<uuid:tenant_id>/branches/<uuid:branch_id>/live/",
+        LiveBoardView.as_view(),
+        name="console-live-board",
     ),
     path(
         "console-orders/tenants/<uuid:tenant_id>/branches/<uuid:branch_id>/find-customer/",
