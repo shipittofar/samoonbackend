@@ -1,21 +1,26 @@
 from __future__ import annotations
 
+from decimal import Decimal
+
 from django.db.models import (
     CharField,
     Count,
     DateTimeField,
     Exists,
     IntegerField,
+    Max,
+    Min,
     OuterRef,
     Q,
     Subquery,
+    Sum,
     Value,
 )
 from django.db.models.functions import Coalesce, Concat, Greatest
 from django.db.models.query import QuerySet
 
 from accounts.models import User
-from orders.models import Order
+from orders.models import Order, OrderItem, OrderStatus
 from reservations.models import Reservation
 
 
@@ -109,6 +114,78 @@ class ConsoleCustomersDataAccessLayer:
                 )
 
         return queryset.order_by("-last_activity_at", "id")
+
+    @staticmethod
+    def get_customer_for_console_tenant(*, tenant_id, customer_id) -> User | None:
+        """One customer of the tenant with their activity there, or None when
+        they never ordered or booked at this business."""
+        customer = (
+            ConsoleCustomersDataAccessLayer.list_customers_for_console_tenant(
+                tenant_id=tenant_id,
+            )
+            .filter(pk=customer_id)
+            .first()
+        )
+        if customer is None:
+            return None
+
+        all_orders = ConsoleCustomersDataAccessLayer._scoped_orders(
+            tenant_id=tenant_id
+        ).filter(customer_id=customer_id).order_by()
+        all_reservations = ConsoleCustomersDataAccessLayer._scoped_reservations(
+            tenant_id=tenant_id
+        ).filter(customer_id=customer_id).order_by()
+
+        # Cancelled orders are not revenue (same rule as analytics).
+        kept = all_orders.exclude(status=OrderStatus.CANCELLED)
+        money = kept.aggregate(total=Sum("total"), n=Count("id"))
+        customer.total_spent = money["total"] or Decimal("0")
+        customer.avg_order_value = (
+            (customer.total_spent / money["n"]).quantize(Decimal("0.01"))
+            if money["n"] else Decimal("0")
+        )
+        customer.favorite_item = (
+            OrderItem.objects.filter(order__in=kept)
+            .values("name")
+            .annotate(qty=Sum("quantity"))
+            .order_by("-qty", "name")
+            .values_list("name", flat=True)
+            .first()
+        )
+
+        branches: dict = {}
+        firsts = []
+        for key, activity in (
+            ("orders_count", all_orders),
+            ("reservations_count", all_reservations),
+        ):
+            rows = activity.values("branch_id", "branch__name", "branch__currency").annotate(
+                n=Count("id"), first=Min("created_at"), last=Max("created_at")
+            )
+            for row in rows:
+                branch = branches.setdefault(
+                    row["branch_id"],
+                    {
+                        "branch_id": row["branch_id"],
+                        "branch_name": row["branch__name"],
+                        "currency": row["branch__currency"],
+                        "orders_count": 0,
+                        "reservations_count": 0,
+                        "last_activity_at": row["last"],
+                    },
+                )
+                branch[key] = row["n"]
+                branch["last_activity_at"] = max(branch["last_activity_at"], row["last"])
+                firsts.append(row["first"])
+        customer.first_activity_at = min(firsts)
+        customer.branches = sorted(
+            branches.values(), key=lambda b: b["last_activity_at"], reverse=True
+        )
+        # Money is in the branches' menu currency, as in analytics.
+        customer.currency = next(
+            (b["currency"] for b in customer.branches if b["currency"]), "IRT"
+        )
+        return customer
 
     @staticmethod
     def _scoped_orders(*, tenant_id, branch_id=None):

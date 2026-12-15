@@ -121,8 +121,11 @@ class OrdersDataAccessLayer:
         status: Optional[str] = None,
         search: Optional[str] = None,
         branch_ids=None,
+        customer_id: Optional[UUID] = None,
     ):
         queryset = Order.objects.filter(branch__tenant_id=tenant_id)
+        if customer_id is not None:
+            queryset = queryset.filter(customer_id=customer_id)
 
         if branch_id is not None:
             queryset = queryset.filter(branch_id=branch_id)

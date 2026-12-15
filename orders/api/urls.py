@@ -8,6 +8,8 @@ from addresses.api.views.legacy import (
 from orders.api.views import (
     ConsoleOrderListView,
     ConsolePendingOrderCountView,
+    ConsoleTenantCustomerDetailView,
+    ConsoleTenantCustomerReviewsView,
     ConsoleTenantCustomersListView,
     ConsoleTenantOrdersListView,
     OrderCancelView,
@@ -71,6 +73,16 @@ urlpatterns = [
         "console-orders/tenants/<uuid:tenant_id>/customers/",
         ConsoleTenantCustomersListView.as_view(),
         name="console-customer-tenant-list",
+    ),
+    path(
+        "console-orders/tenants/<uuid:tenant_id>/customers/<uuid:customer_id>/",
+        ConsoleTenantCustomerDetailView.as_view(),
+        name="console-customer-detail",
+    ),
+    path(
+        "console-orders/tenants/<uuid:tenant_id>/customers/<uuid:customer_id>/reviews/",
+        ConsoleTenantCustomerReviewsView.as_view(),
+        name="console-customer-reviews",
     ),
     path(
         "console-orders/tenants/<uuid:tenant_id>/branches/",

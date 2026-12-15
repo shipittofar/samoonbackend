@@ -126,6 +126,7 @@ class ConsoleReservationsQuerySerializer(serializers.Serializer):
     date_to = serializers.DateField(required=False)
     status = serializers.ChoiceField(choices=ReservationStatus.choices, required=False)
     search = serializers.CharField(required=False, allow_blank=True, max_length=100)
+    customer = serializers.UUIDField(required=False)  # one person's reservations, latest first
 
     def validate(self, attrs):
         start, end = attrs.get("date_from"), attrs.get("date_to")

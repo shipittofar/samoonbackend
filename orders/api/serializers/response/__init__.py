@@ -1,2 +1,5 @@
 from .orders import *
-from .customers import ConsoleCustomerResponseSerializer
+from .customers import (
+    ConsoleCustomerDetailResponseSerializer,
+    ConsoleCustomerResponseSerializer,
+)

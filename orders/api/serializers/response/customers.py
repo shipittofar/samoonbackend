@@ -31,3 +31,36 @@ class ConsoleCustomerResponseSerializer(serializers.ModelSerializer):
 
     def get_phone_number(self, obj):
         return obj.phone_number or None
+
+
+class ConsoleCustomerBranchSerializer(serializers.Serializer):
+    branch_id = serializers.UUIDField()
+    branch_name = serializers.CharField()
+    orders_count = serializers.IntegerField()
+    reservations_count = serializers.IntegerField()
+    last_activity_at = serializers.DateTimeField()
+
+
+class ConsoleCustomerDetailResponseSerializer(ConsoleCustomerResponseSerializer):
+    """One customer's profile at one business: every number is this tenant's
+    only. Money is in the branches' menu currency and leaves out cancelled orders."""
+
+    currency = serializers.CharField(read_only=True)
+    total_spent = serializers.DecimalField(max_digits=14, decimal_places=2, read_only=True)
+    avg_order_value = serializers.DecimalField(max_digits=14, decimal_places=2, read_only=True)
+    favorite_item = serializers.CharField(read_only=True, allow_null=True)
+    last_order_at = serializers.DateTimeField(read_only=True, allow_null=True)
+    first_activity_at = serializers.DateTimeField(read_only=True)
+    branches = ConsoleCustomerBranchSerializer(many=True, read_only=True)
+
+    class Meta(ConsoleCustomerResponseSerializer.Meta):
+        fields = ConsoleCustomerResponseSerializer.Meta.fields + [
+            "is_verified",
+            "currency",
+            "total_spent",
+            "avg_order_value",
+            "favorite_item",
+            "last_order_at",
+            "first_activity_at",
+            "branches",
+        ]

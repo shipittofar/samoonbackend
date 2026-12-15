@@ -31,6 +31,7 @@ from core.exceptions import (
     PaymentMethodNotEnabledException,
     TableNumberRequiredException,
     TenantNotFoundException,
+    UserNotFoundException,
 )
 from notifications import events as notification_events
 from orders.ws.notifications import (
@@ -427,6 +428,7 @@ class OrdersBusinessLogicLayer:
         branch_id: Optional[str] = None,
         status: Optional[str] = None,
         search: Optional[str] = None,
+        customer_id: Optional[str] = None,
     ):
         from access.authorization.console_workspace import (
             ORDERS_CONSOLE_PERMISSIONS,
@@ -467,12 +469,19 @@ class OrdersBusinessLogicLayer:
             if not branch_ids:
                 raise NotTenantOwnerException()  # same 403 code as before
 
+        if customer_id:
+            try:
+                customer_id = UUID(str(customer_id))
+            except ValueError:
+                raise UserNotFoundException()
+
         return self.dal.list_orders_for_console_tenant(
             tenant_id=tenant_id,
             branch_id=branch_id or None,
             status=status,
             search=search,
             branch_ids=branch_ids,
+            customer_id=customer_id or None,
         )
 
     def list_customers_for_console_tenant(
@@ -510,6 +519,41 @@ class OrdersBusinessLogicLayer:
             tenant_id=tenant_id,
             branch_id=resolved_branch_id,
             search=search,
+        )
+
+    def get_customer_for_console_tenant(self, *, user, tenant_id: UUID, customer_id: UUID):
+        """One customer with their activity at this business. Same access rule
+        as the customer list; people who never ordered or booked here are 404."""
+        from accounts.selectors.console_customers_dal import (
+            ConsoleCustomersDataAccessLayer,
+        )
+
+        tenant = self.dal.get_tenant_for_console(tenant_id=tenant_id)
+        if tenant is None:
+            raise TenantNotFoundException()
+        self._assert_console_tenant_owner(user=user, tenant=tenant)
+
+        customer = ConsoleCustomersDataAccessLayer.get_customer_for_console_tenant(
+            tenant_id=tenant_id, customer_id=customer_id
+        )
+        if customer is None:
+            raise UserNotFoundException()
+        return customer
+
+    def list_customer_reviews_for_console_tenant(
+        self, *, user, tenant_id: UUID, customer_id: UUID
+    ):
+        """The reviews one person wrote about this business, newest first."""
+        from reviews.models import Review
+
+        tenant = self.dal.get_tenant_for_console(tenant_id=tenant_id)
+        if tenant is None:
+            raise TenantNotFoundException()
+        self._assert_console_tenant_owner(user=user, tenant=tenant)
+        return (
+            Review.objects.filter(tenant_id=tenant_id, customer_id=customer_id)
+            .select_related("customer", "menu_item", "order")
+            .order_by("-created_at")
         )
 
     @staticmethod

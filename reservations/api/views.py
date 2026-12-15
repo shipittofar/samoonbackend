@@ -141,6 +141,7 @@ class ConsoleReservationListView(APIView):
         qs, counts = ReservationsBusinessLogicLayer().list_console_reservations(
             user=request.user, tenant_id=tenant_id, branch_id=data.get("branch_id"), day=data.get("date"),
             date_from=data.get("date_from"), date_to=data.get("date_to"), status=data.get("status", ""), search=data.get("search", "").strip(),
+            customer_id=data.get("customer"),
         )
         paginator = ConsoleReservationPagination()
         rows = paginator.paginate_queryset(qs, request, view=self)

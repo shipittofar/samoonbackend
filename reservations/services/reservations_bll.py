@@ -156,13 +156,15 @@ class ReservationsBusinessLogicLayer:
 
     def list_console_reservations(
         self, *, user, tenant_id: UUID, branch_id=None, day=None, date_from=None, date_to=None,
-        status: str = "", search: str = "",
+        status: str = "", search: str = "", customer_id=None,
     ):
         """(queryset, {status: count}) for the branches ``user`` may view.
         ``day``, or the days ``date_from``..``date_to`` (both included, either
         open), are each branch's local days; counts ignore the status filter."""
         branches = self._viewable_branches(user=user, tenant_id=tenant_id, branch_id=branch_id)
         qs = self.dal.list_for_branches([b.id for b in branches])
+        if customer_id is not None:
+            qs = qs.filter(customer_id=customer_id).order_by("-reserved_at", "-created_at")
         if day is not None:
             date_from = date_to = day
         if date_from is not None or date_to is not None:

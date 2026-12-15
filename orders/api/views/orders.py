@@ -13,6 +13,7 @@ from orders.api.serializers.request import (
     ValidateDiscountRequestSerializer,
 )
 from orders.api.serializers.response import (
+    ConsoleCustomerDetailResponseSerializer,
     ConsoleCustomerResponseSerializer,
     OrderListItemResponseSerializer,
     OrderResponseSerializer,
@@ -224,6 +225,7 @@ class ConsoleTenantOrdersListView(generics.ListAPIView):
             branch_id=branch_id or None,
             status=self.request.query_params.get("status") or None,
             search=self.request.query_params.get("search") or None,
+            customer_id=self.request.query_params.get("customer") or None,
         )
 
 
@@ -285,6 +287,50 @@ class ConsoleTenantCustomersListView(generics.ListAPIView):
             branch_id=branch_id or None,
             search=self.request.query_params.get("search") or None,
         )
+
+
+@extend_schema(
+    tags=["Orders - Console"],
+    summary="Console customer profile",
+    description=(
+        "One customer's identity and activity at this business only: counts, "
+        "spending, first and last activity, and a row per branch. Same access "
+        "as the customer list. 404 when they never ordered or booked here. "
+        "Their orders and reservations: `?customer=` on the console lists."
+    ),
+    responses={200: ConsoleCustomerDetailResponseSerializer},
+)
+class ConsoleTenantCustomerDetailView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, tenant_id, customer_id, *args, **kwargs):
+        customer = OrdersBusinessLogicLayer().get_customer_for_console_tenant(
+            user=request.user, tenant_id=tenant_id, customer_id=customer_id
+        )
+        return Response(ConsoleCustomerDetailResponseSerializer(customer).data)
+
+
+@extend_schema(
+    tags=["Orders - Console"],
+    summary="Reviews one customer wrote about this business",
+)
+class ConsoleTenantCustomerReviewsView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, tenant_id, customer_id, *args, **kwargs):
+        from reviews.services import item_review_dict
+
+        reviews = OrdersBusinessLogicLayer().list_customer_reviews_for_console_tenant(
+            user=request.user, tenant_id=tenant_id, customer_id=customer_id
+        )
+        return Response([
+            {
+                **item_review_dict(review),
+                "menu_item_name": review.menu_item.name if review.menu_item else None,
+                "order_number": review.order.order_number if review.order else None,
+            }
+            for review in reviews
+        ])
 
 
 @extend_schema(
