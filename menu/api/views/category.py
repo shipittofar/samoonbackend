@@ -22,6 +22,7 @@ from menu.api.serializers.response import MenuCategoryOutputSerializer
 from menu.authorization.branch_menu import RequireBranchMenuManagePermission
 from menu.services import CategoryBusinessLogicLayer
 from menu.models import MenuCategory
+from menu.selectors.item_visibility import queryset_public_active_items
 from tenants.models import Branch
 from menu.api.views.tenant_summary import (
     MenuPublicTenantSummaryMixin,
@@ -117,14 +118,19 @@ class MenuCategoryUpdateView(UpdateAPIView):
 
 @extend_schema(tags=["Menu - Categories"], summary="list Menu Categories")
 class MenuCategoryListView(MenuPublicTenantSummaryMixin, ListAPIView):
+    """Customer-facing: only categories with at least one published item, in
+    menu order. The console reads its own list, which keeps the empty ones."""
     permission_classes = [AllowAny]
     serializer_class = MenuCategoryOutputSerializer
     pagination_class = CategoryPagination
 
     def get_queryset(self):
-        return category_bll.get_category_list(
-            branch_id=self.kwargs["branch_id"]
-        )
+        branch_id = self.kwargs["branch_id"]
+        # Read fresh, like the public item list: a cached answer could keep a
+        # category away after its items are shown.
+        filled = set(queryset_public_active_items(branch_id).order_by().values_list("category_id", flat=True))
+        rows = [c for c in category_bll.get_category_list(branch_id=branch_id) if c.id in filled]
+        return sorted(rows, key=lambda c: (c.sort_order, c.created_at))
 
 
 @extend_schema(tags=["Menu - Categories"], summary="detail Menu Categories")

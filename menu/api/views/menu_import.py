@@ -8,6 +8,8 @@
                                  {source: pdf | excel, file: upload id (purpose menu_source)}
                                  {source: voice, file, seconds}
                                  {source: text, text} · {source: link, url, ownPage: true}  → queued
+  GET   hidden/?import=<id>      how many scanned items customers do not see yet
+  POST  hidden/                  {import?} show them all (of one scan, or of the branch)
   GET   <id>/                    the draft and photo links
   PATCH <id>/                    {draft, version} → refreshed draft (409 if version is stale)
   POST  <id>/apply/              {version, visible} → written to the menu
@@ -17,6 +19,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from uuid import UUID
 
 from django.db.models import Q
 from django.utils import timezone
@@ -98,6 +101,26 @@ class MenuScanListView(_BranchScanView):
             own_page=own_page is True or str(own_page).lower() in ("1", "true", "yes"),
         )
         return Response(service.serialize(row, detail=True), status=201)
+
+
+@extend_schema(tags=["Menu - scan"], summary="Scanned items hidden from customers; show them all")
+class MenuScanHiddenItemsView(_BranchScanView):
+    @staticmethod
+    def _import_id(value):
+        if not value:
+            return None
+        try:
+            return UUID(str(value))
+        except ValueError:
+            raise ValidationError({"import": "Not a scan id."})
+
+    def get(self, request, branch_id):
+        import_id = self._import_id(request.query_params.get("import"))
+        return Response({"count": service.hidden_items(self.branch, import_id).count()})
+
+    def post(self, request, branch_id):
+        import_id = self._import_id(request.data.get("import"))
+        return Response({"shown": service.show_hidden_items(branch=self.branch, import_id=import_id)})
 
 
 @extend_schema(tags=["Menu - scan"], summary="A menu scan's draft; edit it")

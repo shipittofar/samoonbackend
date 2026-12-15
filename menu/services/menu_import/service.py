@@ -847,6 +847,26 @@ def apply(*, branch, import_id, user, version, visible: bool = False) -> MenuImp
     return menu_import
 
 
+def hidden_items(branch, import_id=None):
+    """Items that scans added to this branch (or one scan) and customers do not see yet."""
+    rows = MenuItem.objects.filter(branch=branch, is_active=False, source_import_id__isnull=False)
+    return rows.filter(source_import_id=import_id) if import_id else rows
+
+
+@transaction.atomic
+def show_hidden_items(*, branch, import_id=None) -> int:
+    """Publish those items in one go. Returns how many became visible."""
+    from menu.services.branch_menu_csv import _Writer
+
+    rows = list(hidden_items(branch, import_id).select_for_update().values_list("category_id", "id"))
+    if rows:
+        MenuItem.objects.filter(pk__in=[pk for _, pk in rows]).update(is_active=True, updated_at=timezone.now())
+        writer = _Writer(branch.id)
+        writer.touched_items.update(rows)
+        writer.refresh_caches()
+    return len(rows)
+
+
 def _give_picture(menu_import: MenuImport, row: MenuItem, picture: dict, *, user) -> bool:
     """The item's own copy of an accepted picture (cut from this scan's pages,
     or from the platform library). Best effort: the item stays without it."""

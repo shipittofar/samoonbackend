@@ -236,6 +236,28 @@ class MenuScanTests(TestCase):
                          format="json")
         self.assertTrue(MenuItem.objects.get(name="Pizza").is_active)
 
+    def test_hidden_items_keep_their_category_off_the_public_menu_until_shown(self):
+        detail = self.fix_tea(self.ready_draft(2))
+        self.client.post(f"{self.base()}{detail['id']}/apply/", {"version": detail["draftVersion"]}, format="json")
+        public = lambda: [c["name"] for c in self.client.get(  # noqa: E731
+            f"/api/menu/categories/{self.branch.id}/?page=1&page_size=100").json()["results"]]
+        console = [c.name for c in MenuCategory.objects.filter(branch=self.branch)]
+        self.assertIn("نوشیدنی گرم", console)
+        self.assertNotIn("نوشیدنی گرم", public())
+        # A hidden item the owner made by hand is not touched.
+        own = MenuItem.objects.create(branch=self.branch, category=self.mains, name="Secret", price=1, is_active=False)
+        url = f"{self.base()}hidden/"
+        self.assertEqual(self.client.get(url).json()["count"], 2)
+        self.assertEqual(self.client.get(url, {"import": detail["id"]}).json()["count"], 2)
+        self.assertEqual(self.client.get(url, {"import": "nope"}).status_code, 400)
+        res = self.client.post(url, {"import": detail["id"]}, format="json")
+        self.assertEqual((res.status_code, res.json()), (200, {"shown": 2}))
+        self.assertIn("نوشیدنی گرم", public())
+        self.assertTrue(MenuItem.objects.get(name="لاته").is_active)
+        own.refresh_from_db()
+        self.assertFalse(own.is_active)
+        self.assertEqual(self.client.get(url).json()["count"], 0)
+
     def test_incomplete_items_block_apply(self):
         detail = self.ready_draft(1)
         res = self.client.post(f"{self.base()}{detail['id']}/apply/", {"version": detail["draftVersion"]}, format="json")
