@@ -1,4 +1,6 @@
 import json
+from decimal import Decimal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from rest_framework import serializers
 
@@ -151,20 +153,32 @@ WEEKDAY_LABEL_TO_VALUE = {
 }
 
 
+class CoordinateField(serializers.DecimalField):
+    """Latitude / longitude, rounded to the stored precision (6 places, ~11 cm).
+
+    A map click carries ~14 decimals; a plain DecimalField refuses it.
+    """
+
+    def __init__(self, **kwargs):
+        super().__init__(max_digits=9, decimal_places=6, **kwargs)
+
+    def validate_precision(self, value):
+        # An absurdly large number cannot be rounded; the normal checks refuse it.
+        if abs(value) < 1000:
+            value = value.quantize(Decimal("0.000001"))
+        return super().validate_precision(value)
+
+
 class BranchLocationCreateSerializer(serializers.Serializer):
     address = serializers.CharField(required=False, allow_blank=True)
     city = serializers.CharField(required=False, allow_blank=True, max_length=100)
     country = serializers.CharField(required=False, allow_blank=True, max_length=100)
     postalCode = serializers.CharField(required=False, allow_blank=True, max_length=20)
-    latitude = serializers.DecimalField(
-        max_digits=9, decimal_places=6,
-        required=False, allow_null=True,
-        min_value=-90, max_value=90,
+    latitude = CoordinateField(
+        required=False, allow_null=True, min_value=-90, max_value=90,
     )
-    longitude = serializers.DecimalField(
-        max_digits=9, decimal_places=6,
-        required=False, allow_null=True,
-        min_value=-180, max_value=180,
+    longitude = CoordinateField(
+        required=False, allow_null=True, min_value=-180, max_value=180,
     )
 
 
@@ -247,6 +261,10 @@ class BranchConsoleCreateSerializer(serializers.Serializer):
     serviceArea = serializers.JSONField(required=False, allow_null=True)
     # The owner confirmed the pin is exact. The stored value is always server time.
     locationVerifiedAt = serializers.DateTimeField(required=False, allow_null=True)
+    # The branch's clock and its menu language. The currency is not here: changing
+    # it means repricing the menu (see the convert_branch_currency command).
+    timeZone = serializers.CharField(required=False, max_length=64)
+    language = serializers.CharField(required=False, max_length=10)
     image = serializers.ImageField(required=False, allow_null=True)
     coverImage = serializers.ImageField(
         required=False, allow_null=True, source="cover_image",
@@ -264,6 +282,13 @@ class BranchConsoleCreateSerializer(serializers.Serializer):
         except ServiceAreaError as exc:
             raise serializers.ValidationError(str(exc))
 
+    def validate_timeZone(self, value):
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError, OSError):
+            raise serializers.ValidationError("Unknown time zone.")
+        return value
+
     @staticmethod
     def _map_location_extras(attrs):
         """camelCase API names → model field names (create and partial update)."""
@@ -271,6 +296,8 @@ class BranchConsoleCreateSerializer(serializers.Serializer):
             attrs["service_area"] = attrs.pop("serviceArea")
         if "locationVerifiedAt" in attrs:
             attrs["location_verified_at"] = attrs.pop("locationVerifiedAt")
+        if "timeZone" in attrs:
+            attrs["time_zone"] = attrs.pop("timeZone")
         return attrs
 
     def validate_businessHours(self, value):
@@ -404,15 +431,11 @@ class BranchCreateSerializer(serializers.Serializer):
     country = serializers.CharField(required=False, allow_blank=True, max_length=100)
     postal_code = serializers.CharField(required=False, allow_blank=True, max_length=20)
 
-    latitude = serializers.DecimalField(
-        max_digits=9, decimal_places=6,
-        required=False, allow_null=True,
-        min_value=-90, max_value=90,
+    latitude = CoordinateField(
+        required=False, allow_null=True, min_value=-90, max_value=90,
     )
-    longitude = serializers.DecimalField(
-        max_digits=9, decimal_places=6,
-        required=False, allow_null=True,
-        min_value=-180, max_value=180,
+    longitude = CoordinateField(
+        required=False, allow_null=True, min_value=-180, max_value=180,
     )
 
     # --- media ---

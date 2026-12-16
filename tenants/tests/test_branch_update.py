@@ -332,6 +332,60 @@ class BranchConsoleUpdateAPITests(TestCase):
         self.assertEqual(self.branch.city, original_city)
         self.assertEqual(self.branch.description, "Only description changed")
 
+    def test_patch_accepts_a_map_click_with_many_decimals(self):
+        response = self.client.patch(
+            self.url,
+            {"location": {"latitude": 35.75751234567891, "longitude": 51.40971298765432}},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.branch.refresh_from_db()
+        self.assertEqual(str(self.branch.latitude), "35.757512")
+        self.assertEqual(str(self.branch.longitude), "51.409713")
+
+    def test_patch_refuses_coordinates_off_the_globe(self):
+        for bad in ({"latitude": 91}, {"longitude": -180.5}, {"latitude": 1e30}):
+            response = self.client.patch(
+                self.url, {"location": bad}, format="json",
+            )
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, bad)
+
+    def test_patch_saves_time_zone_and_language(self):
+        url = self.url
+        response = self.client.patch(
+            url, {"timeZone": "Asia/Dubai", "language": "fa"}, format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.branch.refresh_from_db()
+        self.assertEqual(self.branch.time_zone, "Asia/Dubai")
+        self.assertEqual(self.branch.language, "fa")
+
+        response = self.client.patch(url, {"timeZone": "Mars/Base"}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_patch_clears_contact_postal_code_and_capacity(self):
+        Branch.objects.filter(id=self.branch.id).update(
+            phone="+98211", email="a@b.co", website="https://a.co", postal_code="123", max_capacity=4,
+        )
+        response = self.client.patch(
+            self.url,
+            {
+                "contact": {"phone_number": "", "email": "", "website": ""},
+                "location": {"postalCode": ""},
+                "maxCapacity": None,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.branch.refresh_from_db()
+        self.assertEqual(
+            (self.branch.phone, self.branch.email, self.branch.website, self.branch.postal_code, self.branch.max_capacity),
+            ("", "", "", "", None),
+        )
+
     def test_patch_requires_authentication(self):
         self.client.force_authenticate(user=None)
         response = self.client.patch(self.url, FRONTEND_PAYLOAD, format="json")
