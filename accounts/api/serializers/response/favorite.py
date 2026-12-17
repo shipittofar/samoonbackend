@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from accounts.models import Favorite
 from menu.models import MenuItem
+from menu.selectors.item_visibility import is_published
 from menu.utils.item_compat import compute_discounted_price
 
 
@@ -31,6 +32,7 @@ class FavoriteMenuItemEmbedSerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField()
     description = serializers.SerializerMethodField()
     is_deleted = serializers.SerializerMethodField()
+    is_active = serializers.SerializerMethodField()
 
     class Meta:
         model = MenuItem
@@ -50,6 +52,9 @@ class FavoriteMenuItemEmbedSerializer(serializers.ModelSerializer):
             "available",
             "is_deleted",
         ]
+
+    def get_is_active(self, obj) -> bool:
+        return is_published(obj)
 
     def get_discounted_price(self, obj):
         return compute_discounted_price(obj.price, obj.discount)

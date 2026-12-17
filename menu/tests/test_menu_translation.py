@@ -87,6 +87,45 @@ class PublicLanguageTests(_Base):
         self.assertIn("کباب", names(self.client.get(url, {"lang": "de"})))
 
 
+class CategoryTranslationTests(_Base):
+    def edit(self, **data):
+        url = f"/api/menu/update-categories/{self.branch.id}/categories/{self.category.id}/"
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.patch(url, data, format="json")
+
+    def test_console_reads_and_replaces_translations_the_public_does_not_get_them(self):
+        console = f"/api/menu/console-menu/categories/{self.branch.id}/"
+        rows = self.client.get(console).json()
+        rows = rows["results"] if isinstance(rows, dict) else rows
+        self.assertEqual(rows[0]["translations"], {"en": {"name": "Main dishes"}})
+        res = self.edit(translations={"ar": {"name": " أطباق ", "description": ""}, "de": {"name": "x"}, "en": {"name": ""}})
+        self.assertEqual((res.status_code, res.json()["translations"]), (200, {"ar": {"name": "أطباق"}}))
+        public = f"/api/menu/categories/{self.branch.id}/"
+        own = self.client.get(public).json()["results"][0]
+        self.assertNotIn("translations", own)
+        self.assertEqual(own["name"], self.category.name)
+        self.assertEqual(self.client.get(public, {"lang": "ar"}).json()["results"][0]["name"], "أطباق")
+        self.assertEqual(self.edit(translations="nope").status_code, 400)
+
+    def test_other_edits_keep_translations_saved_elsewhere(self):
+        self.client.get(f"/api/menu/categories/{self.branch.id}/{self.category.id}/")  # fills the cache
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.put(f"/api/menu/branches/{self.branch.id}/translations/", {"language": "ar", "entries": [
+                {"kind": "category", "id": str(self.category.id), "name": "أطباق"}]}, format="json")
+        shown = self.client.get(f"/api/menu/categories/{self.branch.id}/", {"lang": "ar"}).json()["results"][0]
+        self.assertEqual(shown["name"], "أطباق")
+        MenuCategory.objects.filter(pk=self.category.pk).update(description="changed behind the cache")
+        self.assertEqual(self.edit(name="غذاها").status_code, 200)
+        self.category.refresh_from_db()
+        self.assertEqual(self.category.translations, {"en": {"name": "Main dishes"}, "ar": {"name": "أطباق"}})
+        self.assertEqual((self.category.name, self.category.description), ("غذاها", "changed behind the cache"))
+
+    def test_create_with_translations(self):
+        res = self.client.post("/api/menu/categories/", {"branch_id": str(self.branch.id), "name": "نوشیدنی",
+                                                         "translations": {"en": {"name": "Drinks"}}}, format="json")
+        self.assertEqual((res.status_code, res.json()["translations"]), (201, {"en": {"name": "Drinks"}}))
+
+
 class TranslationsTableTests(_Base):
     def url(self):
         return f"/api/menu/branches/{self.branch.id}/translations/"

@@ -78,7 +78,7 @@ def _average_prices(branches: dict) -> dict:
     base = base_code()
     total, count = defaultdict(float), Counter()
     rows = (
-        MenuItem.objects.filter(branch_id__in=branches, is_active=True, available=True, price__gt=0)
+        MenuItem.objects.filter(branch_id__in=branches, is_active=True, category__is_active=True, available=True, price__gt=0)
         .order_by().values("branch_id").annotate(average=Avg("price"), n=Count("id"))
     )
     for row in rows:
@@ -121,7 +121,7 @@ def _tags(cuisines: dict, branches: dict) -> dict:
 
     categories = defaultdict(Counter)
     for row in (
-        MenuItem.objects.filter(branch_id__in=branches, is_active=True, available=True)
+        MenuItem.objects.filter(branch_id__in=branches, is_active=True, category__is_active=True, available=True)
         .order_by().values("branch_id", "category__name").annotate(n=Count("id"))
     ):
         categories[branches[row["branch_id"]][0]][row["category__name"]] += row["n"]

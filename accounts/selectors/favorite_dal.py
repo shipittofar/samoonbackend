@@ -16,6 +16,7 @@ class FavoriteDataAccessLayer:
             .select_related(
                 "menu_item",
                 "menu_item__branch",
+                "menu_item__category",
                 "menu_item__branch__tenant",
             )
             .order_by("-created_at")
@@ -48,6 +49,7 @@ class FavoriteDataAccessLayer:
                 id=item_id,
                 deleted_at__isnull=True,
                 is_active=True,
+                category__is_active=True,
             )
             .first()
         )

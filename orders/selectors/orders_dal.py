@@ -187,7 +187,7 @@ class OrdersDataAccessLayer:
     def get_menu_items_by_ids(menu_item_ids: Iterable[int]):
         from menu.models import MenuItem
         return MenuItem.objects.filter(id__in=menu_item_ids).select_related(
-            "branch", "branch__tenant"
+            "branch", "branch__tenant", "category"
         )
 
     @staticmethod

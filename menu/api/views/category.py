@@ -13,12 +13,13 @@ from rest_framework.response import Response
 from rest_framework import status
 from drf_spectacular.utils import extend_schema
 
+from core.exceptions import CategoryNotFoundException
 from menu.api.serializers.request import (
     MenuCategoryInputSerializer,
     MenuCategoryUpdateSerializer,
     MenuCategoryBulkCreateInputSerializer
 )
-from menu.api.serializers.response import MenuCategoryOutputSerializer
+from menu.api.serializers.response import ConsoleCategoryOutputSerializer, MenuCategoryOutputSerializer
 from menu.authorization.branch_menu import RequireBranchMenuManagePermission
 from menu.services import CategoryBusinessLogicLayer
 from menu.models import MenuCategory
@@ -57,7 +58,7 @@ class MenuCategoryCreateView(CreateAPIView):
             **input_serializer.validated_data
         )
 
-        output_serializer = MenuCategoryOutputSerializer(category)
+        output_serializer = ConsoleCategoryOutputSerializer(category)
         return Response(
             output_serializer.data,
             status=status.HTTP_201_CREATED,
@@ -111,7 +112,7 @@ class MenuCategoryUpdateView(UpdateAPIView):
         )
 
         return Response(
-            MenuCategoryOutputSerializer(category).data,
+            ConsoleCategoryOutputSerializer(category).data,
             status=status.HTTP_200_OK,
         )
 
@@ -129,7 +130,7 @@ class MenuCategoryListView(MenuPublicTenantSummaryMixin, ListAPIView):
         # Read fresh, like the public item list: a cached answer could keep a
         # category away after its items are shown.
         filled = set(queryset_public_active_items(branch_id).order_by().values_list("category_id", flat=True))
-        rows = [c for c in category_bll.get_category_list(branch_id=branch_id) if c.id in filled]
+        rows = [c for c in category_bll.get_category_list(branch_id=branch_id) if c.is_active and c.id in filled]
         return sorted(rows, key=lambda c: (c.sort_order, c.created_at))
 
 
@@ -144,6 +145,8 @@ class MenuCategoryDetailView(RetrieveAPIView):
             category_id=kwargs["pk"],
             branch_id=branch_id,
         )
+        if not category.is_active:
+            raise CategoryNotFoundException()
         payload = MenuCategoryOutputSerializer(category).data
         payload.update(tenant_summary_for_branch(branch_id))
         return Response(payload, status=status.HTTP_200_OK)
@@ -171,7 +174,7 @@ class MenuCategoryAllListView(ListAPIView):
     pagination_class = CategoryPagination
 
     def get_queryset(self):
-        return category_bll.get_all_categories()
+        return category_bll.get_all_categories().filter(is_active=True)
 
 
 @extend_schema(tags=["Menu - Categories"], summary="list console Menu Categories (owned by current user)")
@@ -202,7 +205,7 @@ class ConsoleCategoryDetailView(RetrieveAPIView):
 
 @extend_schema(tags=["Menu - Categories"], summary="retrieve console Menu Category")
 class ConsoleCategoryDetailByBranchView(ListAPIView):
-    serializer_class = MenuCategoryOutputSerializer
+    serializer_class = ConsoleCategoryOutputSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):

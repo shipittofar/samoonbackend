@@ -673,7 +673,7 @@ class OrdersBusinessLogicLayer:
                 raise MenuItemNotFoundException(
                     f"Menu item {item_id} not found."
                 )
-            if not menu_item.is_active:
+            if not (menu_item.is_active and menu_item.category.is_active):
                 raise MenuItemNotFoundException(
                     f"Menu item {item_id} not found or inactive."
                 )

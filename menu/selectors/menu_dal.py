@@ -59,7 +59,7 @@ class MenuDataAccessLayer:
             *_ITEM_PREFETCH
         )
         data = list(
-            MenuCategory.objects.filter(branch_id=branch_id).prefetch_related(
+            MenuCategory.objects.filter(branch_id=branch_id, is_active=True).prefetch_related(
                 Prefetch("items", queryset=active_items_qs),
             )
         )
@@ -107,7 +107,7 @@ class MenuDataAccessLayer:
         if tags:
             active_items_qs = active_items_qs.filter(tags__id__in=tags).distinct()
         return list(
-            MenuCategory.objects.filter(branch_id=branch_id).prefetch_related(
+            MenuCategory.objects.filter(branch_id=branch_id, is_active=True).prefetch_related(
                 Prefetch("items", queryset=active_items_qs),
             )
         )

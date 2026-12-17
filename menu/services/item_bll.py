@@ -314,20 +314,15 @@ class ItemBusinessLogicLayer:
         return updated_item
 
     @staticmethod
-    def get_item_list(branch_id, category_id, *, tags=None):
-        if tags:
-            from menu.selectors.menu_dal import MenuDataAccessLayer
+    def get_public_item_list(branch_id, category_id, *, tags=None):
+        from menu.selectors.menu_dal import MenuDataAccessLayer
 
-            return list(
-                MenuDataAccessLayer._public_items_queryset(
-                    branch_id,
-                    tags=tags,
-                    category_id=category_id,
-                ).order_by("name")
-            )
-        return item_dal.get_all_items(
-            branch_id=branch_id,
-            category_id=category_id,
+        return list(
+            MenuDataAccessLayer._public_items_queryset(
+                branch_id,
+                tags=tags,
+                category_id=category_id,
+            ).order_by("name")
         )
 
     @staticmethod

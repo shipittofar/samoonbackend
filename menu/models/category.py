@@ -28,6 +28,9 @@ class MenuCategory(WebPImageMixin, models.Model):
     # (menu.i18n). The public menu shows them for ?lang=; blank falls back to name.
     translations = models.JSONField(default=dict, blank=True)
 
+    # Off: customers see neither the category nor its items (menu.selectors.item_visibility).
+    is_active = models.BooleanField(default=True)
+
     image = models.ImageField(
         upload_to="menu_categories/",
         blank=True,

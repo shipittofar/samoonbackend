@@ -24,6 +24,8 @@ class CategoryBusinessLogicLayer:
         image=None,
         image_asset_id=None,
         sort_order: int = 0,
+        translations: dict | None = None,
+        is_active: bool = True,
         user=None,
     ) -> MenuCategory:
 
@@ -45,6 +47,8 @@ class CategoryBusinessLogicLayer:
             description=description,
             image=None,
             sort_order=sort_order,
+            translations=translations,
+            is_active=is_active,
         )
         if user is not None and (image is not None or image_asset_id is not None):
             fields = apply_image_input(
@@ -108,10 +112,13 @@ class CategoryBusinessLogicLayer:
         image_asset_id=None,
         image_asset_id_provided: bool = False,
         sort_order: int | None = None,
+        translations: dict | None = None,
+        is_active: bool | None = None,
         user=None,
     ) -> MenuCategory:
-        category = category_dal.get_menu_category_by_id(
-            category_id=category_id, branch_id=branch_id)
+        # Straight from the database: the whole row is saved below, and an older
+        # cached copy would undo what was changed elsewhere (translations, scans).
+        category = MenuCategory.objects.filter(id=category_id, branch_id=branch_id).first()
         if category is None:
             raise CategoryNotFoundException()
 
@@ -150,6 +157,8 @@ class CategoryBusinessLogicLayer:
             image=image,
             image_provided=image_provided,
             sort_order=sort_order,
+            translations=translations,
+            is_active=is_active,
         )
 
     @staticmethod

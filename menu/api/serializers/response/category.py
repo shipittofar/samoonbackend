@@ -15,9 +15,17 @@ class MenuCategoryOutputSerializer(serializers.ModelSerializer):
             "description",
             "image",
             "sort_order",
+            "is_active",
             "created_at",
             "updated_at",
         ]
 
     def to_representation(self, instance):
         return localize(super().to_representation(instance), instance)
+
+
+class ConsoleCategoryOutputSerializer(MenuCategoryOutputSerializer):
+    """For the people who edit the menu: also the text in other languages."""
+
+    class Meta(MenuCategoryOutputSerializer.Meta):
+        fields = [*MenuCategoryOutputSerializer.Meta.fields, "translations"]

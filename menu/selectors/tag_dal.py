@@ -91,7 +91,7 @@ class TagDataAccessLayer:
             qs = qs.annotate(
                 item_count=Count(
                     "items",
-                    filter=Q(items__is_active=True),
+                    filter=Q(items__is_active=True, items__category__is_active=True),
                     distinct=True,
                 )
             )

@@ -96,7 +96,7 @@ class AppointmentsService:
         providers = providers_for(branch) if rules.enabled else []
         services = (
             list(
-                MenuItem.objects.filter(branch=branch, is_active=True, item_kind__in=BOOKABLE_KINDS)
+                MenuItem.objects.filter(branch=branch, is_active=True, category__is_active=True, item_kind__in=BOOKABLE_KINDS)
                 .select_related("category")
                 .order_by("category__sort_order", "name")
             )
@@ -118,7 +118,7 @@ class AppointmentsService:
 
     def _service(self, branch, service_id) -> MenuItem:
         item = MenuItem.objects.filter(
-            id=service_id, branch=branch, is_active=True, item_kind__in=BOOKABLE_KINDS
+            id=service_id, branch=branch, is_active=True, category__is_active=True, item_kind__in=BOOKABLE_KINDS
         ).first()
         if item is None or not item.available:
             raise AppointmentServiceUnavailableException()

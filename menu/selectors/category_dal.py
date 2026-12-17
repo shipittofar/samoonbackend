@@ -176,6 +176,8 @@ class CategoryDataAccessLayer:
         description: str = "",
         image=None,
         sort_order: int = 0,
+        translations: dict | None = None,
+        is_active: bool = True,
     ) -> MenuCategory:
         # slug is auto-generated in MenuCategory.save(), no need to pass it here
         category = MenuCategory.objects.create(
@@ -184,6 +186,8 @@ class CategoryDataAccessLayer:
             description=description,
             image=image,
             sort_order=sort_order,
+            translations=translations or {},
+            is_active=is_active,
         )
         transaction.on_commit(
             lambda: CategoryDataAccessLayer.invalidate_category_cache(
@@ -213,6 +217,8 @@ class CategoryDataAccessLayer:
                 description=item.get("description", ""),
                 image=item.get("image"),
                 sort_order=item.get("sort_order", 0),
+                translations=item.get("translations") or {},
+                is_active=item.get("is_active", True),
             )
 
             assign_unique_slug(obj, MenuCategory)
@@ -242,6 +248,8 @@ class CategoryDataAccessLayer:
         image=None,
         image_provided: bool = False,
         sort_order: int | None = None,
+        translations: dict | None = None,
+        is_active: bool | None = None,
     ) -> MenuCategory:
         if name is not None:
             category.name = name
@@ -253,6 +261,10 @@ class CategoryDataAccessLayer:
             category.image = image
         if sort_order is not None:
             category.sort_order = sort_order
+        if translations is not None:
+            category.translations = translations
+        if is_active is not None:
+            category.is_active = is_active
         category.save()
 
         transaction.on_commit(

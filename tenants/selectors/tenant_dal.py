@@ -189,14 +189,14 @@ class TenantDataAccessLayer:
                 # dedupes and caps them). `objects` already hides soft-deleted rows.
                 Prefetch(
                     "items",
-                    queryset=MenuItem.objects.filter(is_active=True, available=True)
+                    queryset=MenuItem.objects.filter(is_active=True, available=True, category__is_active=True)
                     .order_by("-is_popular", "name")
                     .only("id", "branch_id", "name", "is_popular"),
                     to_attr="discover_items",
                 ),
                 Prefetch(
                     "categories",
-                    queryset=MenuCategory.objects.order_by("name").only(
+                    queryset=MenuCategory.objects.filter(is_active=True).order_by("name").only(
                         "id", "branch_id", "name"
                     ),
                     to_attr="discover_categories",

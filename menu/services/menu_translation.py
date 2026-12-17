@@ -118,6 +118,9 @@ def save_entries(branch, language, rows) -> dict:
         wanted.setdefault(row["kind"], {})[str(row["id"])] = (
             {"name": name, "description": description} if name.strip() else {}
         )
+    from menu.services.branch_menu_csv import _Writer
+
+    writer = _Writer(branch.id)
     saved = 0
     for kind, by_id in wanted.items():
         model = KINDS[kind]
@@ -128,6 +131,11 @@ def save_entries(branch, language, rows) -> dict:
         if changed:
             model.objects.bulk_update(changed, ["translations"])
             saved += len(changed)
+            if kind == "category":
+                writer.touched_categories.update(c.id for c in changed)
+            elif kind == "item":
+                writer.touched_items.update((i.category_id, i.id) for i in changed)
+    writer.refresh_caches()
     return {"saved": saved}
 
 

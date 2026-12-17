@@ -54,9 +54,8 @@ class FavoriteBusinessLogicLayer:
         item = MenuItem.objects.filter(id=menu_item_id).only("id", "deleted_at", "is_active").first()
         if item is None or item.deleted_at is not None:
             raise FavoriteMenuItemNotFoundException()
-        if not item.is_active:
-            raise FavoriteMenuItemNotFavoritableException()
-        raise FavoriteMenuItemNotFoundException()
+        # It exists but is not published (itself or its category).
+        raise FavoriteMenuItemNotFavoritableException()
 
     @staticmethod
     @transaction.atomic

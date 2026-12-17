@@ -758,6 +758,7 @@ def apply(*, branch, import_id, user, version, visible: bool = False) -> MenuImp
             counts["new_categories"] += 1
         if entry.get("translations") and add_missing(row, entry["translations"]):
             MenuCategory.objects.filter(pk=row.pk).update(translations=row.translations)
+            writer.touched_categories.add(row.pk)
         category_rows[key] = row
         return row
 

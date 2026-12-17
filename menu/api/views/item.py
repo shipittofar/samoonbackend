@@ -58,6 +58,7 @@ from menu.api.serializers.response import (
 )
 from menu.models import MenuItem
 from menu.selectors.item_dal import MenuItemExtraDataAccessLayer
+from menu.selectors.item_visibility import is_published
 from core.exceptions import MenuItemNotFoundException
 
 
@@ -312,7 +313,8 @@ class MenuItemListView(MenuPublicTenantSummaryMixin, ListAPIView):
     pagination_class = ItemPagination
 
     def get_queryset(self):
-        return ItemBusinessLogicLayer.get_item_list(
+        # Customer-facing: published items only, read fresh.
+        return ItemBusinessLogicLayer.get_public_item_list(
             branch_id=self.kwargs["branch_id"],
             category_id=self.kwargs["category_id"],
             tags=_tags_from_request(self.request),
@@ -508,7 +510,7 @@ class MenuItemDetailAliasView(APIView):
 
     def get(self, request, *args, **kwargs):
         item, branch_id = self._get_item(request, kwargs)
-        if not item.is_active:
+        if not is_published(item):
             raise MenuItemNotFoundException()
         payload = _serialize_menu_item(item)
         payload.update(tenant_summary_for_branch(branch_id))
@@ -562,7 +564,10 @@ class MenuItemDetailView(RetrieveAPIView):
             category_id=kwargs["category_id"],
             branch_id=branch_id,
         )
-        payload = _serialize_menu_item(_reload_menu_item_for_response(item))
+        item = _reload_menu_item_for_response(item)
+        if not is_published(item):
+            raise MenuItemNotFoundException()
+        payload = _serialize_menu_item(item)
         payload.update(tenant_summary_for_branch(branch_id))
         return Response(payload, status=status.HTTP_200_OK)
 
