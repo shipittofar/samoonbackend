@@ -12,6 +12,7 @@ from rest_framework.test import APIClient
 
 from accounts.models import User
 from tenants.models import Owner, Tenant
+from tenants.tests.system_listing import typed_settings
 
 
 def make_user():
@@ -120,7 +121,10 @@ class PublicTenantListTests(TestCase):
         # settings is returned exactly as stored -- no defaults merged in,
         # no keys invented (see test_public_settings.py for the dedicated
         # settings-contract test suite).
-        self.assertEqual(item["settings"], {"theme": {"primaryColor": "#ff0000"}})
+        self.assertEqual(
+            typed_settings(item["settings"]),
+            {"theme": {"primaryColor": "#ff0000"}, "marketplace": {"reviewCount": 0}},
+        )
         self.assertIsNotNone(item["created_at"])
         self.assertIsNotNone(item["updated_at"])
 

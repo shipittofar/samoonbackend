@@ -11,6 +11,7 @@ from tenants.settings_cleanup import (
     project_owner_tenant_settings,
     project_public_tenant_settings,
 )
+from tenants.services.discover_facts import with_discover_facts
 
 
 WEEKDAY_LABELS = dict(WorkingHour.Weekday.choices)
@@ -218,6 +219,18 @@ class BranchResponseSerializer(BranchCheckoutResponseMixin, serializers.Serializ
         return obj.status
 
 
+def _public_settings(raw, tenant_id) -> dict:
+    """Public settings with the system's own listing values: the customers'
+    rating and what Discover works out about the business."""
+    from reviews.services import with_real_rating
+
+    public = project_public_tenant_settings(raw)
+    public["marketplace"] = with_discover_facts(
+        with_real_rating(public.get("marketplace"), tenant_id), tenant_id
+    )
+    return public
+
+
 class TenantResponseSerializer(serializers.Serializer):
     id = serializers.UUIDField(read_only=True)
     owner_id = serializers.SerializerMethodField()
@@ -248,13 +261,10 @@ class TenantResponseSerializer(serializers.Serializer):
         if not isinstance(raw, dict):
             raw = {}
         if self.context.get("public_settings"):
-            public = project_public_tenant_settings(raw)
-            if isinstance(public.get("marketplace"), dict):
-                from reviews.services import with_real_rating
-
-                public["marketplace"] = with_real_rating(public["marketplace"], obj.id)
-            return public
-        return project_owner_tenant_settings(raw)
+            return _public_settings(raw, obj.id)
+        owner = project_owner_tenant_settings(raw)
+        owner["marketplace"] = with_discover_facts(owner.get("marketplace"), obj.id)
+        return owner
 
     def get_qr(self, obj):
         return serialize_qr(obj, self.context.get("request"))
@@ -300,12 +310,7 @@ class PublicTenantResponseSerializer(serializers.Serializer):
     qr = serializers.SerializerMethodField()
 
     def get_settings(self, obj):
-        public = project_public_tenant_settings(getattr(obj, "settings", None) or {})
-        if isinstance(public.get("marketplace"), dict):
-            from reviews.services import with_real_rating
-
-            public["marketplace"] = with_real_rating(public["marketplace"], obj.id)
-        return public
+        return _public_settings(getattr(obj, "settings", None) or {}, obj.id)
 
     def get_qr(self, obj):
         return serialize_qr(obj, self.context.get("request"))

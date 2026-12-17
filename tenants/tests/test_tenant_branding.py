@@ -16,6 +16,7 @@ from tenants.branding import (
 from tenants.models import Branch, Owner, Tenant
 from tenants.services.tenant_activation import enforce_tenant_activation_status
 from tenants.tests.direct_create import allow_direct_create
+from tenants.tests.system_listing import typed_settings
 
 
 class BrandingModuleArchitectureTests(SimpleTestCase):
@@ -193,7 +194,7 @@ class TenantBrandingCrudTests(TestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 201, response.data)
-        self.assertEqual(response.data["settings"], settings)
+        self.assertEqual(typed_settings(response.data["settings"]), settings)
 
     def test_invalid_branding_rejected(self):
         user = make_user()
@@ -241,7 +242,7 @@ class TenantBrandingCrudTests(TestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 201, response.data)
-        self.assertEqual(response.data["settings"], settings)
+        self.assertEqual(typed_settings(response.data["settings"]), settings)
 
 
 class DiscoverBrandingApiTests(TestCase):

@@ -10,6 +10,7 @@ from rest_framework.test import APIClient
 from accounts.models import User
 from tenants.models import Owner, Tenant
 from tenants.tests.direct_create import allow_direct_create
+from tenants.tests.system_listing import typed_settings
 
 
 def make_user(**kwargs):
@@ -48,12 +49,9 @@ FULL_SETTINGS = {
     },
     "theme": {"primaryColor": "#1a1a2e"},
     "marketplace": {
-        "tags": ["Live Music", "Happy Hour", "Date Night"],
         "rating": 4.7,
         "reviewCount": 634,
-        "featured": True,
         "tagline": "Craft cocktails. Live music. Good company.",
-        "priceLevel": 2,
         "gallery": [],
     },
 }
@@ -74,7 +72,7 @@ class TenantSettingsCreateTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 201, response.data)
-        self.assertEqual(response.data["settings"], FULL_SETTINGS)
+        self.assertEqual(typed_settings(response.data["settings"]), FULL_SETTINGS)
 
         tenant = Tenant.objects.get(id=response.data["id"])
         self.assertEqual(tenant.settings, FULL_SETTINGS)
@@ -92,7 +90,7 @@ class TenantSettingsCreateTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 201, response.data)
-        self.assertEqual(response.data["settings"], {})
+        self.assertEqual(typed_settings(response.data["settings"]), {})
 
     def test_create_rejects_non_object_settings(self):
         user = make_user()
@@ -199,7 +197,7 @@ class TenantSettingsCreateTests(TestCase):
         self.assertEqual(stored["addressCapabilities"], {"can_deliver": True})
 
         tenant = Tenant.objects.get(id=response.data["id"])
-        self.assertEqual(tenant.settings, stored)
+        self.assertEqual(tenant.settings, typed_settings(stored))
 
 
 class TenantSettingsUpdateTests(TestCase):
@@ -221,7 +219,7 @@ class TenantSettingsUpdateTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200, response.data)
-        self.assertEqual(response.data["settings"], FULL_SETTINGS)
+        self.assertEqual(typed_settings(response.data["settings"]), FULL_SETTINGS)
 
         tenant.refresh_from_db()
         self.assertEqual(tenant.settings, FULL_SETTINGS)
@@ -245,7 +243,7 @@ class TenantSettingsUpdateTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200, response.data)
-        self.assertEqual(response.data["settings"], partial_settings)
+        self.assertEqual(typed_settings(response.data["settings"]), partial_settings)
         self.assertNotIn("theme", response.data["settings"])
         self.assertNotIn("featureFlags", response.data["settings"])
 
@@ -269,7 +267,7 @@ class TenantSettingsResponseContractTests(TestCase):
 
         results = response.data["results"] if "results" in response.data else response.data
         item = next(i for i in results if i["name"] == "Public Settings Tenant")
-        self.assertEqual(item["settings"], public_view(FULL_SETTINGS))
+        self.assertEqual(typed_settings(item["settings"]), public_view(FULL_SETTINGS))
 
     def test_retrieve_returns_settings_unchanged(self):
         tenant = make_tenant(name="Retrieve Settings Tenant", settings=FULL_SETTINGS)
@@ -278,7 +276,7 @@ class TenantSettingsResponseContractTests(TestCase):
         response = APIClient().get(f"/api/tenants/{tenant.id}/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["settings"], public_view(FULL_SETTINGS))
+        self.assertEqual(typed_settings(response.data["settings"]), public_view(FULL_SETTINGS))
 
     def test_my_tenants_returns_settings_unchanged(self):
         user = make_user()
@@ -292,7 +290,7 @@ class TenantSettingsResponseContractTests(TestCase):
         self.assertEqual(response.status_code, 200)
         results = response.data["results"] if "results" in response.data else response.data
         item = next(i for i in results if i["id"] == str(tenant.id))
-        self.assertEqual(item["settings"], FULL_SETTINGS)
+        self.assertEqual(typed_settings(item["settings"]), FULL_SETTINGS)
         self.assertEqual(str(item["owner_id"]), str(user.id))
 
     def test_empty_settings_returns_empty_object_not_defaults(self):
@@ -303,7 +301,7 @@ class TenantSettingsResponseContractTests(TestCase):
         response = APIClient().get(f"/api/tenants/{tenant.id}/")
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["settings"], {})
+        self.assertEqual(typed_settings(response.data["settings"]), {"marketplace": {"reviewCount": 0}})
 
     def test_no_settings_data_lost_during_serialization(self):
         """Every nested key at every depth of a realistic payload survives
@@ -325,7 +323,7 @@ class TenantSettingsResponseContractTests(TestCase):
 
         retrieve_response = APIClient().get(f"/api/tenants/{tenant_id}/")
 
-        self.assertEqual(retrieve_response.data["settings"], public_view(FULL_SETTINGS))
+        self.assertEqual(typed_settings(retrieve_response.data["settings"]), public_view(FULL_SETTINGS))
         self.assertEqual(
             retrieve_response.data["settings"]["marketplace"]["tagline"],
             FULL_SETTINGS["marketplace"]["tagline"],

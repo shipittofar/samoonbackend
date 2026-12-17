@@ -16,6 +16,7 @@ from access.tests.helpers import make_tenant as make_access_tenant
 from accounts.models import User
 from tenants.models import Branch, BranchStatus, Owner, Tenant, TenantStatus
 from tenants.tests.direct_create import allow_direct_create
+from tenants.tests.system_listing import typed_settings
 
 
 def make_user():
@@ -93,7 +94,7 @@ class Phase4AFeaturesStripTests(TestCase):
         self.assertEqual(stored["theme"], {"primaryColor": "#1a1a2e"})
 
         tenant = Tenant.objects.get(id=response.data["id"])
-        self.assertEqual(tenant.settings, stored)
+        self.assertEqual(tenant.settings, typed_settings(stored))
 
         me = client.get("/api/tenants/me/")
         self.assertEqual(me.status_code, 200, me.data)

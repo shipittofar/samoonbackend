@@ -524,6 +524,7 @@ CELERY_TASK_ROUTES = {
     "analytics.tasks.refresh_recent_stats": {"queue": HEAVY_QUEUE},
     "analytics.tasks.refresh_month_stats": {"queue": HEAVY_QUEUE},
     "loyalty.tasks.expire_idle_points": {"queue": HEAVY_QUEUE},
+    "tenants.tasks.refresh_discover_facts": {"queue": HEAVY_QUEUE},
     "menu.tasks.read_menu_import": {"queue": HEAVY_QUEUE},
     "menu.tasks.translate_menu": {"queue": HEAVY_QUEUE},
     "menu.tasks.recover_stuck_menu_imports": {"queue": HEAVY_QUEUE},
@@ -588,6 +589,12 @@ CELERY_BEAT_SCHEDULE = {
     "analytics-month": {
         "task": "analytics.tasks.refresh_month_stats",
         "schedule": crontab(hour=0, minute=45),
+    },
+    # Discover: tags, price level, popular, featured and new, after the
+    # hourly totals above are counted.
+    "discover-facts": {
+        "task": "tenants.tasks.refresh_discover_facts",
+        "schedule": crontab(minute=20),
     },
     "loyalty-expire": {
         "task": "loyalty.tasks.expire_idle_points",

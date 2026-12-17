@@ -92,7 +92,7 @@ class SettingsIsolationTests(TestCase):
         )
         marketplace = build_marketplace_metadata(tenant, [branch])
         self.assertEqual(marketplace["tagline"], "Listing only")
-        self.assertTrue(marketplace["featured"])
+        self.assertFalse(marketplace["featured"])  # system value, not the typed-in one
         self.assertEqual(marketplace["city"], "Branch City")
         self.assertEqual(marketplace["email"], "branch@example.com")
         self.assertEqual(marketplace["phone_number"], "+15559999")

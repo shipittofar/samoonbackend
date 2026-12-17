@@ -20,6 +20,7 @@ from tenants.settings_cleanup import (
 )
 from tenants.branding import build_tenant_branding
 from tenants.tests.direct_create import allow_direct_create
+from tenants.tests.system_listing import typed_settings
 
 
 VALID_SETTINGS = {
@@ -36,9 +37,6 @@ VALID_SETTINGS = {
     },
     "marketplace": {
         "tagline": "Fresh food",
-        "featured": True,
-        "priceLevel": 2,
-        "tags": ["pizza"],
         "gallery": [],
         "rating": 4.5,
         "reviewCount": 12,
@@ -141,7 +139,7 @@ class SettingsContractAPITests(TestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 201, response.data)
-        self.assertEqual(response.data["settings"], VALID_SETTINGS)
+        self.assertEqual(typed_settings(response.data["settings"]), VALID_SETTINGS)
 
     def test_create_rejects_unknown_and_nested_unknown(self):
         user = make_user()

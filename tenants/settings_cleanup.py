@@ -57,10 +57,20 @@ PHASE_TENANT_HERO_MARKETPLACE_KEYS = frozenset({
     "heroImage",
 })
 
+# Worked out by the system (tenants.services.discover_facts), never typed in.
+SYSTEM_MARKETPLACE_KEYS = frozenset({
+    "tags",
+    "priceLevel",
+    "featured",
+    "popular",
+    "isNew",
+})
+
 DEPRECATED_MARKETPLACE_KEYS = (
     PHASE1_MARKETPLACE_KEYS
     | PHASE2_MARKETPLACE_KEYS
     | PHASE_TENANT_HERO_MARKETPLACE_KEYS
+    | SYSTEM_MARKETPLACE_KEYS
 )
 
 ALLOWED_TOP_LEVEL_KEYS = frozenset({
@@ -82,17 +92,12 @@ THEME_ALLOWED_KEYS = frozenset({
 
 MARKETPLACE_ALLOWED_KEYS = frozenset({
     "tagline",
-    "featured",
-    "priceLevel",
-    "tags",
     "gallery",
     "rating",
     "reviewCount",
     "story",
     "website",
     "socialLinks",
-    "popular",
-    "isNew",
 })
 
 SOCIAL_LINKS_ALLOWED_KEYS = frozenset({
@@ -210,19 +215,6 @@ def _validate_marketplace(marketplace: Any) -> None:
         raise TenantSettingsContractError("marketplace.story must be a string.")
     if "website" in marketplace and not isinstance(marketplace["website"], str):
         raise TenantSettingsContractError("marketplace.website must be a string.")
-    for flag_key in ("featured", "popular", "isNew"):
-        if flag_key in marketplace and not isinstance(marketplace[flag_key], bool):
-            raise TenantSettingsContractError(
-                f"marketplace.{flag_key} must be a boolean."
-            )
-    if "priceLevel" in marketplace:
-        level = marketplace["priceLevel"]
-        if not isinstance(level, int) or isinstance(level, bool) or level not in (1, 2, 3, 4):
-            raise TenantSettingsContractError(
-                "marketplace.priceLevel must be an integer from 1 to 4."
-            )
-    if "tags" in marketplace:
-        _require_string_list(marketplace["tags"], "marketplace.tags")
     if "gallery" in marketplace:
         _require_string_list(marketplace["gallery"], "marketplace.gallery")
     if "rating" in marketplace:

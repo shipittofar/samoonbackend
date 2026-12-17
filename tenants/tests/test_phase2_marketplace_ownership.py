@@ -103,9 +103,10 @@ class Phase2WriteSanitizationTests(TestCase):
         ):
             self.assertNotIn(key, marketplace)
         self.assertEqual(marketplace["tagline"], "Keep tagline")
-        self.assertEqual(marketplace["tags"], ["Date Night"])
-        self.assertTrue(marketplace["featured"])
-        self.assertEqual(marketplace["priceLevel"], 3)
+        # Worked out by the system (discover_facts), never the typed-in ones.
+        self.assertEqual(marketplace["tags"], [])
+        self.assertFalse(marketplace["featured"])
+        self.assertNotIn("priceLevel", marketplace)
         self.assertEqual(marketplace["gallery"], ["https://example.com/1.jpg"])
         self.assertEqual(marketplace["rating"], 4.8)
         self.assertEqual(marketplace["reviewCount"], 12)
@@ -183,9 +184,9 @@ class Phase2DiscoverOwnershipTests(TestCase):
             "marketplace"
         ]
         self.assertEqual(marketplace["tagline"], "Craft cocktails")
-        self.assertEqual(marketplace["tags"], ["Live Music"])
-        self.assertTrue(marketplace["featured"])
-        self.assertEqual(marketplace["priceLevel"], 3)
+        self.assertEqual(marketplace["tags"], [])
+        self.assertFalse(marketplace["featured"])
+        self.assertNotIn("priceLevel", marketplace)
         self.assertEqual(marketplace["gallery"], ["https://example.com/g.jpg"])
         # rating / reviewCount are the customers' real reviews (reviews app),
         # never the typed-in numbers: with no review yet there is no rating.

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from tenants.services.branch_availability import is_branch_open
+from tenants.services.discover_facts import with_discover_facts
 
 MARKETPLACE_COMPUTED_FIELDS = frozenset({
     "branches",
@@ -88,6 +89,7 @@ def build_marketplace_metadata(
     from reviews.services import with_real_rating
 
     marketplace = with_real_rating(marketplace, tenant.id)
+    marketplace = with_discover_facts(marketplace, tenant.id)
     marketplace["openNow"] = any(is_branch_open(branch) for branch in branches)
 
     primary_branch_slug = resolve_primary_branch_slug(branches)
