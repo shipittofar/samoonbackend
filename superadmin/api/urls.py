@@ -6,6 +6,7 @@ from menu.api.views.catalog import (
     CatalogDetailView,
     CatalogListCreateView,
 )
+from menu.api.views.pictures import MenuPictureDetailView, MenuPictureListCreateView
 from platform_settings.api.presets import PresetDetailView, PresetListCreateView
 
 from . import views
@@ -39,6 +40,9 @@ urlpatterns = [
     path("catalog/<str:kind>/export/", CatalogCsvExportView.as_view(), name="catalog-csv-export"),
     path("catalog/<str:kind>/", CatalogListCreateView.as_view(), name="catalog-list"),
     path("catalog/<str:kind>/<uuid:entry_id>/", CatalogDetailView.as_view(), name="catalog-detail"),
+    # Ready-made pictures suggested for menu items
+    path("menu-pictures/", MenuPictureListCreateView.as_view(), name="menu-picture-list"),
+    path("menu-pictures/<uuid:picture_id>/", MenuPictureDetailView.as_view(), name="menu-picture-detail"),
     # Ready-made settings (kind: working_hours | reservation_rules | website_layout)
     path("presets/<str:kind>/", PresetListCreateView.as_view(), name="preset-list"),
     path("presets/<str:kind>/<uuid:preset_id>/", PresetDetailView.as_view(), name="preset-detail"),

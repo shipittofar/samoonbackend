@@ -117,3 +117,23 @@ class CatalogItem(CatalogEntry):
 
     class Meta(CatalogEntry.Meta):
         db_table = "menu_catalog_item"
+
+
+class MenuPicture(CatalogEntry):
+    """A ready-made picture suggested to whoever adds a menu item.
+
+    It is suggested when its name (any language) or one of its ``keywords``
+    fits the item's name, or one of its ``category_words`` fits the item's
+    category (see menu.services.picture_library). ``business_types`` narrows
+    it to the businesses it is meant for; empty = all."""
+
+    keywords = models.JSONField(
+        default=list, blank=True, help_text="Other names of what is in the picture, in any language."
+    )
+    category_words = models.JSONField(
+        default=list, blank=True, help_text="Names of the menu categories this picture suits, in any language."
+    )
+    image_asset = _image_field()
+
+    class Meta(CatalogEntry.Meta):
+        db_table = "menu_picture"

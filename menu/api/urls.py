@@ -36,6 +36,7 @@ from menu.api.views.menu_translation import (
     MenuTranslationsView,
 )
 from menu.api.views.catalog import BranchCatalogImportView, BranchCatalogSuggestionsView
+from menu.api.views.pictures import BranchPictureCopyView, BranchPictureSuggestionsView
 from tenants.api.views.qr_manage import (
     MenuQrDisableAPIView,
     MenuQrEnableAPIView,
@@ -57,6 +58,9 @@ urlpatterns = [
         BranchCatalogSuggestionsView.as_view(),
         name="menu-branch-catalog",
     ),
+    # Ready-made pictures suggested for a menu item
+    path("branches/<uuid:branch_id>/pictures/", BranchPictureSuggestionsView.as_view(), name="menu-branch-pictures"),
+    path("branches/<uuid:branch_id>/pictures/copy/", BranchPictureCopyView.as_view(), name="menu-branch-picture-copy"),
     # The branch's own menu as CSV (kind: items | categories | tags)
     path(
         "branches/<uuid:branch_id>/csv/<str:kind>/import/",

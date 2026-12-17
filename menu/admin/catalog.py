@@ -1,9 +1,9 @@
 from django.contrib import admin
 
-from menu.models import CatalogCategory, CatalogExtraGroup, CatalogItem, CatalogTag
+from menu.models import CatalogCategory, CatalogExtraGroup, CatalogItem, CatalogTag, MenuPicture
 
 
-@admin.register(CatalogCategory, CatalogTag, CatalogExtraGroup)
+@admin.register(CatalogCategory, CatalogTag, CatalogExtraGroup, MenuPicture)
 class CatalogEntryAdmin(admin.ModelAdmin):
     list_display = ("name", "is_active", "sort_order", "updated_at")
     list_filter = ("is_active",)

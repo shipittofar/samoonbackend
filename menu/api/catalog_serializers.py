@@ -6,7 +6,7 @@ from decimal import Decimal, InvalidOperation
 
 from rest_framework import serializers
 
-from menu.models import CatalogCategory, CatalogExtraGroup, CatalogItem, CatalogTag
+from menu.models import CatalogCategory, CatalogExtraGroup, CatalogItem, CatalogTag, MenuPicture
 from menu.models.catalog import TRANSLATION_LANGUAGES
 from menu.models.extra_group import ExtraGroupSelectionType
 from tenants.constants.business_type import BusinessType
@@ -209,6 +209,38 @@ class CatalogItemSerializer(CatalogImageMixin, CatalogEntrySerializer):
             "tags", "extra_groups",
         ]
         read_only_fields = ["id", "created_at", "updated_at"]
+
+
+MAX_WORDS = 50
+
+
+class _WordsField(serializers.ListField):
+    """Short names, trimmed and without repeats."""
+
+    child = serializers.CharField(max_length=100, allow_blank=True)
+
+    def to_internal_value(self, data):
+        rows = [" ".join(word.split()) for word in super().to_internal_value(data)]
+        rows = list(dict.fromkeys(word for word in rows if word))
+        if len(rows) > MAX_WORDS:
+            raise serializers.ValidationError(f"At most {MAX_WORDS}.")
+        return rows
+
+
+class MenuPictureSerializer(CatalogImageMixin, CatalogEntrySerializer):
+    keywords = _WordsField(required=False)
+    category_words = _WordsField(required=False)
+
+    class Meta:
+        model = MenuPicture
+        fields = BASE_FIELDS + IMAGE_FIELDS + ["keywords", "category_words"]
+        read_only_fields = ["id", "created_at", "updated_at"]
+
+    def validate(self, attrs):
+        # A picture entry without its picture is nothing to suggest.
+        if attrs.get("image_asset_id") is None and (self.instance is None or "image_asset_id" in attrs):
+            raise serializers.ValidationError({"image_asset_id": "Choose a picture."})
+        return attrs
 
 
 SERIALIZERS = {

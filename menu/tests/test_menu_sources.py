@@ -14,7 +14,7 @@ from rest_framework.test import APIClient
 from ai.engines import EngineError, EngineResult, Transcript
 from ai.models import AIProvider
 from menu.models import MenuItem
-from menu.models.catalog import CatalogCategory, CatalogItem
+from menu.models.catalog import CatalogCategory, CatalogItem, MenuPicture
 from menu.models.menu_import import MenuImport
 from menu.services.menu_import import billing, reading, sources
 from menu.tests.test_tags import make_branch_for_user, make_category, make_item, make_user
@@ -397,13 +397,18 @@ class SourceScanTests(TestCase):
         self.assertEqual(Image.open(io.BytesIO(STORE[crop.storage_key])).size, (240, 320))
 
         # The person can accept it, but cannot swap in another asset.
-        other = self.photo()
-        draft = detail["draft"]
-        for item in draft["items"]:
-            if item["name"] == "Burger":
-                item["picture"] = {"source": "photo", "asset": other, "accept": True}
-        res = self.client.patch(f"{self.base()}{detail['id']}/", {"draft": draft, "version": detail["draftVersion"]},
-                                format="json").json()
+        def choose(detail, asset):
+            draft = detail["draft"]
+            for item in draft["items"]:
+                if item["name"] == "Burger":
+                    item["picture"] = {"source": "photo", "asset": asset, "accept": True}
+            return self.client.patch(f"{self.base()}{detail['id']}/",
+                                     {"draft": draft, "version": detail["draftVersion"]}, format="json").json()
+
+        res = choose(detail, self.photo())
+        burger = next(i for i in res["draft"]["items"] if i["name"] == "Burger")
+        self.assertEqual(burger["picture"], {"source": "photo", "asset": picture["asset"], "accept": False})
+        res = choose(res, picture["asset"])
         burger = next(i for i in res["draft"]["items"] if i["name"] == "Burger")
         self.assertEqual(burger["picture"], {"source": "photo", "asset": picture["asset"], "accept": True})
         self.assertEqual(res["summary"]["pictures"], 1)
@@ -433,9 +438,47 @@ class SourceScanTests(TestCase):
                                            image_asset=image)
         detail = self.detail(self.start({"source": "text", "text": "Pizza 300,000 and more"}))
         pizza = detail["draft"]["items"][0]
-        self.assertEqual(pizza["picture"], {"source": "library", "asset": str(image.id), "catalog": str(entry.id),
-                                            "accept": False})
+        offered = {"source": "library", "asset": str(image.id), "name": entry.name, "reason": "name"}
+        self.assertEqual(pizza["picture"], {**offered, "accept": False})
+        self.assertEqual(pizza["picture_options"], [offered])
         billing.save_settings({"pictures": False}, actor=None)
         res = self.client.patch(f"{self.base()}{detail['id']}/", {"draft": detail["draft"], "version": 1},
                                 format="json").json()
         self.assertIsNone(res["draft"]["items"][0]["picture"])
+
+    def test_the_person_picks_one_of_several_pictures(self):
+        TextEngine.result = {**RESULT, "categories": [{**RESULT["categories"][0], "items": [
+            {**RESULT["categories"][0]["items"][1]}]}]}
+
+        def picture(name, **fields):
+            image = UploadAsset.objects.create(
+                tenant_id=None, created_by=self.owner, purpose="catalog_image", mime_type="image/png", byte_size=10,
+                storage_key=f"users/{self.owner.pk}/assets/{uuid.uuid4()}/original", status="ready",
+                entity_type="catalog", expires_at=timezone.now() + timedelta(days=1),
+            )
+            MenuPicture.objects.create(name=name, image_asset=image, **fields)
+            return str(image.id)
+
+        exact = picture("پیتزا", keywords=["Pizza"])
+        special = picture("Pizza special")
+        unrelated = picture("Tea")
+        detail = self.detail(self.start({"source": "text", "text": "Pizza 300,000 and more"}))
+        item = detail["draft"]["items"][0]
+        self.assertEqual([o["asset"] for o in item["picture_options"]], [exact, special])
+        self.assertEqual(set(detail["pictures"]), {exact, special})
+
+        def send(detail, **changes):
+            draft = detail["draft"]
+            draft["items"][0].update(changes)
+            return self.client.patch(f"{self.base()}{detail['id']}/",
+                                     {"draft": draft, "version": detail["draftVersion"]}, format="json").json()
+
+        res = send(detail, picture={"asset": special, "accept": True})
+        self.assertEqual((res["draft"]["items"][0]["picture"]["asset"], res["summary"]["pictures"]), (special, 1))
+        # A rename keeps what was accepted.
+        res = send(res, name="Something else")
+        self.assertEqual(res["draft"]["items"][0]["picture"]["asset"], special)
+        self.assertTrue(res["draft"]["items"][0]["picture"]["accept"])
+        # A picture that was not offered is never taken.
+        res = send(res, picture={"asset": unrelated, "accept": True})
+        self.assertFalse((res["draft"]["items"][0]["picture"] or {}).get("accept"))

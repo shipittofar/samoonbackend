@@ -22,6 +22,7 @@ from menu.utils.text import NAME_MAX, clean_text, name_key
 MAX_PRICE = Decimal("99999999")  # MenuItem.price: max_digits=10, decimal_places=2
 DESCRIPTION_MAX = 1000
 MAX_ITEMS = 600
+PICTURE_OPTIONS = 5  # library pictures offered per item
 # Currencies priced in whole units (no cents) and the threshold under which a
 # whole menu's prices are assumed to be written in thousands.
 WHOLE_UNIT_CURRENCIES = {"IRT": Decimal("1000"), "IRR": Decimal("10000"), "IQD": Decimal("100"), "AFN": None}
@@ -407,9 +408,10 @@ def refresh(*, branch, draft: dict, initial: bool = False) -> dict:
       tag_options[]: {key, name, icon, standard} the items' tags come from
       missing[]: {id, name, price, category, hide} — items on the menu, in the
                  categories this scan matched, that are not in the photos
-      items[].picture: {source photo | library, asset, catalog?, accept} | null —
-               a dish picture cut from the photos, or one from the platform's
-               picture library with the same name; added only when accepted
+      items[].picture: {source photo | library, asset, name?, reason?, accept} | null —
+               a dish picture cut from the photos, or a ready-made one that fits
+               the item's name or category; added only when accepted
+      items[].picture_options: the pictures to choose from, best first
     Run after every edit, so matches follow renamed items."""
     currency = draft.get("currency") or ""
     options = tag_options(branch)
@@ -427,7 +429,7 @@ def refresh(*, branch, draft: dict, initial: bool = False) -> dict:
 
     existing_items = list(MenuItem.objects.filter(branch=branch).only(
         "id", "name", "price", "category_id", "is_active", "image", "image_asset_id", "ingredients"))
-    library = library_pictures(branch)
+    library = _library(branch)
     by_category_and_name = {(str(i.category_id), name_key(i.name)): i for i in existing_items}
     by_name: dict[str, list[MenuItem]] = {}
     for item in existing_items:
@@ -456,7 +458,7 @@ def refresh(*, branch, draft: dict, initial: bool = False) -> dict:
              "category": str(found.category_id), "image": bool(found.image_asset_id or found.image)}
             if found else None
         )
-        item["picture"] = _picture(item, library.get(key))
+        item["picture"], item["picture_options"] = _pictures(item, library, category)
         sizes = [s for s in item.get("sizes") or [] if isinstance(s, dict)]
         item["sizes"] = [{"name": clean_text(s.get("name"), 60), "price": s.get("price"),
                           "price_text": clean_text(s.get("price_text"), 60)} for s in sizes]
@@ -518,41 +520,38 @@ def refresh(*, branch, draft: dict, initial: bool = False) -> dict:
     return draft
 
 
-def library_pictures(branch) -> dict[str, dict]:
-    """name key → {catalog, asset} for the platform library's items that have a
-    picture and are offered to this business (any language's name counts)."""
+def _library(branch):
+    """The ready-made pictures offered to this business, unless turned off."""
     from menu.services.menu_import.billing import get_settings
+    from menu.services.picture_library import library_for
 
-    if not get_settings()["pictures"]:
-        return {}
-    from menu.models.catalog import CatalogItem
-    from uploads.state import UploadAssetStatus
-
-    business_types = getattr(branch.tenant, "business_types", None) or []
-    found: dict[str, dict] = {}
-    rows = CatalogItem.objects.filter(
-        is_active=True, image_asset__isnull=False,
-        image_asset__status__in=(UploadAssetStatus.READY, UploadAssetStatus.ATTACHED),
-    ).only("id", "name", "translations", "business_types", "image_asset_id")
-    for entry in rows:
-        if not entry.offered_to(business_types):
-            continue
-        for name in entry.all_names():
-            found.setdefault(name_key(name), {"catalog": str(entry.id), "asset": str(entry.image_asset_id)})
-    return found
+    return library_for(branch) if get_settings()["pictures"] else None
 
 
-def _picture(item: dict, library: dict | None) -> dict | None:
-    """Keep a picture cut from the photos; otherwise suggest the library's,
-    unless the menu item already has a picture of its own."""
+def _pictures(item: dict, library, category: dict | None) -> tuple[dict | None, list[dict]]:
+    """(chosen picture, everything on offer) for a draft item.
+
+    On offer: the picture cut from the photos, then the library's, unless the
+    menu item already has a picture of its own. The first one is shown until
+    the person picks another; an accepted picture survives a rename."""
     current = item.get("picture") if isinstance(item.get("picture"), dict) else None
-    if current and current.get("source") == "photo" and current.get("asset"):
-        return {"source": "photo", "asset": str(current["asset"]), "accept": bool(current.get("accept"))}
-    if not library or (item.get("match") or {}).get("image"):
-        return None
-    same = bool(current and current.get("source") == "library" and current.get("catalog") == library["catalog"])
-    return {"source": "library", "asset": library["asset"], "catalog": library["catalog"],
-            "accept": same and bool(current.get("accept"))}
+    before = [p for p in [*(item.get("picture_options") or []), current] if isinstance(p, dict) and p.get("asset")]
+    cut = next((p for p in before if p.get("source") == "photo"), None)
+    options = [{"source": "photo", "asset": str(cut["asset"])}] if cut else []
+    if library is not None and not (item.get("match") or {}).get("image"):
+        names = []
+        if category:
+            names = [category.get("name") or "",
+                     *[t.get("name") or "" for t in (category.get("translations") or {}).values()]]
+        options += [{"source": "library", **row}
+                    for row in library.suggest(item.get("name"), names, limit=PICTURE_OPTIONS)]
+        accepted = current if current and current.get("accept") and current.get("source") == "library" else None
+        if accepted and all(o["asset"] != accepted["asset"] for o in options):
+            options.append({k: accepted[k] for k in ("source", "asset", "name", "reason") if k in accepted})
+    if not options:
+        return None, []
+    chosen = next((o for o in options if current and o["asset"] == current.get("asset")), None)
+    return {**(chosen or options[0]), "accept": bool(chosen and current.get("accept"))}, options
 
 
 def base_price(item: dict) -> Decimal | None:

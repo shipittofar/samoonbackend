@@ -609,6 +609,7 @@ def update_draft(*, branch, import_id, draft: dict, version) -> MenuImport:
             "tags": i.get("tags") or [],
             "ingredients": i.get("ingredients") or [],
             "picture": _picture_choice(server_items.get(str(i["key"])[:20]), i.get("picture")),
+            "picture_options": (server_items.get(str(i["key"])[:20]) or {}).get("picture_options") or [],
             "action": i.get("action"),
             "action_by_user": bool(i.get("action_by_user")),
         } for i in items],
@@ -623,11 +624,16 @@ def update_draft(*, branch, import_id, draft: dict, version) -> MenuImport:
 
 
 def _picture_choice(server_item: dict | None, sent) -> dict | None:
-    """The picture stays the one the server offered; the person only accepts it or not."""
-    offered = (server_item or {}).get("picture")
-    if not isinstance(offered, dict):
+    """One of the pictures the server offered; the person picks it and accepts it or not."""
+    server_item = server_item or {}
+    offered = [p for p in [server_item.get("picture"), *(server_item.get("picture_options") or [])]
+               if isinstance(p, dict)]
+    if not offered:
         return None
-    return {**offered, "accept": bool(sent.get("accept")) if isinstance(sent, dict) else False}
+    sent = sent if isinstance(sent, dict) else {}
+    wanted = sent.get("asset", offered[0].get("asset"))
+    chosen = next((p for p in offered if p.get("asset") == wanted), None)
+    return {**(chosen or offered[0]), "accept": bool(chosen and sent.get("accept"))}
 
 
 def _price_text(value) -> str | None:
@@ -932,8 +938,8 @@ def picture_links(draft: dict) -> dict:
     from uploads.models import UploadAsset
     from uploads.object_store import presigned_get_url
 
-    ids = {str(i["picture"]["asset"]) for i in draft.get("items") or []
-           if isinstance(i, dict) and isinstance(i.get("picture"), dict) and i["picture"].get("asset")}
+    ids = {str(p["asset"]) for i in draft.get("items") or [] if isinstance(i, dict)
+           for p in [i.get("picture"), *(i.get("picture_options") or [])] if isinstance(p, dict) and p.get("asset")}
     out = {}
     for asset in UploadAsset.objects.filter(id__in=ids):
         key = (asset.variant_keys or {}).get("medium") or asset.storage_key
