@@ -607,6 +607,7 @@ def update_draft(*, branch, import_id, draft: dict, version) -> MenuImport:
             "unclear": bool(i.get("unclear")),
             "translations": i.get("translations") or {},
             "tags": i.get("tags") or [],
+            "ingredients": i.get("ingredients") or [],
             "picture": _picture_choice(server_items.get(str(i["key"])[:20]), i.get("picture")),
             "action": i.get("action"),
             "action_by_user": bool(i.get("action_by_user")),
@@ -683,7 +684,7 @@ def apply(*, branch, import_id, user, version, visible: bool = False) -> MenuImp
     """Write the reviewed draft into the branch menu, all or nothing.
 
     New items are hidden (is_active=False) unless ``visible``. Existing items
-    get their price updated, plus printed translations and suggested tags
+    get their price updated, plus printed translations, ingredients and suggested tags
     they do not have yet (never overwritten or removed). Sizes become one
     required single-choice "Size" group per set of size names; the item's
     price is its smallest size and the other sizes carry the difference.
@@ -794,6 +795,9 @@ def apply(*, branch, import_id, user, version, visible: bool = False) -> MenuImp
                 fields.append("price")
             if add_missing(row, item.get("translations") or {}):
                 fields.append("translations")
+            if item.get("ingredients") and not row.ingredients:
+                row.ingredients = item["ingredients"]
+                fields.append("ingredients")
             if fields:
                 row.save(update_fields=[*fields, "updated_at"])
                 writer.touched_items.add((row.category_id, row.id))
@@ -809,6 +813,7 @@ def apply(*, branch, import_id, user, version, visible: bool = False) -> MenuImp
         )
         MenuItem.objects.filter(pk=row.pk).update(
             source_import_id=menu_import.id, translations=item.get("translations") or {},
+            ingredients=item.get("ingredients") or [],
         )
         add_tags(row, item.get("tags"))
         if (item.get("picture") or {}).get("accept"):

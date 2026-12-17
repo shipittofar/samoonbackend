@@ -46,17 +46,23 @@ class ItemBusinessLogicLayer:
         item.save(update_fields=["prices", "updated_at"])
 
     @staticmethod
-    def _save_kind(item: MenuItem, item_kind: str | None, attributes: dict | None) -> None:
-        """Store the item kind / attributes when the request carried them."""
-        fields = []
-        if item_kind is not None and item_kind != item.item_kind:
-            item.item_kind = item_kind
-            fields.append("item_kind")
-        if attributes is not None and attributes != item.attributes:
-            item.attributes = attributes
-            fields.append("attributes")
-        if fields:
-            item.save(update_fields=[*fields, "updated_at"])
+    def _save_kind(item: MenuItem, item_kind: str | None, attributes: dict | None,
+                   ingredients: list | None = None) -> None:
+        """Store the item kind / attributes / ingredients when the request carried them.
+
+        Always written, never compared first: ``item`` may come from the cache
+        and be older than the database."""
+        changes = {"item_kind": item_kind, "attributes": attributes, "ingredients": ingredients}
+        changes = {field: value for field, value in changes.items() if value is not None}
+        if not changes:
+            return
+        for field, value in changes.items():
+            setattr(item, field, value)
+        item.save(update_fields=[*changes, "updated_at"])
+        # The caches were refreshed by the save before this one.
+        transaction.on_commit(
+            lambda: ItemDataAccessLayer.invalidate_item_cache(item.branch_id, item.category_id, item.id)
+        )
 
     @staticmethod
     def create_menu_item(
@@ -78,6 +84,7 @@ class ItemBusinessLogicLayer:
         prices: dict | None = None,
         item_kind: str | None = None,
         attributes: dict | None = None,
+        ingredients: list | None = None,
         user=None,
     ) -> MenuItem:
 
@@ -115,7 +122,7 @@ class ItemBusinessLogicLayer:
         )
         if prices is not None:
             ItemBusinessLogicLayer._save_explicit_prices(item, prices)
-        ItemBusinessLogicLayer._save_kind(item, item_kind, attributes)
+        ItemBusinessLogicLayer._save_kind(item, item_kind, attributes, ingredients)
         if user is not None and (image is not None or image_asset_id is not None):
             from tenants.models import Branch
 
@@ -226,6 +233,7 @@ class ItemBusinessLogicLayer:
         prices: dict | None = None,
         item_kind: str | None = None,
         attributes: dict | None = None,
+        ingredients: list | None = None,
         user=None,
     ) -> MenuItem:
 
@@ -294,7 +302,7 @@ class ItemBusinessLogicLayer:
         )
         if prices is not None:
             ItemBusinessLogicLayer._save_explicit_prices(updated_item, prices)
-        ItemBusinessLogicLayer._save_kind(updated_item, item_kind, attributes)
+        ItemBusinessLogicLayer._save_kind(updated_item, item_kind, attributes, ingredients)
 
         if extra_group_ids_provided:
             MenuItemExtraGroupBusinessLogicLayer.assign_extra_groups_to_item(

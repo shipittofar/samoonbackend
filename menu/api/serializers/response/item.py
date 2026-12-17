@@ -75,6 +75,7 @@ class MenuItemOutputSerializer(serializers.ModelSerializer):
             "is_featured",
             "item_kind",
             "attributes",
+            "ingredients",
             "is_new",
             "tags",
             "extras",

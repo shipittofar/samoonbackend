@@ -3,6 +3,7 @@ from django.db.models import Prefetch, Q
 from core.cache import cache_get, cache_set, CacheKeys, CacheTTL
 from menu.models import MenuCategory, MenuItem
 from menu.selectors.item_visibility import queryset_public_active_items
+from menu.utils.ingredients import count as count_ingredients, has_all, matches
 from menu.utils.item_compat import compute_rating, compute_rating_count
 
 BRANCH_ITEMS_TTL = CacheTTL.MENU_BRANCH_ITEMS_ALL
@@ -299,6 +300,7 @@ class MenuDataAccessLayer:
         available=None,
         sort=None,
         tags=None,
+        ingredients=None,
     ) -> list[MenuItem]:
         if tags:
             return list(
@@ -312,10 +314,14 @@ class MenuDataAccessLayer:
                     available=available,
                     sort=sort,
                     tags=tags,
+                    ingredients=ingredients,
                 )
             )
 
         items = MenuDataAccessLayer._get_public_active_items(branch_id)
+
+        if ingredients:
+            items = [item for item in items if has_all(item, ingredients)]
 
         # Optional ordering filter — never used for default public visibility.
         if available is not None:
@@ -338,6 +344,7 @@ class MenuDataAccessLayer:
                 if query in item.name.lower()
                 or query in (item.description or "").lower()
                 or any(query in tag.slug.lower() for tag in item.tags.all())
+                or matches(item, search)
             ]
 
         if min_price is not None:
@@ -386,6 +393,7 @@ class MenuDataAccessLayer:
         available=None,
         sort=None,
         tags=None,
+        ingredients=None,
     ):
         qs = queryset_public_active_items(branch_id).prefetch_related(
             *_ITEM_PREFETCH
@@ -405,8 +413,13 @@ class MenuDataAccessLayer:
             )
 
         if search:
+            by_ingredient = [
+                pk for pk, names in queryset_public_active_items(branch_id).values_list("id", "ingredients")
+                if matches(MenuItem(ingredients=names), search)
+            ]
             qs = qs.filter(
                 Q(name__icontains=search)
+                | Q(id__in=by_ingredient)
                 | Q(description__icontains=search)
                 | Q(tags__name__icontains=search)
                 | Q(tags__slug__icontains=search)
@@ -429,6 +442,8 @@ class MenuDataAccessLayer:
             qs = qs.order_by("name")
 
         items = list(qs)
+        if ingredients:
+            items = [item for item in items if has_all(item, ingredients)]
         if min_rating is not None:
             items = [
                 item
@@ -441,6 +456,11 @@ class MenuDataAccessLayer:
                 reverse=True,
             )
         return items
+
+    @staticmethod
+    def get_available_ingredients(branch_id) -> list[dict]:
+        """Ingredients of the published items with how many items have each."""
+        return count_ingredients(queryset_public_active_items(branch_id).order_by().values_list("ingredients", flat=True))
 
     @staticmethod
     def search_items(branch_id, query: str, *, tags=None) -> list[MenuItem]:

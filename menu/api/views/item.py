@@ -20,6 +20,7 @@ from menu.api.serializers.request.menu import (
     TagFilterQuerySerializer,
     MenuItemSearchQuerySerializer,
 )
+from menu.utils.ingredients import clean_ingredients
 from menu.utils.query_params import parse_tag_ids
 
 from menu.api.serializers.request import (
@@ -112,7 +113,7 @@ def _request_uses_item_filters(request) -> bool:
     params = request.query_params
     if params.get("category") or params.get("search") or params.get("sort"):
         return True
-    if params.get("tags"):
+    if params.get("tags") or params.get("ingredients"):
         return True
     if _parse_decimal_query(params.get("min_price")) is not None:
         return True
@@ -146,6 +147,7 @@ def _get_filtered_items(request, branch_id):
         available=_parse_bool_query(params.get("available")),
         sort=params.get("sort"),
         tags=_tags_from_request(request),
+        ingredients=clean_ingredients(params.get("ingredients")),
     )
 
 
@@ -382,6 +384,19 @@ class MenuItemCollectionAliasView(APIView):
             _serialize_menu_item(_reload_menu_item_for_response(item)),
             status=status.HTTP_201_CREATED,
         )
+
+
+@extend_schema(
+    tags=["Menu - Items"],
+    summary="Ingredients to filter the menu by",
+    description="[{name, count}] over the published items, the most used first. "
+                "Filter the item list with ?ingredients=Beef,Cheese (items that have all of them).",
+)
+class AvailableIngredientListView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request, *args, **kwargs):
+        return Response(menu_bll.get_available_ingredients(kwargs["branch_id"]))
 
 
 @extend_schema(

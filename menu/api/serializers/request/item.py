@@ -1,12 +1,18 @@
 from rest_framework import serializers
 
 from menu.services.item_kind import ITEM_KINDS, clean_attributes
+from menu.utils.ingredients import clean_ingredients
 
 
 class _KindFields(serializers.Serializer):
     item_kind = serializers.ChoiceField(choices=ITEM_KINDS, required=False)
     # JSONField: multipart forms send it as a JSON string.
     attributes = serializers.JSONField(required=False)
+    # ["Beef", "Cheese"]; not sent = unchanged, [] = none.
+    ingredients = serializers.JSONField(required=False)
+
+    def validate_ingredients(self, value):
+        return clean_ingredients(value)
 
     def validate_attributes(self, value):
         try:

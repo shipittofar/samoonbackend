@@ -1,4 +1,5 @@
 """AI menu scans: reading, draft editing, apply, billing and access (fake AI engine)."""
+import copy
 import io
 import uuid
 from datetime import timedelta
@@ -12,7 +13,7 @@ from rest_framework.test import APIClient
 
 from ai.engines import EngineError, EngineResult
 from ai.models import AIProvider
-from menu.models import Extra, ExtraGroup, MenuCategory, MenuItem, MenuItemExtra
+from menu.models import Extra, ExtraGroup, MenuCategory, MenuItem, MenuItemExtra, Tag
 from menu.models.menu_import import MenuImport
 from menu.services.menu_import import billing, reading
 from menu.tests.test_tags import make_branch_for_user, make_category, make_item, make_user
@@ -257,6 +258,67 @@ class MenuScanTests(TestCase):
         own.refresh_from_db()
         self.assertFalse(own.is_active)
         self.assertEqual(self.client.get(url).json()["count"], 0)
+
+    def test_notes_come_in_the_readers_languages(self):
+        note = {"fa": "قیمت چای خوانا نیست", "en": "The tea price is unreadable", "ar": "سعر الشاي غير مقروء", "x": "no"}
+        FakeEngine.result = {**RESULT, "notes": [note, "plain text", {"fa": ""}, 5]}
+        draft = self.ready_draft(1)["draft"]
+        note.pop("x")
+        self.assertEqual(draft["notes"], [note, "plain text"])
+
+    def test_ingredients_are_read_saved_searched_and_filtered(self):
+        result = copy.deepcopy(RESULT)
+        printed = {"Pizza": ["گوشت", "پنير", "پنیر", " ", 5], "Burger": ["گوشت، کاهو"]}
+        for category in result["categories"]:
+            for item in category["items"]:
+                if item["name"] in printed:
+                    item["ingredients"] = printed[item["name"]]
+        FakeEngine.result = result
+        detail = self.fix_tea(self.ready_draft(1))
+        items = {i["name"]: i for i in detail["draft"]["items"]}
+        self.assertEqual(items["Pizza"]["ingredients"], ["گوشت", "پنیر"])
+        self.assertEqual(items["لاته"]["ingredients"], [])
+        self.client.post(f"{self.base()}{detail['id']}/apply/", {"version": detail["draftVersion"], "visible": True},
+                         format="json")
+        self.burger.refresh_from_db()
+        self.assertEqual(self.burger.ingredients, ["گوشت", "کاهو"])
+
+        def names(**params):
+            res = self.client.get(f"/api/menu/items/branches/{self.branch.id}/", params)
+            return sorted(i["name"] for i in res.json()["results"])
+        self.assertEqual(names(search="پنير"), ["Pizza"])  # Arabic letter in the search
+        self.assertEqual(names(ingredients="گوشت"), ["Burger", "Pizza"])
+        self.assertEqual(names(ingredients="گوشت,پنیر"), ["Pizza"])
+        tag = Tag.objects.create(branch=self.branch, name="New")
+        MenuItem.objects.get(name="Pizza").tags.add(tag)
+        self.assertEqual(names(search="پنیر", tags=tag.id), ["Pizza"])
+        self.assertEqual(names(ingredients="کاهو", tags=tag.id), [])
+        found = self.client.get(f"/api/menu/branches/{self.branch.id}/available-ingredients/").json()
+        self.assertEqual(found[0], {"name": "گوشت", "count": 2})
+        self.assertEqual({f["name"] for f in found}, {"گوشت", "پنیر", "کاهو"})
+
+    def test_a_rescan_adds_ingredients_but_never_replaces_them(self):
+        def draft_for(own):
+            self.burger.price, self.burger.ingredients = Decimal("250000"), own
+            self.burger.save()
+            result = {**RESULT, "categories": [{"name": "Mains", "description": "", "items": [
+                {"name": "Burger", "description": "", "price_text": "250,000", "sizes": [], "page": 1,
+                 "ingredients": ["Beef"]}]}]}
+            return reading.build_draft(branch=self.branch, result=result, currency="IRT", pages_count=1)["items"][0]
+        self.assertEqual(draft_for([])["action"], "update_price")
+        self.assertEqual(draft_for(["Lamb"])["action"], "skip")
+
+    def test_owner_edits_ingredients_by_hand(self):
+        url = f"/api/menu/items/{self.burger.id}/?branch_id={self.branch.id}"
+        res = self.client.patch(url, {"ingredients": '["Beef", "Cheese, Onion"]'}, format="multipart")
+        self.assertEqual((res.status_code, res.json()["ingredients"]), (200, ["Beef", "Cheese", "Onion"]))
+        self.client.patch(url, {"name": "Burger 2"}, format="multipart")
+        self.burger.refresh_from_db()
+        self.assertEqual(self.burger.ingredients, ["Beef", "Cheese", "Onion"])
+        res = self.client.patch(url, {"ingredients": []}, format="json")
+        self.assertEqual(res.status_code, 200, res.content)
+        self.burger.refresh_from_db()
+        self.assertEqual(self.burger.ingredients, [])
 
     def test_incomplete_items_block_apply(self):
         detail = self.ready_draft(1)

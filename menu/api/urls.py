@@ -135,6 +135,11 @@ urlpatterns = [
         AvailableTagListView.as_view(),
         name="menu-branch-available-tags",
     ),
+    path(
+        "branches/<uuid:branch_id>/available-ingredients/",
+        AvailableIngredientListView.as_view(),
+        name="menu-branch-available-ingredients",
+    ),
 
     # -----------------------------------------------------------------
     # Categories — public CRUD

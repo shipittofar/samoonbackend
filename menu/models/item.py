@@ -150,6 +150,9 @@ class MenuItem(WebPImageMixin, models.Model):
     # Other languages of name/description: {"en": {"name": "...", "description": "..."}}
     # (menu.i18n). The public menu shows them for ?lang=; blank falls back to name.
     translations = models.JSONField(default=dict, blank=True)
+    # What it is made of, in the menu's own language: ["Beef", "Cheese"]
+    # (menu.utils.ingredients). Searched and filtered on the public menu.
+    ingredients = models.JSONField(default=list, blank=True)
 
     discount = models.DecimalField(
         max_digits=5,

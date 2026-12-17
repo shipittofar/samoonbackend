@@ -129,6 +129,11 @@ class MenuBusinessLogicLayer:
         return menu_dal.filter_items(branch_id, **filters)
 
     @staticmethod
+    def get_available_ingredients(branch_id):
+        MenuBusinessLogicLayer._assert_branch_exists(branch_id)
+        return menu_dal.get_available_ingredients(branch_id)
+
+    @staticmethod
     def search_items(branch_id, query: str, *, tags=None):
         MenuBusinessLogicLayer._assert_branch_exists(branch_id)
         return menu_dal.search_items(branch_id, query, tags=tags)
