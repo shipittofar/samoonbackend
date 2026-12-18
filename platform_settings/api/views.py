@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 from access.authorization import RequirePermission
 from superadmin.api.permissions import IsPlatformSuperuser
 from tenants.models import Tenant
-from platform_settings.services import homepage_hero, platform_config, site_footer, storage_secrets, storage_settings
+from platform_settings.services import homepage_hero, platform_config, reservation_requests, site_footer, storage_secrets, storage_settings
 
 
 @extend_schema(tags=["Platform - Homepage"])
@@ -147,6 +147,28 @@ class SiteFooterView(_PublicReadMixin, APIView):
     def delete(self, request):
         site_footer.reset_footer()
         return Response({"footer": None, "stats": site_footer.live_stats()})
+
+@extend_schema(tags=["Platform - Reservations"])
+class ReservationRequestPresetsView(_PublicReadMixin, APIView):
+    """Suggested special requests on the reservation page.
+
+    GET (public): {"presets": [...], "customized": bool}; the built-in list
+    until a superuser saves one. Guests see the enabled ones.
+    PUT (platform superusers): {"presets": [...]} replaces the list.
+    DELETE: back to the built-in list."""
+
+    def get(self, request):
+        presets, customized = reservation_requests.get_presets()
+        return Response({"presets": presets, "customized": customized})
+
+    def put(self, request):
+        return Response({"presets": reservation_requests.save_presets(user=request.user, data=request.data), "customized": True})
+
+    def delete(self, request):
+        reservation_requests.reset_presets()
+        presets, _ = reservation_requests.get_presets()
+        return Response({"presets": presets, "customized": False})
+
 
 @extend_schema(tags=["Platform - Storage"])
 class UploadPoliciesView(_PublicReadMixin, APIView):

@@ -5,6 +5,7 @@ from .views import (
     HomepageHeroView,
     PlatformConfigHistoryView,
     PlatformConfigView,
+    ReservationRequestPresetsView,
     SiteFooterView,
     StorageConnectionTestView,
     StorageCorsView,
@@ -18,6 +19,7 @@ app_name = "platform_settings"
 urlpatterns = [
     path("homepage/hero/", HomepageHeroView.as_view(), name="homepage-hero"),
     path("footer/", SiteFooterView.as_view(), name="site-footer"),
+    path("reservation-requests/", ReservationRequestPresetsView.as_view(), name="reservation-requests"),
     path("storage/", StorageSettingsView.as_view(), name="storage"),
     path("storage/test/", StorageConnectionTestView.as_view(), name="storage-test"),
     path("storage/keys/", StorageKeysView.as_view(), name="storage-keys"),
