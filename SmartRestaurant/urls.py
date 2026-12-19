@@ -94,6 +94,7 @@ urlpatterns = [
     path('api/appointments/', include('appointments.api.urls', namespace='appointments')),
     path('api/floor-plans/', include('floorplans.api.urls', namespace='floorplans')),
     path('api/loyalty/', include('loyalty.api.urls', namespace='loyalty')),
+    path('api/promotions/', include('promotions.api.urls', namespace='promotions')),
     path('api/day-route/', include('day_route.api.urls', namespace='day_route')),
 
     path('api/auth/', include('accounts.api.urls', namespace='accounts')),
