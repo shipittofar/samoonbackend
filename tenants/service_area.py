@@ -8,7 +8,8 @@ Service area (JSON on ``Branch.service_area``), camelCase like the API::
     {
       "mode": "delivery" | "on_site" | "visit_only",
       "shape": {"type": "circle", "radiusKm": 6}
-             | {"type": "polygon", "points": [{"lat": .., "lng": ..}, ...]},
+             | {"type": "polygon", "points": [{"lat": .., "lng": ..}, ...],
+                "name": "تهران"},          # name optional: a picked city/region
       "zones": [{"upToKm": 3, "fee": 0, "etaMinutes": 30}, ...]      # optional
     }
 
@@ -24,7 +25,8 @@ from typing import Any
 SERVICE_AREA_MODES = ("delivery", "on_site", "visit_only")
 MAX_RADIUS_KM = 500
 MIN_POLYGON_POINTS = 3
-MAX_POLYGON_POINTS = 200
+MAX_POLYGON_POINTS = 500  # a city border, simplified (tenants.city_boundaries)
+MAX_AREA_NAME_LENGTH = 120
 MAX_ZONES = 20
 
 # Discover payload bounds (keeps the public listing small and predictable).
@@ -100,6 +102,15 @@ def validate_service_area(value: Any) -> dict[str, Any] | None:
             "type": "polygon",
             "points": [_point(raw, i) for i, raw in enumerate(points)],
         }
+        name = shape.get("name")
+        if name is not None:
+            if not isinstance(name, str):
+                raise ServiceAreaError("shape.name must be text.")
+            name = " ".join(name.split())
+            if len(name) > MAX_AREA_NAME_LENGTH:
+                raise ServiceAreaError(f"shape.name must be at most {MAX_AREA_NAME_LENGTH} characters.")
+            if name:
+                clean_shape["name"] = name
     else:
         raise ServiceAreaError("shape.type must be 'circle' or 'polygon'.")
 

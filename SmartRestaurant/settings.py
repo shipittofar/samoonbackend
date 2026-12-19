@@ -330,6 +330,7 @@ REST_FRAMEWORK = {
         # Invite lookups (one full email or phone each), per user: stops an
         # admin from probing which numbers have accounts.
         'staff_user_lookup': '60/hour',
+        'city_boundary_search': '60/hour',
     },
 }
 # IP-to-country database (DB-IP Lite .mmdb, downloaded by deploy/backend-up.sh);
@@ -715,3 +716,7 @@ SEED_ADMIN_PHONE_NUMBER = os.getenv(
     "SEED_ADMIN_PHONE_NUMBER", default="09120000000")
 SEED_ADMIN_PASSWORD = os.getenv("SEED_ADMIN_PASSWORD", default="ChangeMe123!")
 SEED_ADMIN_EMAIL = os.getenv("SEED_ADMIN_EMAIL", default="admin@example.com")
+
+
+# Map server for city/region borders of branch service areas (tenants.city_boundaries).
+NOMINATIM_URL = os.getenv("NOMINATIM_URL", "")

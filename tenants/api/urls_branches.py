@@ -1,6 +1,7 @@
 from django.urls import path
 
 from tenants.api.views.branch_metrics import BranchMetricsAPIView
+from tenants.api.views.city_boundary import CityBoundarySearchAPIView
 from tenants.api.views import (
     BranchCreateAPIView,
     BranchConsoleUpdateAPIView,
@@ -15,6 +16,11 @@ from tenants.api.views import (
 app_name = "branches"
 
 urlpatterns = [
+    path(
+        "city-boundaries/",
+        CityBoundarySearchAPIView.as_view(),
+        name="city-boundaries",
+    ),
     path(
         "<uuid:branch_id>/qr/",
         BranchQrRetrieveAPIView.as_view(),
