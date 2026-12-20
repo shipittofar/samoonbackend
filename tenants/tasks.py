@@ -11,3 +11,26 @@ def refresh_discover_facts() -> dict:
         if not mine:
             return {"skipped": True}
         return {"businesses": len(discover_facts.refresh())}
+
+
+@shared_task
+def fetch_city_area_task(area_id: int) -> dict:
+    """Look up one city's border (queued when a branch gets a new city)."""
+    from tenants.models import CityArea
+    from tenants.services.city_areas import fetch_city_area
+
+    area = CityArea.objects.filter(id=area_id).first()
+    if area is None:
+        return {"missing": True}
+    return {"status": fetch_city_area(area).status}
+
+
+@shared_task
+def retry_city_areas() -> dict:
+    """Daily: city borders still pending, or due another try after a failure."""
+    from tenants.services.city_areas import retry_due_city_areas
+
+    with single_run("city-areas", ttl=30 * 60) as mine:
+        if not mine:
+            return {"skipped": True}
+        return {"fetched": retry_due_city_areas()}

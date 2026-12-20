@@ -213,6 +213,7 @@ class BranchDTO:
     # Defaults keep entries cached before these fields existed loadable.
     service_area: dict | None = None
     location_verified_at: datetime | None = None
+    city_area_id: int | None = None
 
     @classmethod
     def from_model(cls, branch) -> BranchDTO:
@@ -291,6 +292,7 @@ class BranchDTO:
             qr_code=_qr_code_value(branch),
             service_area=branch.service_area,
             location_verified_at=branch.location_verified_at,
+            city_area_id=branch.city_area_id,
         )
 
     def to_cache_dict(self) -> dict[str, Any]:
@@ -359,6 +361,7 @@ class BranchDiscoverDTO:
     longitude: Decimal | None = None
     service_area: dict | None = None
     location_verified_at: datetime | None = None
+    city_area_id: int | None = None
     # Public menu text for item search ("pizza near me"). Bounded, see
     # tenants.service_area.MAX_MENU_NAMES_PER_BRANCH.
     menu_item_names: list = field(default_factory=list)
@@ -410,6 +413,7 @@ class BranchDiscoverDTO:
             longitude=branch.longitude,
             service_area=branch.service_area,
             location_verified_at=branch.location_verified_at,
+            city_area_id=branch.city_area_id,
             # Prefetched by TenantDataAccessLayer._refresh_discover_list_cache
             # (published, orderable items; popular first). Absent → empty.
             menu_item_names=_names(

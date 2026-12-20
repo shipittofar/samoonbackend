@@ -161,7 +161,16 @@ class DeliveryZoneService:
 
         serviceable = True
         reason = None
-        if radius_km is not None and distance_km is not None:
+        # The branch's service area (its city, as the owner edited it) decides;
+        # the old delivery radius only while that area is not known yet.
+        from tenants.services.city_areas import area_contains
+
+        inside = area_contains(branch, destination.latitude, destination.longitude)
+        if inside is not None:
+            serviceable = inside
+            if not serviceable:
+                reason = "Address is outside this branch's delivery area."
+        elif radius_km is not None and distance_km is not None:
             serviceable = distance_km <= float(radius_km)
             if not serviceable:
                 reason = f"Address is outside the {radius_km} km delivery radius."

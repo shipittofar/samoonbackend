@@ -6,3 +6,4 @@ from .tenant import (
 )
 from .qr import QrCodeAdmin
 from .business_request import BusinessRequestAdmin
+from .city_area import CityAreaAdmin

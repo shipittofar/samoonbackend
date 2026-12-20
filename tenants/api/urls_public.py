@@ -1,5 +1,6 @@
 from django.urls import include, path
 
+from tenants.api.views.city_boundary import CityAreaListAPIView
 from tenants.api.views.discover import DiscoverListAPIView
 
 app_name = "public"
@@ -10,5 +11,6 @@ urlpatterns = [
         DiscoverListAPIView.as_view(),
         name="discover-list",
     ),
+    path("city-areas/", CityAreaListAPIView.as_view(), name="city-areas"),
     path("", include("website_builder.api.urls_public")),
 ]

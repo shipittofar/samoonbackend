@@ -200,10 +200,15 @@ class Branch(WebPImageMixin, models.Model):
         max_digits=9, decimal_places=6, null=True, blank=True,
         validators=[MinValueValidator(-180), MaxValueValidator(180)],
     )
-    # Custom service area (delivery / on-site / visit-only; circle or polygon).
-    # None = use the delivery radius, then the business-type default.
+    # Owner's edit of the service area: the whole city with parts added or
+    # taken away (or an older circle/polygon). None = the whole city.
     # Shape and rules: tenants.service_area.
     service_area = models.JSONField(null=True, blank=True, default=None)
+    # The border of `city`, shared with every branch in that city; kept in
+    # step with city/country on save (tenants.services.city_areas).
+    city_area = models.ForeignKey(
+        "tenants.CityArea", null=True, blank=True, on_delete=models.SET_NULL, related_name="branches",
+    )
     # When the owner confirmed the map pin is exact. Always server time; reset to
     # None when the pin moves (tenants.service_area.resolve_location_verified_at).
     location_verified_at = models.DateTimeField(null=True, blank=True)
@@ -321,6 +326,9 @@ class Branch(WebPImageMixin, models.Model):
             self.country_code = self.country_code.strip().upper()[:2]
         if kwargs.get("update_fields") is not None and "country" in kwargs["update_fields"]:
             kwargs["update_fields"] = list(dict.fromkeys([*kwargs["update_fields"], "country_code"]))
+        from tenants.services.city_areas import sync_branch_city_area
+
+        sync_branch_city_area(self, kwargs)
         super().save(*args, **kwargs)
         from tenants.services.qr_bll import QrCodeBusinessLogicLayer
 

@@ -7,14 +7,16 @@ Service area (JSON on ``Branch.service_area``), camelCase like the API::
 
     {
       "mode": "delivery" | "on_site" | "visit_only",
-      "shape": {"type": "circle", "radiusKm": 6}
+      "shape": {"type": "city", "add": [[pt, ...], ...], "remove": [[pt, ...], ...]}
+             | {"type": "circle", "radiusKm": 6}                     # older areas
              | {"type": "polygon", "points": [{"lat": .., "lng": ..}, ...],
                 "name": "تهران"},          # name optional: a picked city/region
       "zones": [{"upToKm": 3, "fee": 0, "etaMinutes": 30}, ...]      # optional
     }
 
-``None`` means "no custom area": clients fall back to the delivery radius and
-then the business-type default.
+``None`` means "no edit": the area is the branch's whole city
+(Branch.city_area, tenants.services.city_areas). "city" is that city with
+parts the owner added and parts they took away; each part is a polygon.
 """
 from __future__ import annotations
 
@@ -28,6 +30,8 @@ MIN_POLYGON_POINTS = 3
 MAX_POLYGON_POINTS = 500  # a city border, simplified (tenants.city_boundaries)
 MAX_AREA_NAME_LENGTH = 120
 MAX_ZONES = 20
+MAX_CITY_PARTS = 20
+MAX_PART_POINTS = 100
 
 # Discover payload bounds (keeps the public listing small and predictable).
 MAX_MENU_NAMES_PER_BRANCH = 300
@@ -111,8 +115,23 @@ def validate_service_area(value: Any) -> dict[str, Any] | None:
                 raise ServiceAreaError(f"shape.name must be at most {MAX_AREA_NAME_LENGTH} characters.")
             if name:
                 clean_shape["name"] = name
+    elif shape_type == "city":
+        clean_shape = {"type": "city"}
+        for side in ("add", "remove"):
+            parts = shape.get(side) or []
+            if not isinstance(parts, list) or len(parts) > MAX_CITY_PARTS:
+                raise ServiceAreaError(f"shape.{side} must be a list of at most {MAX_CITY_PARTS} parts.")
+            clean_parts = []
+            for i, part in enumerate(parts):
+                if not isinstance(part, list) or not MIN_POLYGON_POINTS <= len(part) <= MAX_PART_POINTS:
+                    raise ServiceAreaError(
+                        f"shape.{side}[{i}] must have between {MIN_POLYGON_POINTS} and {MAX_PART_POINTS} points."
+                    )
+                clean_parts.append([_point(raw, j) for j, raw in enumerate(part)])
+            if clean_parts:
+                clean_shape[side] = clean_parts
     else:
-        raise ServiceAreaError("shape.type must be 'circle' or 'polygon'.")
+        raise ServiceAreaError("shape.type must be 'city', 'circle' or 'polygon'.")
 
     result: dict[str, Any] = {"mode": mode, "shape": clean_shape}
 

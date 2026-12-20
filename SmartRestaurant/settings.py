@@ -527,6 +527,8 @@ CELERY_TASK_ROUTES = {
     "analytics.tasks.refresh_month_stats": {"queue": HEAVY_QUEUE},
     "loyalty.tasks.expire_idle_points": {"queue": HEAVY_QUEUE},
     "tenants.tasks.refresh_discover_facts": {"queue": HEAVY_QUEUE},
+    "tenants.tasks.fetch_city_area_task": {"queue": HEAVY_QUEUE},
+    "tenants.tasks.retry_city_areas": {"queue": HEAVY_QUEUE},
     "menu.tasks.read_menu_import": {"queue": HEAVY_QUEUE},
     "menu.tasks.translate_menu": {"queue": HEAVY_QUEUE},
     "menu.tasks.recover_stuck_menu_imports": {"queue": HEAVY_QUEUE},
@@ -597,6 +599,11 @@ CELERY_BEAT_SCHEDULE = {
     "discover-facts": {
         "task": "tenants.tasks.refresh_discover_facts",
         "schedule": crontab(minute=20),
+    },
+    # City borders (a branch's default service area) still missing.
+    "city-areas": {
+        "task": "tenants.tasks.retry_city_areas",
+        "schedule": crontab(hour=3, minute=40),
     },
     "loyalty-expire": {
         "task": "loyalty.tasks.expire_idle_points",
@@ -720,3 +727,5 @@ SEED_ADMIN_EMAIL = os.getenv("SEED_ADMIN_EMAIL", default="admin@example.com")
 
 # Map server for city/region borders of branch service areas (tenants.city_boundaries).
 NOMINATIM_URL = os.getenv("NOMINATIM_URL", "")
+# Look city borders up when a branch gets a city (off: borders stay pending).
+CITY_AREA_LOOKUPS = os.getenv("CITY_AREA_LOOKUPS", "1") not in ("0", "false", "False")

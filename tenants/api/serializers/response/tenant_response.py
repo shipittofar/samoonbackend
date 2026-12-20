@@ -157,6 +157,8 @@ class BranchResponseSerializer(BranchCheckoutResponseMixin, serializers.Serializ
     location = BranchLocationResponseSerializer(source="*", read_only=True)
     # null = no custom area (clients fall back to delivery radius / business default)
     serviceArea = serializers.JSONField(source="service_area", read_only=True, allow_null=True)
+    # The city's border (GET /api/public/city-areas/?ids=): the area when serviceArea is null.
+    cityAreaId = serializers.IntegerField(source="city_area_id", read_only=True, allow_null=True, default=None)
     # server time of the owner's "pin is exact" confirmation; null = unverified
     locationVerifiedAt = serializers.DateTimeField(
         source="location_verified_at", read_only=True, allow_null=True,

@@ -37,6 +37,8 @@ class DiscoverBranchResponseSerializer(serializers.Serializer):
     todayHours = serializers.SerializerMethodField()
     location = DiscoverBranchLocationResponseSerializer(source="*", read_only=True)
     serviceArea = serializers.JSONField(source="service_area", read_only=True, allow_null=True)
+    # The city's border (GET /api/public/city-areas/?ids=): the area when serviceArea is null.
+    cityAreaId = serializers.IntegerField(source="city_area_id", read_only=True, allow_null=True, default=None)
     locationVerifiedAt = serializers.DateTimeField(
         source="location_verified_at", read_only=True, allow_null=True,
     )

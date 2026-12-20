@@ -117,8 +117,11 @@ class ViewTests(TestCase):
         cache.clear()
         self.client = APIClient()
 
-    def test_needs_login(self):
-        self.assertEqual(self.client.get(URL, {"q": "tehran"}).status_code, status.HTTP_401_UNAUTHORIZED)
+    def test_open_to_visitors_and_limited_to_a_country(self):
+        with mock.patch("tenants.city_boundaries.urllib.request.urlopen", return_value=_Resp([_nominatim_item()])) as urlopen:
+            response = self.client.get(URL, {"q": "tehran", "country": "IR"})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("countrycodes=ir", urlopen.call_args[0][0].full_url)
 
     def test_returns_results_and_503_when_server_down(self):
         from tenants.tests.test_branch_service_area import make_user
@@ -131,3 +134,22 @@ class ViewTests(TestCase):
         with mock.patch("tenants.city_boundaries.urllib.request.urlopen", side_effect=OSError("down")):
             down = self.client.get(URL, {"q": "shiraz"})
         self.assertEqual(down.status_code, status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
+class LookupCityBorderTests(SimpleTestCase):
+    def test_structured_search_with_country(self):
+        from tenants.city_boundaries import BRANCH_BORDER_POINTS, lookup_city_border
+        with mock.patch("tenants.city_boundaries.urllib.request.urlopen", return_value=_Resp([_nominatim_item()])) as urlopen:
+            points = lookup_city_border("Tehran", "IR")
+        url = urlopen.call_args[0][0].full_url
+        self.assertIn("city=Tehran", url)
+        self.assertIn("countrycodes=ir", url)
+        self.assertLessEqual(len(points), BRANCH_BORDER_POINTS)
+
+    def test_falls_back_to_free_text_then_none(self):
+        from tenants.city_boundaries import lookup_city_border
+        responses = [_Resp([]), _Resp([_nominatim_item()])]
+        with mock.patch("tenants.city_boundaries.urllib.request.urlopen", side_effect=responses):
+            self.assertTrue(lookup_city_border("Pardis", "IR"))
+        with mock.patch("tenants.city_boundaries.urllib.request.urlopen", side_effect=[_Resp([]), _Resp([])]):
+            self.assertIsNone(lookup_city_border("Nowhere", "IR"))

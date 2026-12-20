@@ -138,17 +138,20 @@ def _to_result(item: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
-def _fetch(query: str, language: str) -> list[dict[str, Any]]:
+def _fetch(query: str | None, language: str, **extra: Any) -> list[dict[str, Any]]:
     base = getattr(settings, "NOMINATIM_URL", "") or DEFAULT_NOMINATIM_URL
-    params = urllib.parse.urlencode({
-        "q": query,
+    params = {
         "format": "jsonv2",
         "polygon_geojson": 1,
         "polygon_threshold": 0.0005,
         "addressdetails": 1,
         "limit": 10,
         "accept-language": language,
-    })
+        **extra,
+    }
+    if query:
+        params["q"] = query
+    params = urllib.parse.urlencode(params)
     req = urllib.request.Request(
         f"{base.rstrip('/')}/search?{params}",
         headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
@@ -164,19 +167,20 @@ def _fetch(query: str, language: str) -> list[dict[str, Any]]:
     return payload
 
 
-def search_city_boundaries(query: str, language: str = "fa") -> list[dict[str, Any]]:
-    """Up to ``MAX_RESULTS`` places named like ``query``, each with its border."""
+def search_city_boundaries(query: str, language: str = "fa", country_code: str = "") -> list[dict[str, Any]]:
+    """Up to ``MAX_RESULTS`` places named like ``query`` (in ``country_code``), each with its border."""
     query = " ".join((query or "").split())[:MAX_QUERY_LENGTH]
     if len(query) < 2:
         return []
     language = (language or "fa").split(",")[0].split("-")[0][:8] or "fa"
-    key = f"city-boundaries:v1:{language}:{query.lower()}"
+    code = "".join(ch for ch in (country_code or "") if ch.isalpha())[:2].lower()
+    key = f"city-boundaries:v2:{language}:{code}:{query.lower()}"
     cached = cache.get(key)
     if cached is not None:
         return cached
     results: list[dict[str, Any]] = []
     seen: set[str] = set()
-    for item in _fetch(query, language):
+    for item in _fetch(query, language, **({"countrycodes": code} if code else {})):
         r = _to_result(item)
         if r and r["id"] not in seen:
             seen.add(r["id"])
@@ -185,3 +189,31 @@ def search_city_boundaries(query: str, language: str = "fa") -> list[dict[str, A
             break
     cache.set(key, results, CACHE_SECONDS)
     return results
+
+
+# A branch's stored city border: small enough to ship to every visitor.
+BRANCH_BORDER_POINTS = 200
+
+
+def lookup_city_border(name: str, country_code: str = "") -> list[dict[str, float]] | None:
+    """The border of the city ``name`` in ``country_code``; ``None`` if unknown.
+
+    Raises CityBoundaryError when the map server can't be reached.
+    """
+    name = " ".join((name or "").split())[:MAX_QUERY_LENGTH]
+    if not name:
+        return None
+    extra = {"countrycodes": country_code.lower()} if country_code else {}
+    # Structured first ("the city called X"), then free text for towns and
+    # districts the structured search misses.
+    for query, params in ((None, {"city": name, **extra}), (name, extra)):
+        for item in _fetch(query, "en", **params):
+            if item.get("class") not in ACCEPTED_CLASSES:
+                continue
+            ring = _outer_ring(item.get("geojson") or {})
+            if not ring:
+                continue
+            simplified = simplify_ring(ring, BRANCH_BORDER_POINTS)
+            if len(simplified) >= 3:
+                return [{"lat": round(lat, 6), "lng": round(lng, 6)} for lng, lat in simplified]
+    return None

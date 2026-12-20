@@ -213,6 +213,7 @@ class PublicDiscoverListTests(TestCase):
                 # Location / nearby search: the branch pin's service area and
                 # verification, plus public menu text for item search.
                 "serviceArea",
+                "cityAreaId",
                 "locationVerifiedAt",
                 "menuItemNames",
                 "menuCategoryNames",
