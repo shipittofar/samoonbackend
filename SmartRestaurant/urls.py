@@ -81,6 +81,7 @@ urlpatterns = [
     path('api/platform/', include('platform_settings.api.urls', namespace='platform_settings')),
     path('api/notifications/', include(('notifications.api', 'notifications'), namespace='notifications')),
     path('api/geo/', include(('geo.api', 'geo'), namespace='geo')),
+    path('api/search-history/', include(('search_history.api', 'search_history'), namespace='search_history')),
     path('api/currencies/', include(('currencies.api', 'currencies'), namespace='currencies')),
     path('api/wallet/', include(('wallet.api', 'wallet'), namespace='wallet')),
     path('api/settlement/', include(('settlement.api', 'settlement'), namespace='settlement')),

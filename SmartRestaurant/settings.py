@@ -188,6 +188,7 @@ INSTALLED_APPS = [
     'notifications.apps.NotificationsConfig',
     'currencies.apps.CurrenciesConfig',
     'geo.apps.GeoConfig',
+    'search_history.apps.SearchHistoryConfig',
     'wallet.apps.WalletConfig',
     'reviews.apps.ReviewsConfig',
     'settlement.apps.SettlementConfig',
