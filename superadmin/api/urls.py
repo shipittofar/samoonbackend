@@ -7,6 +7,7 @@ from menu.api.views.catalog import (
     CatalogListCreateView,
 )
 from menu.api.views.pictures import MenuPictureDetailView, MenuPictureListCreateView
+from tenants.api.views.type_pictures import TypePictureDetailView, TypePictureListView
 from platform_settings.api.presets import PresetDetailView, PresetListCreateView
 
 from . import views
@@ -43,6 +44,8 @@ urlpatterns = [
     # Ready-made pictures suggested for menu items
     path("menu-pictures/", MenuPictureListCreateView.as_view(), name="menu-picture-list"),
     path("menu-pictures/<uuid:picture_id>/", MenuPictureDetailView.as_view(), name="menu-picture-detail"),
+    path("type-pictures/", TypePictureListView.as_view(), name="type-picture-list"),
+    path("type-pictures/<str:business_type>/", TypePictureDetailView.as_view(), name="type-picture-detail"),
     # Ready-made settings (kind: working_hours | reservation_rules | website_layout)
     path("presets/<str:kind>/", PresetListCreateView.as_view(), name="preset-list"),
     path("presets/<str:kind>/<uuid:preset_id>/", PresetDetailView.as_view(), name="preset-detail"),
