@@ -214,6 +214,9 @@ class BranchDTO:
     service_area: dict | None = None
     location_verified_at: datetime | None = None
     city_area_id: int | None = None
+    # The picked city (geo.City); responses show its name in the viewer's language.
+    geo_city_id: int | None = None
+    province: str = ""
 
     @classmethod
     def from_model(cls, branch) -> BranchDTO:
@@ -293,6 +296,8 @@ class BranchDTO:
             service_area=branch.service_area,
             location_verified_at=branch.location_verified_at,
             city_area_id=branch.city_area_id,
+            geo_city_id=getattr(branch, "geo_city_id", None),
+            province=getattr(branch, "province", "") or "",
         )
 
     def to_cache_dict(self) -> dict[str, Any]:
@@ -362,6 +367,9 @@ class BranchDiscoverDTO:
     service_area: dict | None = None
     location_verified_at: datetime | None = None
     city_area_id: int | None = None
+    # The picked city (geo.City); responses show its name in the viewer's language.
+    geo_city_id: int | None = None
+    province: str = ""
     # Public menu text for item search ("pizza near me"). Bounded, see
     # tenants.service_area.MAX_MENU_NAMES_PER_BRANCH.
     menu_item_names: list = field(default_factory=list)
@@ -414,6 +422,8 @@ class BranchDiscoverDTO:
             service_area=branch.service_area,
             location_verified_at=branch.location_verified_at,
             city_area_id=branch.city_area_id,
+            geo_city_id=getattr(branch, "geo_city_id", None),
+            province=getattr(branch, "province", "") or "",
             # Prefetched by TenantDataAccessLayer._refresh_discover_list_cache
             # (published, orderable items; popular first). Absent → empty.
             menu_item_names=_names(

@@ -61,7 +61,10 @@ def _apply_primary_branch_listing_fields(marketplace: dict, branches: list) -> N
     if primary is None:
         return
 
-    marketplace["city"] = getattr(primary, "city", "") or ""
+    from geo.middleware import current_language
+    from geo.services import city_name
+
+    marketplace["city"] = city_name(getattr(primary, "geo_city_id", None), getattr(primary, "city", "") or "", current_language())
     marketplace["email"] = getattr(primary, "email", "") or ""
     marketplace["phone_number"] = getattr(primary, "phone", "") or ""
     marketplace["description"] = getattr(primary, "description", "") or ""

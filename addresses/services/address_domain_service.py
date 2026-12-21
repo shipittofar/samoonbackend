@@ -502,6 +502,7 @@ class AddressDomainService:
             "country": address.country,
             "province": address.province,
             "city": address.city,
+            "geo_city_id": address.geo_city_id,
             "district": address.district,
             "street": address.street,
             "building_number": address.building_number,
@@ -587,7 +588,7 @@ class AddressDomainService:
             "title", "address_type", "custom_label", "label", "first_name", "last_name",
             "company", "phone", "country_code", "country", "province", "city", "district",
             "street", "building_number", "unit", "floor", "postal_code", "latitude",
-            "longitude", "delivery_notes", "is_default", "formatted_address", "fingerprint",
+            "longitude", "delivery_notes", "is_default", "formatted_address", "fingerprint", "geo_city_id",
         )
 
     def _persist_new_address(self, user, validated: dict[str, Any]) -> Address:
@@ -622,5 +623,6 @@ class AddressDomainService:
             "street", "building_number", "unit", "floor", "postal_code", "latitude",
             "longitude", "delivery_notes", "is_default", "is_verified", "verification_status",
             "verified_at", "verification_method", "verification_source", "formatted_address", "fingerprint",
+            "geo_city_id",
         }
         return {k: v for k, v in data.items() if k in allowed}

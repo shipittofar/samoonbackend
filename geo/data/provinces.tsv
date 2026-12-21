@@ -1,0 +1,3803 @@
+AD.02	AD	Canillo	کانیلو	كانيلو
+AD.03	AD	Encamp	انکمپ	انكامب
+AD.04	AD	La Massana	لا ماسانا	لامسانا
+AD.05	AD	Ordino	اوردینو	أوردينو
+AD.06	AD	Sant Julià de Loria	سنت حولیا ده لوریا	سانت جوليا دي لوريا
+AD.07	AD	Andorra la Vella		
+AD.08	AD	Escaldes-Engordany	اسکالدز-انگوردانی	إسكالديس أنجوردني
+AE.01	AE	Abu Dhabi Emirate	ابوظبی	أبو ظبي
+AE.02	AE	Ajman Emirate	امارت عجمان	إمارة عجمان
+AE.03	AE	Dubai	امارت دبی	دبي
+AE.04	AE	Emirate of Fujairah	امارت فجیرة	الفجيرة
+AE.05	AE	Emirate of Ras Al Khaimah	امارت راس الخیمة	إمارة رأس الخيمة
+AE.06	AE	Emirate of Sharjah	امارت شارجه	الشارقة
+AE.07	AE	Umm Al Quwain	امارت ام القیوین	أم القيوين
+AF.01	AF	Badakhshan	ولایت بدخشان	ولاية بدخشان
+AF.02	AF	Badghis	ولایت بادغیس	ولاية بادغيس
+AF.03	AF	Baghlan	ولایت بغلان	ولاية بغلان
+AF.05	AF	Bamyan	ولایت بامیان	ولاية باميان
+AF.06	AF	Farah	ولایت فراه	ولاية فراه
+AF.07	AF	Faryab	ولایت فاریاب	ولاية فارياب
+AF.08	AF	Ghazni	ولایت غزنی	ولاية غزني
+AF.09	AF	Ghowr	ولایت غور	ولاية غور
+AF.10	AF	Helmand	ولایت هلمند	ولاية هلمند
+AF.11	AF	Herat	ولایت هرات	ولاية هرات
+AF.13	AF	Kabul	ولایت کابل	ولاية كابول
+AF.14	AF	Kapisa	ولایت کاپیسا	ولاية كابيسا
+AF.17	AF	Logar	ولایت لوگر	ولاية لوكر
+AF.18	AF	Nangarhar	ولایت ننگرهار	ولاية ننكرهار
+AF.19	AF	Nimroz	نیمروز	
+AF.23	AF	Kandahar	ولایت قندهار	ولاية قندهار
+AF.24	AF	Kunduz	ولایت کندوز	ولاية قندوز
+AF.26	AF	Takhar	ولایت تخار	ولاية تخار
+AF.27	AF	Maidan Wardak	ولایت میدان وردک	
+AF.28	AF	Zabul	ولایت زابل	ولاية زابل
+AF.29	AF	Paktika	ولایت پکتیکا	ولاية بكتيكا
+AF.30	AF	Balkh	ولایت بلخ	ولاية بلخ
+AF.31	AF	Jowzjan	ولایت جوزجان	ولاية جوزجان
+AF.32	AF	Samangan	ولایت سمنگان	ولاية سمنكان
+AF.33	AF	Sar-e Pol	ولایت سرپل	ولاية سربل
+AF.34	AF	Kunar	ولایت کنر	ولاية كنر
+AF.35	AF	Laghman	ولایت لغمان	ولاية لغمان
+AF.36	AF	Paktia	ولایت پکتیا	
+AF.37	AF	Khost	ولایت خوست	ولاية خوست
+AF.38	AF	Nuristan	ولایت نورستان	ولاية نورستان
+AF.39	AF	Oruzgan	ولایت اروزگان	ولاية أروزكان
+AF.40	AF	Parwan	ولایت پروان	
+AF.41	AF	Daykundi	دایکندی	ولاية دايكندي
+AF.42	AF	Panjshir	ولایت پنجشیر	ولاية بنجشير
+AG.01	AG	Barbuda	بارابودا	باربودا
+AG.03	AG	Saint George Parish		أبرشية القديس جورج
+AG.04	AG	Saint John Parish	پاریس سنت جان	
+AG.05	AG	Saint Mary Parish		أبرشية سانت ماري
+AG.06	AG	Saint Paul Parish	پاریس سنت پل	أبرشية القديس بول
+AG.07	AG	Saint Peter Parish	پریش سنت پیتر	أبرشية القديس بيتر
+AG.08	AG	Saint Philip Parish		أبرشية سانت فيليب، أنتيغوا وبربودا
+AG.09	AG	Redonda		ريدوندا
+AI.11205389	AI	Blowing Point		
+AI.11205392	AI	Sandy Ground		
+AI.11205393	AI	Sandy Hill		
+AI.11205396	AI	The Valley		
+AI.11205433	AI	East End		
+AI.11205436	AI	North Hill		
+AI.11205437	AI	West End		
+AI.11205438	AI	South Hill		
+AI.11205439	AI	The Quarter		
+AI.11205440	AI	North Side		
+AI.11205441	AI	Island Harbour		
+AI.11205442	AI	George Hill		
+AI.11205443	AI	Stoney Ground		
+AI.11205444	AI	The Farrington		
+AL.40	AL	Berat County	برات	
+AL.41	AL	Dibër County	دیبر	
+AL.42	AL	Durrës County	دوراس	
+AL.43	AL	Elbasan County	البسان	
+AL.44	AL	Fier County	فیر	
+AL.45	AL	Gjirokastër County	گجیروکاستر	
+AL.46	AL	Korçë County	کورچا	
+AL.47	AL	Kukës County	کوکس	
+AL.48	AL	Lezhë County	لژ	
+AL.49	AL	Shkodër County	شکودر	
+AL.50	AL	Tirana	تیرانا	
+AL.51	AL	Vlorë County	ولورا	
+AM.01	AM	Aragatsotn	آراگاتسوتن	محافظة آراغاتسوتن
+AM.02	AM	Ararat	آرارات	محافظة أرارات
+AM.03	AM	Armavir	آرماویر	محافظة آرماوير
+AM.04	AM	Gegharkunik	منطقه دریاچه سوان	محافظة كغاركونيك
+AM.05	AM	Kotayk	کوتایک	محافظة كوتايك
+AM.06	AM	Lori	لوری	
+AM.07	AM	Shirak	شیراک	محافظة شيراك
+AM.08	AM	Syunik	سیونیک	محافظة سيونيك
+AM.09	AM	Tavush	تاووش	محافظة تاووش
+AM.10	AM	Vayots Dzor	وایوتس دزور	
+AM.11	AM	Yerevan	ایروان	يريفان
+AO.01	AO	Benguela	بنگوئلا	مقاطعة بنغيلا
+AO.02	AO	Bíe	بیه	
+AO.03	AO	Cabinda	کابیندا	مقاطعة كابيندا
+AO.05	AO	Cuanza Norte	کوانزای شمالی	مقاطعة كوانزا نورت
+AO.06	AO	Kwanza Sul	کوانزای جنوبی	مقاطعة كوانزا سول
+AO.07	AO	Cunene	کونه‌نه	مقاطعة كونيني
+AO.08	AO	Huambo	هوامبو	مقاطعة هوامبو
+AO.09	AO	Huíla	هوییلا	مقاطعة هويلا
+AO.12	AO	Malanje	مالانژه	مقاطعة مالانجي
+AO.13	AO	Namibe	نامیبه	مقاطعة ناميبي
+AO.14	AO	Moxico	موشیکو	مقاطعة موكسيكو
+AO.15	AO	Uíge	اوییگه	مقاطعة أوجي
+AO.16	AO	Zaire	زئیر	مقاطعة زائير
+AO.17	AO	Luanda Norte	لوندای شمالی	مقاطعة لوندا نورتي
+AO.18	AO	Lunda Sul	لوندای جنوبی	مقاطعة لوندا سول
+AO.19	AO	Bengo	بنگو	مقاطعة بنغو
+AO.20	AO	Luanda	لوآندا	مقاطعة لواندا
+AO.CBG	AO	Cubango		
+AO.CUB	AO	Cuando		
+AO.ICB	AO	Icolo e Bengo		
+AO.MLE	AO	Moxico Leste		
+AR.01	AR	Buenos Aires	بوئنوس آیرس	بوينس آيرس
+AR.02	AR	Catamarca	کاتامارکا	كاتاماركا
+AR.03	AR	Chaco	چاکو	تشاكو
+AR.04	AR	Chubut	ایالت چوبوت	تشوبوت
+AR.05	AR	Cordoba	کوردوبا	قرطبة
+AR.06	AR	Corrientes	ایالت کورینتس	محافظة كوريينتس
+AR.07	AR	Buenos Aires F.D.		
+AR.08	AR	Entre Rios	انتره ریوز	إنتري ريوس
+AR.09	AR	Formosa	فرموزا	فورموزا
+AR.10	AR	Jujuy	خوخوی	خوخوي
+AR.11	AR	La Pampa	لا پامپا	لا بامبا
+AR.12	AR	La Rioja	لاریوخا	لا ريوخا
+AR.13	AR	Mendoza	مندوزا	مندوزا
+AR.14	AR	Misiones	میسیونز	ميسيونس
+AR.15	AR	Neuquen	نئوکن	نيوكوين
+AR.16	AR	Rio Negro	ریو نگرو	ريو نيغرو
+AR.17	AR	Salta	ایالت سالتا	سالتا
+AR.18	AR	San Juan	ایالت سن خوآن	سان خوان
+AR.19	AR	San Luis	ایالت سان لوئیز	سان لويس
+AR.20	AR	Santa Cruz	سانتا کروس	سانتا كروز
+AR.21	AR	Santa Fe	ایالت سانتا فه	سانتا في
+AR.22	AR	Santiago del Estero	ایالت سانتیاگو دل استرو	محافظة سانتياغو ديل استيرو
+AR.23	AR	Tierra del Fuego	ایالت تیرا دل فوئگو	محافظة تييرا ديل فويغو
+AR.24	AR	Tucuman	ایالت توکومان	توكومان
+AS.010	AS	Eastern District		
+AS.020	AS	Manu'a		
+AS.030	AS	Motu O Manu	جزیره رز	
+AS.040	AS	Swains Island		
+AS.050	AS	Western District		
+AT.01	AT	Burgenland	بورگن‌لاند	بورغنلاند
+AT.02	AT	Carinthia	کرنتن	كيرنتن
+AT.03	AT	Lower Austria	نیدراسترایش	النمسا السفلى
+AT.04	AT	Upper Austria	اوبراسترایش	النمسا العليا
+AT.05	AT	State of Salzburg	زالتسبورگ	زالتسبورغ
+AT.06	AT	Styria	اشتایرمارک	شتايرمارك
+AT.07	AT	Tyrol	تیرول	تيرول
+AT.08	AT	Vorarlberg	فورآرلبرگ	فورارلبرغ
+AT.09	AT	State of Vienna	وین	
+AU.01	AU	Australian Capital Territory	قلمرو پایتختی استرالیا	
+AU.02	AU	New South Wales	نیو ساوت ولز	نيوساوث ويلز
+AU.03	AU	Northern Territory	قلمرو شمالی	إقليم شمالي
+AU.04	AU	Queensland	کوئینزلند	
+AU.05	AU	South Australia	استرالیای جنوبی	
+AU.06	AU	Tasmania	تاسمانی	تسمانية
+AU.07	AU	Victoria	ویکتوریا	فيكتوريا
+AU.08	AU	Western Australia	استرالیای غربی	أستراليا الغربية
+AX.211	AX	Mariehamn	ماریهامن	
+AX.212	AX	Alands landsbygd		
+AX.213	AX	Alands skaergard		
+AZ.01	AZ	Abseron		
+AZ.02	AZ	Aghjabadi Rayon		
+AZ.03	AZ	Agdam		
+AZ.04	AZ	Agdas		
+AZ.05	AZ	Agstafa		
+AZ.06	AZ	Agsu District	آق‌سو	مقاطعة أقسو
+AZ.07	AZ	Shirvan	شیروان	
+AZ.08	AZ	Astara	آستارا	مقاطعة آستارا
+AZ.09	AZ	Baki		
+AZ.10	AZ	Balakan District	بالاکن	مقاطعة بالاكن
+AZ.11	AZ	Barda	بردع	مقاطعة بردعة
+AZ.12	AZ	Beylaqan		
+AZ.13	AZ	Bilasuvar	بیله‌سوار	مقاطعة بيلاسوار
+AZ.14	AZ	Jabrayil	جبراییل	مقاطعة جبرائيل
+AZ.15	AZ	Jalilabad	جلیل‌آباد	مقاطعة جليل‌ آباد
+AZ.16	AZ	Dashkasan Rayon		
+AZ.17	AZ	Shabran	دوه‌چی	مقاطعة شابران
+AZ.18	AZ	Fuzuli District	فضولی	مقاطعة فضولي
+AZ.19	AZ	Gadabay District	گدابیگ	مقاطعة غدابيغ
+AZ.20	AZ	Ganja City		
+AZ.21	AZ	Goranboy District	گورانبوی	مقاطعة غورانبوي
+AZ.22	AZ	Goeycay		
+AZ.23	AZ	Haciqabul		
+AZ.24	AZ	Imisli		
+AZ.25	AZ	Ismayilli District	اسماعیللی	مقاطعة إسماعيلي
+AZ.26	AZ	Kalbajar	کلبجر	مقاطعة كلبجر
+AZ.27	AZ	Kurdamir District	کردامیر	مقاطعة كردامير
+AZ.28	AZ	Lachin		
+AZ.29	AZ	Lankaran		
+AZ.30	AZ	Lankaran Sahari		
+AZ.31	AZ	Lerik District	لریک	لريك
+AZ.32	AZ	Masally	ماساللی	مقاطعة ماساللي
+AZ.33	AZ	Mingacevir City	شهر مینگاچئویر	مينغاشوير
+AZ.34	AZ	Naftalan		
+AZ.35	AZ	Nakhchivan Autonomous Republic	نخجوان	ناخيتشيفان
+AZ.36	AZ	Neftcala		
+AZ.37	AZ	Oguz		
+AZ.38	AZ	Qabala District	قبله	مقاطعة غابالا
+AZ.39	AZ	Qax		
+AZ.40	AZ	Qazax		
+AZ.41	AZ	Qobustan		
+AZ.42	AZ	Quba		
+AZ.43	AZ	Qubadli		
+AZ.44	AZ	Qusar District	قوسار	مقاطعة قوسار
+AZ.45	AZ	Saatli		
+AZ.46	AZ	Sabirabad District	صابرآباد	مقاطعة صابر آباد
+AZ.47	AZ	Shaki	شکی	شكي
+AZ.48	AZ	Shaki City	شهر شاکی	
+AZ.49	AZ	Salyan District	سالیان	مقاطعة ساليان
+AZ.50	AZ	Samaxi		
+AZ.51	AZ	Shamkir Rayon		
+AZ.52	AZ	Samux		
+AZ.53	AZ	Siazan Rayon		
+AZ.54	AZ	Sumqayit		
+AZ.55	AZ	Shusha	شوشا	
+AZ.56	AZ	Shusha City	شهر شوشا	
+AZ.57	AZ	Tartar District	ترتر	مقاطعة ترتر
+AZ.58	AZ	Tovuz District	تووز	مقاطعة تووز
+AZ.59	AZ	Ucar		
+AZ.60	AZ	Xacmaz		
+AZ.61	AZ	Xankandi Sahari		
+AZ.62	AZ	Goygol Rayon		
+AZ.63	AZ	Xizi		
+AZ.64	AZ	Khojaly		
+AZ.65	AZ	Khojavend	خواجه‌وند	مقاطعة خوجاوند
+AZ.66	AZ	Yardimli District	یاردیملی	مقاطعة يارديملي
+AZ.67	AZ	Yevlax		
+AZ.68	AZ	Avlakh	شهر یولاخ	
+AZ.69	AZ	Zangilan District	زنگلان	مقاطعة زنغلان
+AZ.70	AZ	Zaqatala District	زاقاتالا	مقاطعة زقاتالا
+AZ.71	AZ	Zardab	زردآب	
+BA.01	BA	Federation of Bosnia and Herzegovina	فدراسیون بوسنی و هرزگوین	
+BA.02	BA	Republika Srpska	جمهوری صرب	
+BA.BRC	BA	Brčko District	برچکو	منطقة برتشكو
+BB.01	BB	Christ Church	کرایست چرچ، باربادوس	كنيسة المسيح
+BB.02	BB	Saint Andrew	سنت آندرو، باربادوس	سانت أندرو
+BB.03	BB	Saint George	سنت جورج، باربادوس	سانت جورج، بربادوس
+BB.04	BB	Saint James	سنت جیمز، باربادوس	سانت جيمس، بربادوس
+BB.05	BB	Saint John	سنت جان، باربادوس	سانت جون، بربادوس
+BB.06	BB	Saint Joseph	سنت جوزف، باربادوس	سانت جوزيف، بربادوس
+BB.07	BB	Saint Lucy	سنت لوسی، باربادوس	سانت لوسي
+BB.08	BB	Saint Michael	سنت مایکل، باربادوس	سانت مايكل
+BB.09	BB	Saint Peter	سنت پیتر، باربادوس	سانت بيتر، بربادوس
+BB.10	BB	Saint Philip	سنت فیلیپ، باربادوس	سانت فيليب، باربادوس
+BB.11	BB	Saint Thomas	سنت توماس، باربادوس	سانت توماس، بربادوس
+BD.81	BD	Dhaka Division	داکا	إقليم دكا
+BD.82	BD	Khulna Division	کولنا	إقليم خولنا
+BD.83	BD	Rajshahi Division	راج‌شاهی	إقليم راجشاهي
+BD.84	BD	Chittagong	چیتاگونگ	محافظة تشيتاغونغ
+BD.85	BD	Barisal Division	باریسال	إقليم باريسال
+BD.86	BD	Sylhet Division	سیلهت	إقليم سلهت
+BD.87	BD	Rangpur Division	رنگ‌پور	إقليم رنكبور
+BD.H	BD	Mymensingh Division		
+BE.BRU	BE	Brussels Capital	بروکسل	بروكسل
+BE.VLG	BE	Flanders	منطقه فلمیش	الإقليم الفلامندي
+BE.WAL	BE	Wallonia	والونیا	وَلُونِية
+BF.01	BF	Boucle du Mouhoun	بوکل دو موهون	بوكل دو موهون
+BF.02	BF	Cascades Region	ناحیه آبشار	الشالالات
+BF.03	BF	Centre Region	ناحیه مرکز	الأوسط
+BF.04	BF	Centre-Est Region	ناحیه مرکز-است	الوسط شرقي
+BF.05	BF	Centre-Nord Region	ناحیه مرکز نورد	الوسط شمالي
+BF.06	BF	Centre-Ouest Region	ناحیه مرکز اوست	وسط كويست
+BF.07	BF	Centre-Sud Region	ناحیه مرکز سود	الوسط الجنوبي
+BF.08	BF	Est Region	شرق	الشرقي
+BF.09	BF	Hauts-Bassins Region	منطقه هوت-باسین	إقليم هوتس-باسنز
+BF.10	BF	Nord Region	ناحیه نورد	الشمالي
+BF.11	BF	Plateau-Central Region	ناحیه پلاتیوکس مرکزی	الهضبة الوسطى
+BF.12	BF	Sahel Region	ناحیه ساحل	الساحل
+BF.13	BF	Sud-Ouest Region	ناحیه سود اوست	جنوب كويست
+BG.38	BG	Blagoevgrad	بلاگویوگراد	
+BG.39	BG	Burgas	بورگاس	
+BG.40	BG	Dobrich	دوبریچ	
+BG.41	BG	Gabrovo	گابرووو	مقاطعة غابرووو
+BG.42	BG	Sofia-grad		
+BG.43	BG	Haskovo	هاسکوو	
+BG.44	BG	Kardzhali	کاردژالی	
+BG.45	BG	Kyustendil	کیوستندیل	
+BG.46	BG	Lovech	لوویچ	
+BG.47	BG	Montana	مونتانا	
+BG.48	BG	Pazardzhik	پزاردژیک	
+BG.49	BG	Pernik	پرنیک	
+BG.50	BG	Pleven	پلوون	
+BG.51	BG	Plovdiv	پلوودیو	
+BG.52	BG	Razgrad	رزگراد	
+BG.53	BG	Ruse	روسه	
+BG.54	BG	Shumen	شومن	
+BG.55	BG	Silistra	سیلیسترا	
+BG.56	BG	Sliven	سلیون	
+BG.57	BG	Smolyan	اسمولیان	
+BG.58	BG	Sofia	صوفیه	مقاطعة صوفيا
+BG.59	BG	Stara Zagora	استارا زاگورا	
+BG.60	BG	Targovishte	تارگوویشته	
+BG.61	BG	Varna	وارنا	
+BG.62	BG	Veliko Tarnovo		
+BG.63	BG	Vidin		
+BG.64	BG	Vratsa	وراتسا	
+BG.65	BG	Yambol		
+BH.15	BH	Muharraq	محرق	محافظة المحرق
+BH.16	BH	Manama	عاصمه	محافظة العاصمة
+BH.17	BH	Southern Governorate	جنوبیه	المحافظة الجنوبية
+BH.19	BH	Northern	شمالیه	المحافظة الشمالية
+BI.09	BI	Bubanza	بوبانزا	إقليم بوبانزا
+BI.10	BI	Bururi	بوروری	إقليم بوروري
+BI.11	BI	Cankuzo	کانکوزو	إقليم كانكوزو
+BI.12	BI	Cibitoke	سیبیتوکه	إقليم سيبيتوك
+BI.13	BI	Gitega	گیتگا	إقليم غيتيغا
+BI.15	BI	Kayanza	کایانزا	إقليم كايانزا
+BI.16	BI	Kirundo	کیروندو	إقليم كيروندو
+BI.17	BI	Makamba	ماکامبا	إقليم ماكامبا
+BI.18	BI	Muyinga	مویینگا	إقليم موينغا
+BI.19	BI	Ngozi	نگوزی	إقليم نغوزي
+BI.20	BI	Rutana	روتانا	إقليم روتانا
+BI.21	BI	Ruyigi	روییگی	إقليم روييغي
+BI.22	BI	Muramvya	مورامویا	إقليم مورامفيا
+BI.24	BI	Bujumbura Mairie	بوجومبورا مری	إقليم بويومبورا مايري
+BI.25	BI	Bujumbura Rural	بوجومبورا	إقليم بويمبورا الريفية
+BI.26	BI	Rumonge	رومونگه	إقليم رومنغي
+BJ.07	BJ	Alibori Department	آلیبوری	إدارة أليبوري
+BJ.08	BJ	Atakora Department	ناحیه آتاکورا	إدارة أتاكورا
+BJ.09	BJ	Atlantique Department	آتلانتیک	إدارة أتلانتيك
+BJ.10	BJ	Borgou Department	بورگو	إدارة بورغو
+BJ.11	BJ	Collines Department	کالینس	إدارة كولاينيس
+BJ.12	BJ	Kouffo Department	کوفو	إدارة كوفو
+BJ.13	BJ	Donga	دونگا	إدارة دونغا
+BJ.14	BJ	Littoral Department	لیتورال	الإدارة الساحلية
+BJ.15	BJ	Mono Department	مونو	إدارة مونو
+BJ.16	BJ	Ouémé Department	اومه	إدارة أويميه
+BJ.17	BJ	Plateau Department	پلاتئو	إدارة بلاتو
+BJ.18	BJ	Zou Department	زو	إدارة زو
+BM.01	BM	Devonshire		
+BM.02	BM	Hamilton Parish	هامیلتون	
+BM.03	BM	Hamilton	شهر هامیلتون	
+BM.04	BM	Paget	پاگت	
+BM.05	BM	Pembroke		
+BM.06	BM	Saint George		
+BM.07	BM	Saint George's Parish		
+BM.08	BM	Sandys		
+BM.09	BM	Smith's Parish		
+BM.10	BM	Southampton		
+BM.11	BM	Warwick		
+BN.01	BN	Belait	بلاییت	
+BN.02	BN	Brunei-Muara	برونئی-موآرا	مديرية بروناي - موارا
+BN.03	BN	Temburong	تمبورونگ	
+BN.04	BN	Tutong	توتونگ	
+BO.01	BO	Chuquisaca Department	چوکیساکا	إدارة شوكيساكا
+BO.02	BO	Cochabamba	کوچابامبا	
+BO.03	BO	Beni Department	بنی	إدارة بيني
+BO.04	BO	La Paz Department	لاپاز	إدارة لا باز
+BO.05	BO	Oruro	اورورو	إدارة أورورو
+BO.06	BO	Pando	پاندو	
+BO.07	BO	Potosí Department	پوتوسی	إدارة بوتوسي
+BO.08	BO	Santa Cruz Department	سانتا کروز	إدارة سانتا كروز
+BO.09	BO	Tarija Department	تاریزا	إدارة تاريا
+BQ.BO	BQ	Bonaire	بونایر	
+BQ.SB	BQ	Saba	سابا	
+BQ.SE	BQ	Statia	سینت یوستیشس	سينت أوستاتيوس
+BR.01	BR	Acre	آکره	
+BR.02	BR	Alagoas	آلاگواس	ألاغواس
+BR.03	BR	Amapá	آمپا	
+BR.04	BR	Amazonas	آمازوناس	الأمازون
+BR.05	BR	Estado de Bahia	باهیا	
+BR.06	BR	Ceará	سئارا	
+BR.07	BR	Federal District	ناحیه فدرال	ديستريتو فيديرال
+BR.08	BR	Espírito Santo	اسپیریتو سانتو	إسبيريتو سانتو
+BR.11	BR	Mato Grosso do Sul	ماتوگروسو جنوبی	ماتو غروسو دو سول
+BR.13	BR	Maranhão	مارانیائو	مارانهاو
+BR.14	BR	Mato Grosso	ماتو گروسو	ماتو غروسو
+BR.15	BR	Minas Gerais	میناس گرایس	ميناس جرايس
+BR.16	BR	Pará	پارا	بارا
+BR.17	BR	Paraíba	پارایبا	
+BR.18	BR	Paraná	پارانا	بارانا
+BR.20	BR	Piauí	پیاوی	بياوي
+BR.21	BR	Rio de Janeiro	ریو دو ژانیرو	ريو دي جانيرو
+BR.22	BR	Rio Grande do Norte	ریوگرانده دو نورتی	ريو غراندي دو نورتي
+BR.23	BR	Rio Grande do Sul	ریوگرانده دو سول	
+BR.24	BR	Rondônia	روندونیا	روندونيا
+BR.25	BR	Roraima	رورایما	رورايما
+BR.26	BR	Santa Catarina	سانتا کاتارینا	سانتا كاتارينا
+BR.27	BR	São Paulo	ایالت سائوپائولو	ساو باولو
+BR.28	BR	Sergipe	سرژیپه	سيرجيبي
+BR.29	BR	Goiás	گوییاس	غوياس
+BR.30	BR	Pernambuco	پرنامبوکو	بيرنامبوكو
+BR.31	BR	Tocantins	توکانتینس	توكانتينس
+BS.05	BS	Bimini	بیمینی، باهاما	بيميني
+BS.06	BS	Cat Island	جزیره کت، باهاما	جزيرة كات
+BS.10	BS	Exuma	جورج تاون، باهاما	إكسوما
+BS.13	BS	Inagua	ایناگوا	إيناغوا
+BS.15	BS	Long Island	جزیره طویل	
+BS.16	BS	Mayaguana		
+BS.18	BS	Ragged Island	جزیره راگد، باهاما	جزيرة راجد
+BS.22	BS	Harbour Island	جزیره هاربور، باهاما	جزيرة الميناء
+BS.23	BS	New Providence	نیو پروویدنس	
+BS.24	BS	Acklins		
+BS.25	BS	Freeport	فری پورت	فريبورت
+BS.32	BS	Berry Islands	جزایر بری	جزر بيري
+BS.35	BS	San Salvador	سان سالوادور	
+BS.36	BS	Black Point	بلک پوینت، باهاما	بلاك بوينت
+BS.37	BS	Central Abaco	آباکو مرکزی	سنترال أباكو
+BS.38	BS	Central Andros	آندروس مرکزی	سنترال أندروس
+BS.39	BS	Central Eleuthera	الوترا مرکزی	سينترال إليوثيرا
+BS.40	BS	Crooked Island and Long Cay		
+BS.41	BS	East Grand Bahama	گرند باهاما شرقی	شرق غراند بهاما
+BS.42	BS	Grand Cay	گرند کی	جراند كاي
+BS.43	BS	Hope Town	شهرک هوپ	هوب تاون
+BS.44	BS	Mangrove Cay	منگرو کی	مانغروف كاي
+BS.45	BS	Moore's Island		
+BS.46	BS	North Abaco	آباکو شمالی	شمال أباكو
+BS.47	BS	North Andros	آندروس شمالی	شمال أندروس
+BS.48	BS	North Eleuthera	الوترا شمالی	إليوثيرا الشمالية
+BS.49	BS	Rum Cay	کی رام	
+BS.50	BS	South Abaco	آباکو جنوبی	جنوب أباكو
+BS.51	BS	South Andros	آندروس جنوبی	جنوب أندروس
+BS.52	BS	South Eleuthera	الوترا جنوبی	جنوب إليوثيرا
+BS.53	BS	Spanish Wells	اسپنیش ولز	سبانش، ويلز
+BS.54	BS	West Grand Bahama	گرند باهاما غربی	ويست غراند بهاما
+BT.05	BT	Bumthang District	ناحیه بومتانگ	
+BT.06	BT	Chukha	چوخا	
+BT.07	BT	Tsirang District	ناحیه تسیرانگ	
+BT.08	BT	Dagana	داگانا	
+BT.09	BT	Sarpang District	ناحیه سارپانگ	
+BT.10	BT	Haa	ها	
+BT.11	BT	Lhuntse	لهونتسه	
+BT.12	BT	Mongar	مونگار	
+BT.13	BT	Paro	پارو	
+BT.14	BT	Pemagatshel	پمائتشل	
+BT.15	BT	Punakha		
+BT.16	BT	Samtse District	ناحیه سامتسه	
+BT.17	BT	Samdrup Jongkhar	سامدروپ جونگخار	
+BT.18	BT	Zhemgang District	ناحیه ژمگانگ	
+BT.19	BT	Trashigang District	ناحیه ترشیگانگ	
+BT.20	BT	Thimphu District	ناحیه تیمفو	
+BT.21	BT	Tongsa		
+BT.22	BT	Wangdi Phodrang		
+BT.23	BT	Gasa	گاسا	
+BT.24	BT	Trashi Yangste		
+BW.01	BW	Central District	مرکزی	المقاطعة المركزية
+BW.03	BW	Ghanzi District	منطقه قانزی	مقاطعة غانزي
+BW.04	BW	Kgalagadi District	منطقه کگالاگادی	مقاطعة كغالاجادي
+BW.05	BW	Kgatleng District	ناحیه کگاتلنگ	مقاطعة كغاتلنغ
+BW.06	BW	Kweneng District	منطقه کوئننگ	مقاطعة كويننغ
+BW.08	BW	North-East District	شمال‌شرقی	
+BW.09	BW	South-East District	جنوب‌شرقی	
+BW.10	BW	Ngwaketsi District	جنوبی	المقاطعة الجنوبية
+BW.11	BW	North-West District	ناحیه شمال غربی	مقاطعة الشمال الغربي
+BW.12	BW	Chobe		
+BW.13	BW	City of Francistown		
+BW.14	BW	Gaborone		
+BW.15	BW	Jwaneng		
+BW.16	BW	Lobatse		
+BW.17	BW	Selibe Phikwe		
+BW.18	BW	Sowa Town		
+BY.01	BY	Brest	برست	
+BY.02	BY	Homyel’ Voblasc’	گومل	
+BY.03	BY	Grodnenskaya	گرودنسکایا	
+BY.04	BY	Minsk City	مینسک	مينسك
+BY.05	BY	Minsk	منطقه مینسک	إقليم مينسك
+BY.06	BY	Mogilev	موگیلف	
+BY.07	BY	Vitebsk	منطقه ویتبسک	فيتسبك أوبلاست
+BZ.01	BZ	Belize District	ناحیه بلیز	مقاطعة بليز
+BZ.02	BZ	Cayo District	ناحیه کایو	مقاطعة كايو
+BZ.03	BZ	Corozal District	ناحیه کوروزال	مقاطعة كوروزال
+BZ.04	BZ	Orange Walk District	ناحیه آرنج واک	مقاطعة أورانج ووك
+BZ.05	BZ	Stann Creek	ناحیه استان کریک	مقاطعة ستان كريك
+BZ.06	BZ	Toledo District	ناحیه تولیدو	مقاطعة توليدو
+CA.01	CA	Alberta	آلبرتا	ألبرتا
+CA.02	CA	British Columbia	بریتیش کلمبیا	كولومبيا البريطانية
+CA.03	CA	Manitoba	منیتبا	مانيتوبا
+CA.04	CA	New Brunswick	نیوبرانزویک	نيو برونزويك
+CA.05	CA	Newfoundland and Labrador	نیوفاندلند و لابرادور	
+CA.07	CA	Nova Scotia	نوا اسکوشیا	نوفا سكوشا
+CA.08	CA	Ontario	انتاریو	أونتاريو
+CA.09	CA	Prince Edward Island	جزیره پرنس ادوارد	جزيرة الأمير إدوارد
+CA.10	CA	Quebec	کبک	
+CA.11	CA	Saskatchewan	ساسکاچوان	ساسكاتشوان
+CA.12	CA	Yukon	یوکان	يوكون
+CA.13	CA	Northwest Territories	سرزمین‌های شمال‌غربی	
+CA.14	CA	Nunavut	نوناووت	نونافوت
+CD.02	CD	Équateur	ایکواته	إكواتور
+CD.04	CD	East Kasai	کاسایی-شرقی	
+CD.06	CD	Kinshasa	کینشاسا	
+CD.08	CD	Bas-Congo	پایین کنگو	
+CD.10	CD	Maniema	مانیما	مانيما
+CD.11	CD	North Kivu	کیوو شمالی	كيفو الشمالية
+CD.12	CD	South Kivu	سود کیوا	كيفو الجنوبية
+CD.13	CD	Bas-Uele	باس-اوله	
+CD.14	CD	Haut-Katanga	هوت-کاتانگا	
+CD.15	CD	Haut-Lomami	هوت-لومامیی	
+CD.16	CD	Haut-Uele	هاوت اوله	
+CD.17	CD	Ituri	ایتوری	إدارة إيتوري المؤقتة
+CD.18	CD	Kasai	کاسایی	
+CD.19	CD	Kwango	کوانگو	
+CD.20	CD	Kwilu	کویلو	
+CD.21	CD	Lomami	لومامیی	
+CD.22	CD	Lualaba	لوالابا	
+CD.23	CD	Kasai-Central	کاسایی-مرکزی	
+CD.24	CD	Mai-Ndombe	مای-ندومبی	
+CD.25	CD	Mongala	مونگالا	
+CD.26	CD	Nord-Ubangi	نورد-اوبانگی	
+CD.27	CD	Sankuru	سانکورو	
+CD.28	CD	Sud-Ubangi	سود-اوبانگی	
+CD.29	CD	Tanganyika	تانگانیکا	
+CD.30	CD	Tshopo	تاشو	
+CD.31	CD	Tshuapa	تشوپا	
+CF.01	CF	Bamingui-Bangoran Prefecture	بامینگی-بانگوران	محافظة بامينغوي بانغوران
+CF.02	CF	Basse-Kotto Prefecture	باس کوتو	محافظة باس-كوتو
+CF.03	CF	Haute-Kotto Prefecture	هاوته-کوتو	محافظة هوت-كوتو
+CF.04	CF	Mambéré-Kadéï Prefecture	مامبره کادئی	مامبرة كاديي
+CF.05	CF	Haut-Mbomou Prefecture	هاوت امبومو	محافظة هوت مبومو
+CF.06	CF	Kémo Prefecture	کمو	محافظة كيمو
+CF.07	CF	Lobaye Prefecture	لوبایه	لوبايه
+CF.08	CF	Mbomou Prefecture	امبومو	محافظة مبومو
+CF.09	CF	Nana-Mambéré Prefecture	نانا-مامبره	محافظة نانا مامبيري
+CF.11	CF	Ouaka Prefecture	اوآکا	محافظة أواكا
+CF.12	CF	Ouham Prefecture	اوهام	محافظة أوهام
+CF.13	CF	Ouham-Pendé Prefecture	اوهام-پنده	محافظة أوهام-بيندي
+CF.14	CF	Vakaga Prefecture	واکاگا	محافظة فاكاجا
+CF.15	CF	Nana-Grébizi Prefecture	نانا-گریبیزی	
+CF.16	CF	Sangha-Mbaéré Prefecture	سنگا-مبائر	محافظة سانغا مبايري الاقتصادية
+CF.17	CF	Ombella-M'Poko Prefecture	اومبلامپوکو	أومبلامبوكو
+CF.18	CF	Bangui Prefecture	بانگی	
+CF.19	CF	Mambere		
+CF.20	CF	Ouham-Fafa		
+CF.21	CF	Lim-Pende		
+CG.01	CG	Bouenza Department	بوئنزا	إدارة بوينزا
+CG.04	CG	Kouilou Department	کویلو	إدارة كويلو
+CG.05	CG	Lékoumou Department	لکومو	إدارة ليكومو
+CG.06	CG	Likouala	لیکوالا	إدارة ليكوالا
+CG.07	CG	Niari Region	نیاری	إدارة نياري
+CG.08	CG	Plateaux Department	ناحیه پلاتیوکس	إدارة بلاتيوكس
+CG.10	CG	Sangha Department	ناحیه سنگا	إدارة سانغا
+CG.11	CG	Pool Department	پول	إدارة بول
+CG.12	CG	Brazzavile Department	برازاویل	
+CG.13	CG	Cuvette Department	کووت	إدارة كوفيت
+CG.14	CG	Cuvette-Ouest Department	کووت اوست	أدارة كوفيت-كويست
+CG.15	CG	Pointe-Noire Department	پوئنت نوار	
+CH.AG	CH	Canton of Aargau	آرگاو	كانتون أرجاو
+CH.AI	CH	Appenzell Innerrhoden	آپنتزل اینرهودن	أبينزيل إينرهودن
+CH.AR	CH	Canton of Appenzell Ausserrhoden	آپنتزل آوسرهودن	أبينزيل أوسيرهودن
+CH.BE	CH	Canton of Bern	ایالت برن	كانتون برن
+CH.BL	CH	Basel-Landschaft	بازل-لاندشافت	كانتون بازل الريف
+CH.BS	CH	Canton of Basel-City	بازل اشتاد	كانتون مدينة بازل
+CH.FR	CH	Canton of Fribourg	فریبورگ	كانتون فريبورغ
+CH.GE	CH	Canton of Geneva	ایالت ژنو	كانتون جنيف
+CH.GL	CH	Canton of Glarus	گلاروس	غلاروس
+CH.GR	CH	Grisons	گراوبوندن	غروبندن
+CH.JU	CH	Canton of Jura	ژورا	جورا
+CH.LU	CH	Canton of Lucerne	لوسرن	لوتسيرن
+CH.NE	CH	Canton of Neuchâtel	نوشاتل	نيوشاتل
+CH.NW	CH	Canton of Nidwalden	نیدوالدن	نيدفالدن
+CH.OW	CH	Canton of Obwalden	ابوالدن	أوبفالدن
+CH.SG	CH	Canton of St. Gallen	سنت گالن	كانتون سانت غالن
+CH.SH	CH	Canton of Schaffhausen	شاف هاوزن	شافهوزن
+CH.SO	CH	Canton of Solothurn	سولوتهورن	سولوتورن
+CH.SZ	CH	Canton of Schwyz	شویتز	شفيتس
+CH.TG	CH	Thurgau	تورگاو	تورغاو
+CH.TI	CH	Canton Ticino	تیچینو	تيسينو
+CH.UR	CH	Canton of Uri	اوری	أوري
+CH.VD	CH	Canton of Vaud	وو	فود
+CH.VS	CH	Valais	وله	فاليه
+CH.ZG	CH	Canton of Zug	زوگ	تسوغ
+CH.ZH	CH	Canton of Zurich	زوریخ	كانتون زيوريخ
+CI.76	CI	Bas-Sassandra District	ناحیه باس-ساسندرا	مقاطعة ساساندرا السفلى
+CI.77	CI	Denguélé District	ناحیه دنگوله	مقاطعة دينغويلي
+CI.78	CI	Montagnes	کوهستان	
+CI.81	CI	Lacs District	ناحیه لاک	
+CI.82	CI	Lagunes District	ناحیه لاگونس	
+CI.87	CI	Savanes District	ناحیه ساوانس	مقاطعة السهول العشبية
+CI.90	CI	Vallée du Bandama District	ناحیه دره باندام	مقاطعة فالي دو باندما
+CI.92	CI	Zanzan District	ناحیه ززانز	
+CI.93	CI	Abidjan Autonomous District	ناحیه خودمختار ابیجان	
+CI.94	CI	Comoé District	ناحیه کومو	
+CI.95	CI	Goh-Djiboua	گوه-دجیبوا	
+CI.96	CI	Sassandra-Marahoue	ساسندرا-مارآهو	
+CI.97	CI	Woroba	ورابا	
+CI.98	CI	Yamoussoukro		
+CK.11695124	CK	Aitutaki		
+CK.11695126	CK	Atiu		
+CK.11695127	CK	Mangaia		
+CK.11695384	CK	Manihiki		
+CK.11695385	CK	Ma'uke		
+CK.11695386	CK	Mitiaro		
+CK.11695387	CK	Palmerston		
+CK.11695388	CK	Penrhyn		
+CK.11695389	CK	Pukapuka		
+CK.11695390	CK	Rakahanga		
+CK.11695425	CK	Rarotonga		
+CL.01	CL	Valparaiso	والپاراائیسو	
+CL.02	CL	Aysén	ایسن	
+CL.03	CL	Antofagasta	آنتوفاگاستا	
+CL.04	CL	Araucania	اراوکانیا	
+CL.05	CL	Atacama	آتاکاما	
+CL.06	CL	Biobio	بیوبیو	
+CL.07	CL	Coquimbo Region	منطقه کوکیمبو	إقليم كوكيمبو
+CL.08	CL	O'Higgins Region	منطقه ا هیگینز	إقليم أوهيغينز
+CL.10	CL	Region of Magallanes	منطقه ماگالانز	
+CL.11	CL	Maule Region	منطقه مائول	
+CL.12	CL	Santiago Metropolitan	منطقه‌شهری سانتیاگو	إقليم سانتياغو متروبوليتان
+CL.14	CL	Los Lagos Region	منطقه لوس لاگوس	إقليم لوس لاغوس
+CL.15	CL	Tarapacá	منطقه تاراپاکا	إقليم تاراباكا
+CL.16	CL	Arica y Parinacota Region	منطقه آریکا و پاریناکوتا	إقليم أريكا وبارينكوتا
+CL.17	CL	Los Ríos Region	منطقه لوس ریوس	إقليم لوس ريوس
+CL.18	CL	Ñuble	منطقه نوبله	
+CM.04	CM	East	منطقه شرق	الشرق
+CM.05	CM	Littoral	منطقه لیتورال	المنطقة الساحلية
+CM.07	CM	North-West Region	شمال‌غربی	
+CM.08	CM	West Region	منطقه غرب	الغرب
+CM.09	CM	South-West Region	جنوب‌غربی	
+CM.10	CM	Adamaoua Region	آداماوا	محافظة آداماوا
+CM.11	CM	Centre	منطقه مرکز	سنتر
+CM.12	CM	Far North	منطقه شمال دور	الشمال الأقصى
+CM.13	CM	North Region	منطقه شمال	المنطقة الشمالية، الكاميرون
+CM.14	CM	South	منطقه جنوب	جنوب
+CN.01	CN	Anhui	آنهویی	
+CN.02	CN	Zhejiang	ژجیانگ	
+CN.03	CN	Jiangxi	جیانگشی	
+CN.04	CN	Jiangsu	جیانگسو	
+CN.05	CN	Jilin	جیلین	
+CN.06	CN	Qinghai	چینگهای	
+CN.07	CN	Fujian	فوجیان	
+CN.08	CN	Heilongjiang	هیلونگجیانگ	
+CN.09	CN	Henan	هنان	
+CN.10	CN	Hebei	هبی	
+CN.11	CN	Hunan	هونان	
+CN.12	CN	Hubei	هوبی	
+CN.13	CN	Xinjiang	سینجیانگ	سنجان
+CN.14	CN	Tibet	تبت	
+CN.15	CN	Gansu	گانسو	
+CN.16	CN	Guangxi	گوانگشی	قوانغشي
+CN.18	CN	Guizhou	گویژو	
+CN.19	CN	Liaoning	لیائونینگ	
+CN.20	CN	Inner Mongolia	مغولستان داخلی	
+CN.21	CN	Ningxia	نینگشیا	
+CN.22	CN	Beijing Municipality	پکن	
+CN.23	CN	Shanghai Municipality	شانگهای	
+CN.24	CN	Shanxi	شانشی	
+CN.25	CN	Shandong	شاندونگ	
+CN.26	CN	Shaanxi	شاآنشی	شنشي
+CN.28	CN	Tianjin Municipality	تیانجین	
+CN.29	CN	Yunnan	یوننان	
+CN.30	CN	Guangdong	گوانگدونگ	
+CN.31	CN	Hainan	هاینان	
+CN.32	CN	Sichuan	سیچوان	
+CN.33	CN	Chongqing Municipality	چونگ چینگ	
+CO.01	CO	Amazonas Department	حوزه امازوناس	إدارة أمازوناس
+CO.02	CO	Antioquia	انتیوکیا	إدارة أنتيوكيا
+CO.03	CO	Arauca Department	آرائوکا	إدارة أروكا
+CO.04	CO	Atlántico	اتلانتیکو	
+CO.08	CO	Caqueta		
+CO.09	CO	Cauca Department	کائوکا	إدارة كاوكا
+CO.10	CO	Cesar Department	سزار	إدارة سيزار
+CO.11	CO	Choco		
+CO.12	CO	Cordoba		
+CO.14	CO	Guaviare Department	گواویره	إدارة غوافياري
+CO.15	CO	Guainía Department	گواینیا	إدارة غواينيا
+CO.16	CO	Huila Department	هویلا	إدارة هويلا
+CO.17	CO	La Guajira Department	لا گواخیرا	إدارة لا غواخيرا
+CO.19	CO	Meta Department	متا	إدارة ميتا
+CO.20	CO	Nariño	نارینو	
+CO.21	CO	Norte de Santander Department	نورته د سانتاندر	إدارة نورتي دي سانتاندير
+CO.22	CO	Putumayo Department	پوتومایو	إدارة بوتومايو
+CO.23	CO	Quindío Department	کیندیو	إدارة كوينديو
+CO.24	CO	Risaralda Department	ریسارالدا	إدارة ريزارالدا
+CO.25	CO	San Andres y Providencia	سن آندرس و پروویدنسیا	
+CO.26	CO	Santander Department	سانتاندر	إدارة سانتاندير
+CO.27	CO	Sucre Department	سوکره	إدارة سوكري
+CO.28	CO	Tolima Department	تولیما	إدارة توليما
+CO.29	CO	Valle del Cauca Department	بایه دل کائوکا	إدارة فالي ديل كاوكا
+CO.30	CO	Vaupes		
+CO.31	CO	Vichada Department	ویچادا	إدارة فيتشادا
+CO.32	CO	Casanare Department	کاساناره	إدارة كاساناري
+CO.33	CO	Cundinamarca	کوندینامارکا	إدارة كونديناماركا
+CO.34	CO	Bogota D.C.	بوگوتا دی سی	
+CO.35	CO	Bolivar		
+CO.36	CO	Boyaca		
+CO.37	CO	Caldas Department	کالداس	إدارة كالداس
+CO.38	CO	Magdalena Department	ماگدالنا	إدارة ماجدالينا
+CR.01	CR	Alajuela	الاهوئلا	الأخويلا
+CR.02	CR	Cartago	کارتاگو	كارتاغو
+CR.03	CR	Guanacaste	گواناکاسته	غواناكاسته
+CR.04	CR	Heredia	اردیا	إيريذيا
+CR.06	CR	Limón	لیمون	ليمون
+CR.07	CR	Puntarenas	پونتارناس	بونتاريناس
+CR.08	CR	San Jose		
+CU.01	CU	Pinar del Rio		
+CU.02	CU	Havana	هاوانا	
+CU.03	CU	Matanzas	ماتانزاس	ماتنزاس
+CU.04	CU	Isla de la Juventud		
+CU.05	CU	Camaguey		
+CU.07	CU	Ciego de Ávila	سیه‌گو د آویلا	محافظة سيغو دي أفيلا
+CU.08	CU	Cienfuegos	سینفیوگوس	سينفويغوس
+CU.09	CU	Granma	گرانما	غرانما
+CU.10	CU	Guantánamo	گوانتانامو	مقاطعة غوانتانامو
+CU.12	CU	Holguín	اولگین	هولغوين
+CU.13	CU	Las Tunas	لاس توناس	مقاطعة لاس توناس
+CU.14	CU	Sancti Spíritus	سانکتی اسپیریتوس	سانكتي سبيريتوس
+CU.15	CU	Santiago de Cuba	سانتیاگو د کوبا	سانتياغو دي كوبا
+CU.16	CU	Villa Clara	ویلا کلارا	مقاطعة فيلا كلارا
+CU.AR	CU	Artemisa	آرتمیسا	أرتيميسا
+CU.MA	CU	Mayabeque	مایابکه	مقاطعة مايابيك
+CV.01	CV	Boa Vista Municipality	بوا ویستا	
+CV.02	CV	Brava Municipality	براوا	
+CV.04	CV	Maio Municipality	مایو	
+CV.05	CV	Paul	پول	
+CV.07	CV	Ribeira Grande Municipality	ریبیرا گرانده	
+CV.08	CV	Sal	سال	
+CV.11	CV	São Vicente Municipality	سائو ویسنته	
+CV.13	CV	Mosteiros Municipality	مستیروس	
+CV.14	CV	Praia Municipality	پرایا	
+CV.15	CV	Santa Catarina Municipality	سانتا کاتارینا	
+CV.16	CV	Santa Cruz Municipality	سانتا کروز	
+CV.17	CV	São Domingos Municipality	سائو دومینگوس	
+CV.18	CV	São Filipe Municipality	سائو فیلیپه	
+CV.19	CV	São Miguel Municipality	سائو میگوئل	
+CV.20	CV	Tarrafal Municipality	تارافال	
+CV.21	CV	Porto Novo Municipality	پورتو نوو	
+CV.22	CV	Ribeira Brava Municipality	ریبیرا براوا	
+CV.23	CV	Ribeira Grande de Santiago Municipality	ریبیرا گرانده د سانتیاگو	
+CV.24	CV	Santa Catarina do Fogo Municipality	سانتا کاتارینا دو فوگو	
+CV.25	CV	Sao Lourenco dos Orgaos	سائو لورنسو دوس اورگاوس	
+CV.26	CV	São Salvador do Mundo Municipality	سائو سالوادور دو موندو	
+CV.27	CV	Tarrafal de São Nicolau Municipality	تارافال د سائو نیکولاو	
+CY.01	CY	Ammochostos	ناحیه فاماگوستا	منطقة فاماغوستا
+CY.02	CY	Keryneia	ناحیه گیرنه	منطقة كيرينيا
+CY.03	CY	Larnaka	ناحیه لارناکا	منطقة لارنكا
+CY.04	CY	Nicosia	ناحیه نیکوزیا	منطقة نيقوسيا
+CY.05	CY	Limassol District	ناحیه لیماسول	منطقة ليماسول
+CY.06	CY	Pafos	ناحیه پافوس	منطقة بافوس
+CZ.52	CZ	Prague	پراگ	
+CZ.78	CZ	South Moravian	منطقه موراویای جنوبی	إقليم جنوب مورافيا
+CZ.79	CZ	South Bohemian Region	منطقه بوهمی جنوبی	إقليم جنوب بوهيميا
+CZ.80	CZ	Vysocina	ویسوچینا	
+CZ.81	CZ	Carlsbad Region	ناحیه کارلسباد	
+CZ.82	CZ	Hradec Králové Region	ناحیه هرادک کرالوه	
+CZ.83	CZ	Liberec Region	ناحیه لیبرتس	
+CZ.84	CZ	Olomouc Region	ناحیه اولوموتس	
+CZ.85	CZ	Moravian-Silesian Region	ناحیه موراویا-سیلزیا	
+CZ.86	CZ	Pardubice Region	ناحیه پاردوبیتسه	
+CZ.87	CZ	Plzeň Region	ناحیه پیلسن	
+CZ.88	CZ	Central Bohemia	منطقه بوهمی مرکزی	إقليم بوهيميا الوسطى
+CZ.89	CZ	Ústí nad Labem Region	ناحیه اوستی ناد لابم	
+CZ.90	CZ	Zlín	زلین	
+DE.01	DE	Baden-Wurttemberg	بادن-وورتم‌برگ	بادن-فورتمبيرغ
+DE.02	DE	Bavaria	بایرن	بفاريا
+DE.03	DE	Free Hanseatic City of Bremen	ایالت برمن	ولاية بريمن
+DE.04	DE	Free and Hanseatic City of Hamburg	هامبورگ	هامبورغ
+DE.05	DE	Hesse	هسن	هسن
+DE.06	DE	Lower Saxony	نیدرزاکسن	سكسونيا السفلى
+DE.07	DE	North Rhine-Westphalia	نوردراین-وستفالن	شمال الراين-وستفاليا
+DE.08	DE	Rhineland-Palatinate	راینلاند-فالتس	رَيْنُلَند بَلَاتِنَة
+DE.09	DE	Saarland	زارلند	سارلاند
+DE.10	DE	Schleswig-Holstein	اشلسویگ-هولشتاین	شلسفيغ هولشتاين
+DE.11	DE	Brandenburg	براندنبورگ	براندنبورغ
+DE.12	DE	Mecklenburg-Vorpommern	مکلنبورگ-فورپومرن	مكلنبورغ فوربومرن
+DE.13	DE	Saxony	زاکسن	سكسونيا
+DE.14	DE	Saxony-Anhalt	زاکسن-آنهالت	سكسونيا أنهالت
+DE.15	DE	Thuringia	تورینژیا	
+DE.16	DE	State of Berlin	برلین	برلين
+DJ.01	DJ	Ali Sabieh Region	اقلیم علی صبیح	إقليم علي صبيح
+DJ.04	DJ	Obock	منطقه اوبوک	إقليم أبخ
+DJ.05	DJ	Tadjourah	منطقه تاجوره	تجرة
+DJ.06	DJ	Dikhil Region	منطقه دخیل	إقليم دخيل
+DJ.07	DJ	Djibouti	جیبوتی	جيبوتي
+DJ.08	DJ	Arta Region	منطقه عرتا	عرتا
+DK.17	DK	Capital Region	منطقه پایتخت	
+DK.18	DK	Central Jutland	میدیولند	إقليم ميديولند
+DK.19	DK	North Denmark	نوردیولند	مقاطعة نورييلاند
+DK.20	DK	Zealand	شیلند	إقليم شيلندا
+DK.21	DK	South Denmark	سیددانمارک	محافظة سيد دنمارك
+DM.02	DM	Saint Andrew Parish	پریش سنت اندرو، دومینیکا	أبرشية سانت أندرو
+DM.03	DM	Saint David Parish	پریش سنت دیوید، دومینیکا	أبرشية القديس ديفيد
+DM.04	DM	Saint George Parish	پریش سنت جورج، دومینیکا	ابرشية القديس جورج
+DM.05	DM	Saint John Parish	پریش سنت جان، دومینیکا	أبرشية القديس جون
+DM.06	DM	Saint Joseph Parish	سنت جوزف پاریش	أبرشية القديس جوزيف
+DM.07	DM	Saint Luke Parish	پریش سنت لوک	أبرشية سانت لوك، دومينيكا
+DM.08	DM	Saint Mark Parish	پریش سنت مارک، دومینیکا	أبرشية القديس مارك
+DM.09	DM	Saint Patrick Parish	پریش سنت پاتریک، دومینیکا	أبرشية القديس باتريك
+DM.10	DM	Saint Paul Parish	پریش سنت پل، دومینیکا	سانت باول الدومينيكان
+DM.11	DM	Saint Peter Parish	پریش سنت پیتر، دومینیکا	أبرشية القديس بيتر
+DO.01	DO	Azua	آزوا	محافظة أزوا
+DO.02	DO	Baoruco	بائوروکو	محافظة باهوروكو
+DO.03	DO	Barahona	بارائونا	محافظة باراهونا
+DO.04	DO	Dajabon		
+DO.06	DO	Duarte	دوارته	مقاطعة دوارتي
+DO.08	DO	Espaillat	اسپاییات	محافظة إسبايلات
+DO.09	DO	Independencia	ایندپندنسیا	محافظة الاستقلال
+DO.10	DO	La Altagracia	لا آلتاگراسیا	مقاطعة لا ألتاغراسيا
+DO.11	DO	Elias Pina		
+DO.12	DO	La Romana	لا رومانا	محافظة لا رومانا
+DO.14	DO	Maria Trinidad Sanchez		
+DO.15	DO	Monte Cristi	مونته کریستی	محافظة مونتي كريستي
+DO.16	DO	Pedernales	پدرنالس	محافظة بيدرناليس
+DO.18	DO	Puerto Plata	پوئرتو پلاتا	محافظة بويرتو بلاتا
+DO.19	DO	Hermanas Mirabal		
+DO.20	DO	Samaná	سامانا	محافظة سامانا
+DO.21	DO	Sanchez Ramirez		
+DO.23	DO	San Juan	سن خوان، جمهوری دومینیکن	محافظة سان خوان
+DO.24	DO	San Pedro de Macorís	سن پدرو ده ماکوریس	سان بيدرو دي ماكوريس
+DO.25	DO	Santiago	سانتیاگو، جمهوری دومینیکن	مقاطعة سانتياغو
+DO.26	DO	Santiago Rodriguez		
+DO.27	DO	Valverde	والورده	محافظة فالفيردي
+DO.28	DO	El Seibo		
+DO.29	DO	Hato Mayor	آتو مایور	مقاطعة هاتو مايور
+DO.30	DO	La Vega		
+DO.31	DO	Monsenor Nouel		
+DO.32	DO	Monte Plata	مونته پلاتا	محافظة مونتي بلاتا
+DO.33	DO	San Cristobal		
+DO.34	DO	Nacional	دیستریتو ناسیونال	
+DO.35	DO	Peravia		
+DO.36	DO	San Jose de Ocoa		
+DO.37	DO	Santo Domingo	سانتو دومینیگو	محافظة سانتو دومينغو
+DZ.01	DZ	Algiers	ولایة الجزائر	الجزائر
+DZ.03	DZ	Batna	باتنه	باتنة
+DZ.04	DZ	Constantine	قسنطینه	قسنطينة
+DZ.06	DZ	Medea	مدیة	المدية
+DZ.07	DZ	Mostaganem	مستغانم	مستغانم
+DZ.09	DZ	Oran	وهران	وهران
+DZ.10	DZ	Saida	سعیدة	سعيدة
+DZ.12	DZ	Sétif	سطیف	سطيف
+DZ.13	DZ	Tiaret	تیارت	تيارت
+DZ.14	DZ	Tizi Ouzou	تیزی وزو	تيزي وزو
+DZ.15	DZ	Tlemcen	تلمسان	تلمسان
+DZ.18	DZ	Béjaia	بجایة	بجاية
+DZ.19	DZ	Biskra	بسکره	بسكرة
+DZ.20	DZ	Blida	البلیده	البليدة
+DZ.21	DZ	Bouira	بویره	البويرة
+DZ.22	DZ	Djelfa	جلفه	الجلفة
+DZ.23	DZ	Guelma	قالمه	قالمة
+DZ.24	DZ	Jijel	جیجل	جيجل
+DZ.25	DZ	Laghouat	الاغواط	الأغواط
+DZ.26	DZ	Mascara	معسکر	معسكر
+DZ.27	DZ	M'Sila	مسیله	مسيلة
+DZ.29	DZ	Oum el Bouaghi	ام‌البواقی	أم البواقي
+DZ.30	DZ	Sidi Bel Abbès	سیدی بلعباس	سيدي بلعباس
+DZ.31	DZ	Skikda	سکیکده	سكيكدة
+DZ.33	DZ	Tébessa	تبسه	تبسة
+DZ.34	DZ	Adrar	ادرار	أدرار
+DZ.35	DZ	Aïn Defla	عین‌الدفلی	عين الدفلة
+DZ.36	DZ	Aïn Témouchent	عین تموشنت	عين تموشنت
+DZ.37	DZ	Annaba	عنابه	عنابا
+DZ.38	DZ	Béchar	بشار	بشار
+DZ.39	DZ	Bordj Bou Arreridj	برج بوعریریج	برج بوعريرج
+DZ.40	DZ	Boumerdes	بومرداس	بومرداس
+DZ.41	DZ	Chlef	الشلف	الشلف
+DZ.42	DZ	El Bayadh	البیض	البيض
+DZ.43	DZ	El Oued	الوادی	الواد
+DZ.44	DZ	El Tarf	الطارف	الطارف
+DZ.45	DZ	Ghardaia	قردایه	غرداية
+DZ.46	DZ	Illizi	الیزی	إليزي
+DZ.47	DZ	Khenchela	خنشله	خنشلة
+DZ.48	DZ	Mila	میله	ميلة
+DZ.49	DZ	Naama	نعامه	النعامة
+DZ.50	DZ	Ouargla	ورقله	ورقلة
+DZ.51	DZ	Relizane	غلیزان	غليزان
+DZ.52	DZ	Souk Ahras	سوق اهراس	سوق أهراس
+DZ.53	DZ	Tamanrasset	تمنراست	تامنغست
+DZ.54	DZ	Tindouf	تندوف	تندوف
+DZ.55	DZ	Tipaza	تیپاسا	تيبازة
+DZ.56	DZ	Tissemsilt	تیسمسیلت	ولاية تسمسيلت
+DZ.BA	DZ	Beni Abbes	بنی‌عباس	بني عباس
+DZ.BB	DZ	Bordj Badji Mokhtar	برج باجی مختار	برج باجي مختار
+DZ.DJ	DZ	Djanet		جانت
+DZ.EM	DZ	El Menia		المنيعة
+DZ.IG	DZ	In Guezzam		عين قزام
+DZ.IS	DZ	In Salah		عين صالح
+DZ.MG	DZ	El Mghair		المغير
+DZ.OD	DZ	Ouled Djellal		أولاد جلال
+DZ.TG	DZ	Touggourt		تقرت
+DZ.TM	DZ	Timimoun	تیمیمون	تيميمون
+EC.01	EC	Galápagos	گالاپاگوس	
+EC.02	EC	Azuay	آزوای	مقاطعة أزواي
+EC.03	EC	Bolívar	بولیوار	
+EC.04	EC	Canar	کانار	
+EC.05	EC	Carchi	کارچی	مقاطعة كارتشي
+EC.06	EC	Chimborazo	چیمبورازو	مقاطعة تشيمبورازو
+EC.07	EC	Cotopaxi	کوتوپاکسی	
+EC.08	EC	El Oro	ال اورو	مقاطعة إل أورو
+EC.09	EC	Esmeraldas	اسمرالداس	مقاطعة إسمرالداس
+EC.10	EC	Guayas	گوایاس	مقاطعة غاياس
+EC.11	EC	Imbabura	ایمبابورا	مقاطعة إمبابورا
+EC.12	EC	Loja	لوخا	مقاطعة لوخا
+EC.13	EC	Los Ríos	لوس ریوس	
+EC.14	EC	Manabí	مانابی	
+EC.15	EC	Morona-Santiago	مورونا-سانتیاگو	مقاطعة مورونا سانتياغو
+EC.17	EC	Pastaza	پاستاسا	مقاطعة باستازا
+EC.18	EC	Pichincha	پیچینچا	مقاطعة بيتشينتشا
+EC.19	EC	Tungurahua	تونگوراهوا	مقاطعة تونغوراهوا
+EC.20	EC	Zamora Chinchipe	زامورا-چینچیپ	مقاطعة زامورا تشينتشيبه
+EC.22	EC	Sucumbíos	سوکومبیوس	
+EC.23	EC	Napo	ناپو	مقاطعة نابو
+EC.24	EC	Orellana	اوریانا	مقاطعة أوريينا
+EC.25	EC	Santa Elena	سانتا النا	مقاطعة سانتا إيلينا
+EC.26	EC	Santo Domingo de los Tsáchilas	سانتو دومینگو د لوس تساچیلاس	سانتو دومينغو دا لوس تساتشيلاس
+EE.01	EE	Harju	هاریو	مقاطعة هاريو
+EE.02	EE	Hiiumaa	هیو	مقاطعة هيو
+EE.03	EE	Ida-Virumaa	ایدا-ویرو	
+EE.04	EE	Järvamaa	یروا	مقاطعة يارفا
+EE.05	EE	Jõgevamaa	یوگوا	
+EE.07	EE	Lääne	لنه	
+EE.08	EE	Lääne-Virumaa	لنه-ویرو	
+EE.11	EE	Pärnumaa	پارنو	
+EE.12	EE	Põlvamaa	پولوا	
+EE.13	EE	Raplamaa	راپلا	
+EE.14	EE	Saare	ساره	مقاطعة سار
+EE.18	EE	Tartu	تارتو	
+EE.19	EE	Valgamaa	والگا	
+EE.20	EE	Viljandimaa	ویلیاندی	مقاطعة فيلياندي
+EE.21	EE	Võrumaa	وورو	
+EG.01	EG	Dakahlia Governorate	دقهلیه	الدقهلية
+EG.02	EG	Red Sea	بحرالاحمر	محافظة البحر الأحمر
+EG.03	EG	Beheira	بحیره	البحيرة
+EG.04	EG	Faiyum Governorate	فیوم	الفيوم
+EG.05	EG	Gharbia Governorate	غربیه	الغربية
+EG.06	EG	Alexandria Governorate	اسکندریه	الاسكندرية
+EG.07	EG	Ismailia Governorate	اسماعیلیه	الإسماعيلية
+EG.08	EG	Giza Governorate	جیزه	محافظة الجيزة
+EG.09	EG	Monufia Governorate	منوفیه	المنوفية
+EG.10	EG	Minya Governorate	منیا	المنيا
+EG.11	EG	Cairo Governorate	قاهره	القاهرة
+EG.12	EG	Qalyubia Governorate	قلیوبیه	القليوبية
+EG.13	EG	New Valley Governorate	وادی‌الجدید	الوادي الجديد
+EG.14	EG	Sharqia	شرقیة	الشرقية
+EG.15	EG	Suez Governorate	سوئز	السويس
+EG.16	EG	Aswan Governorate	اسوان	أسوان
+EG.17	EG	Asyut Governorate	اسیوط	أسيوط
+EG.18	EG	Beni Suweif Governorate	بنی سویف	بني سويف
+EG.19	EG	Port Said Governorate	پورت‌سعید	بور سعيد
+EG.20	EG	Damietta Governorate	دمیاط	دمياط
+EG.21	EG	Kafr el-Sheikh Governorate	کفرالشیخ	كفر الشيخ
+EG.22	EG	Matruh Governorate	مطروح	مطروح
+EG.23	EG	Qena Governorate	قنا	قنا
+EG.24	EG	Sohag Governorate	سوهاج	سوهاج
+EG.26	EG	South Sinai	سینای جنوبی	جنوب سيناء
+EG.27	EG	North Sinai Governorate	سینای شمالی	شمال سيناء
+EG.28	EG	Luxor Governorate	اقصر	الأقصر
+ER.01	ER	Anseba Region	منطقه آنسبا	إقليم أنسبا
+ER.02	ER	Debub Region	منطقه جنوبی	منطقة الجنوب
+ER.03	ER	Southern Red Sea Region	منطقه دریای سرخ جنوبی	إقليم البحر الأحمر الجنوبي
+ER.04	ER	Gash-Barka Region	منطقه گاش-بارکا	القاش وبركة
+ER.05	ER	Maekel Region	منطقه مرکزی	المنطقة المركزية
+ER.06	ER	Northern Red Sea	منطقه دریای سرخ شمالی	إقليم شمال البحر الأحمر
+ES.07	ES	Balearic Islands	جزایر بالئار	
+ES.27	ES	La Rioja	لاریخا	منطقة رِيُوخة
+ES.29	ES	Madrid	مادرید	منطقة مدريد
+ES.31	ES	Murcia	مورسیا	منطقة مرسية
+ES.32	ES	Navarre	نابارا	منطقة نبرة
+ES.34	ES	Asturias	آستوریاس	منطقة أشتورية
+ES.39	ES	Cantabria	کانتابریا	قنطبرية
+ES.51	ES	Andalusia	اندلس	إقليم الأندلس
+ES.52	ES	Aragon	آراگون	
+ES.53	ES	Canary Islands	جزایر قناری	جزر الكناري
+ES.54	ES	Castille-La Mancha	کاستیا-لامانچا	قشتالة-لا مانتشا
+ES.55	ES	Castille and León	کاستیا و لئون	قـشتالة وليون
+ES.56	ES	Catalonia	کاتالونیا	كاتالونيا
+ES.57	ES	Extremadura	اکسترمادورا	إكستريمادورا
+ES.58	ES	Galicia	گالیسیا	منطقة جليقية
+ES.59	ES	Basque Country	کشور باسک	
+ES.60	ES	Valencia	خودمختار والنسیا	منطقة بلنسية
+ES.CE	ES	Ceuta	سئوتة	سبتة
+ES.ML	ES	Melilla	ملیلیا	
+ET.44	ET	Addis Ababa	آدیس آبابا	
+ET.45	ET	Afar Region	عفار	ولاية عفر
+ET.46	ET	Amhara	ناحیه امهارا	ولاية أمهرة
+ET.47	ET	Bīnshangul Gumuz	منطقه بنیشانگول-گوموز	بني شنقول-قماز
+ET.48	ET	Dire Dawa	دیرداوه	ديرة داوا
+ET.49	ET	Gambella Region	منطقه گامبلا	جامبيلا
+ET.50	ET	Harari Region	منطقه حراری	ولاية هراري
+ET.51	ET	Oromiya	منطقه اورومیا	أوروميا
+ET.52	ET	Somali	سومالی	المنطقة الصومالية
+ET.53	ET	Tigray	تیگرای	تغراي
+ET.55	ET	Central Ethiopia Regional State		
+ET.56	ET	South Ethiopia Regional State		
+ET.SI	ET	Sidama Region		
+ET.SW	ET	South West Ethiopia Peoples' Region		
+FI.01	FI	Uusimaa	اوسیما	أوسيما
+FI.02	FI	Southwest Finland	فنلاند اصلی	فارسينايس سوومي
+FI.04	FI	Satakunta	ساتاکونتا	ستاكونتا
+FI.05	FI	Kanta-Häme	تاواستیای اصلی	كانتا هامي
+FI.06	FI	Tampere	پیرکانما	بيركنما
+FI.07	FI	Paijat-Hame	پایجات-هیم	
+FI.08	FI	Kymenlaakso	کیمنلاکسو	كومنلاكسو
+FI.09	FI	South Karelia	کاریلیای جنوبی	
+FI.10	FI	South Savo	ساوونیای جنوبی	سافو الجنوبية
+FI.11	FI	North Savo	ساوونیای شمالی	سافو الشمالية
+FI.12	FI	North Karelia	کارلیای شمالی	كاريليا الشمالية
+FI.13	FI	Central Finland	فنلاند مرکزی	
+FI.14	FI	South Ostrobothnia	اوستروبوتنیای جنوبی	بوهيانما الجنوبية
+FI.15	FI	Ostrobothnia	اوستروبوتنیا	بوهيانما
+FI.16	FI	Central Ostrobothnia	اوستروبوتنیای مرکزی	بوهيانما الوسطى
+FI.17	FI	North Ostrobothnia	اوستروبوتنیای شمالی	بوهيانما الشمالية
+FI.18	FI	Kainuu	کاینو	كاينو
+FI.19	FI	Lapland	لاپلند	إقليم لابي
+FJ.01	FJ	Central	مرکزی	القسم المركزي
+FJ.02	FJ	Eastern	شرقی	القسم الشرقي، فيجي
+FJ.03	FJ	Northern	شمالی	القسم الشمالي
+FJ.04	FJ	Rotuma	روتوما	روتوما
+FJ.05	FJ	Western	غربی	القسم الغربي
+FM.01	FM	Kosrae	کسرائه	
+FM.02	FM	Pohnpei State	ایالت پوناپی	ولاية بوهنبي
+FM.03	FM	Chuuk	ایالت چوک	ولاية تشوك
+FM.04	FM	Yap State	ایالت یاپ	
+FO.NO	FO	Norðoyar	نوردویار	
+FO.OS	FO	Eysturoy	اسچوروی	
+FO.SA	FO	Sandoy	سندوی	
+FO.ST	FO	Streymoy	استریموی	
+FO.SU	FO	Suðuroy	سودوروی	
+FO.VG	FO	Vágar	واگار	
+FR.11	FR	Île-de-France Region	ایل-دو-فرانس	إيل دو فرانس
+FR.24	FR	Centre-Val de Loire	سانتر-وال دو لوآر	سانتر-فال دو لوار
+FR.27	FR	Bourgogne-Franche-Comté	بورگوین-فرانش-کنته	برغونية إفرنش كمته
+FR.28	FR	Normandy	نرماندی	نرمندية
+FR.32	FR	Hauts-de-France	نور-پا-دو-کاله-پیکاردی	أوت دو فرانس
+FR.44	FR	Grand Est	گرانت است	الشرق الكبير
+FR.52	FR	Pays de la Loire Region	پیی دو لا لوآر	بايي دو لا لوار
+FR.53	FR	Brittany Region	بریتانی	برطانية
+FR.75	FR	New Aquitaine	نوول آکویتین	
+FR.76	FR	Occitanie	اکسیتانی	
+FR.84	FR	Auvergne-Rhône-Alpes	اوورنی-رون-آلپ	أوفرن-رون ألب
+FR.93	FR	Provence-Alpes-Côte d'Azur	پروانس آلپ‌-کوت دازور	إقليم ألب كوت دازور
+FR.94	FR	Corsica	کورسیکا	قرسقة
+GA.01	GA	Estuaire	استیوایر	محافظة إيستوير
+GA.02	GA	Haut-Ogooué	هاوت اوگوئه	محافظة هوت أوغويه
+GA.03	GA	Moyen-Ogooué	مویان-اوگوئه	محافظة موين - أوغووي
+GA.04	GA	Ngouni	نگونی	
+GA.05	GA	Nyanga	نیانگا	محافظة نيانغا
+GA.06	GA	Ogooué-Ivindo	اوگوئه-ایویندو	محافظة أوغووي - إيفيندو
+GA.07	GA	Ogooué-Lol	اوگوئه-لولو	
+GA.08	GA	Ogooué-Maritime	اوگوئه-مارتینتایم	مقاطعة أوغووي - البحرية
+GA.09	GA	Woleu-Ntem	ولئو-نتم	مقاطعة وليو-نتم
+GB.ENG	GB	England	انگلستان	إنجلترا
+GB.NIR	GB	Northern Ireland	ایرلند شمالی	أيرلندا الشمالية
+GB.SCT	GB	Scotland	اسکاتلند	إسكتلندا
+GB.WLS	GB	Wales	ویلز	
+GD.01	GD	Saint Andrew Parish	پریش سنت اندرو	أبرشية سانت أندرو
+GD.02	GD	Saint David Parish	پاریس سنت دیوید	أبرشية القديس ديفيد
+GD.03	GD	Saint George Parish	پریش سنت جورج	أبرشية القديس جورج
+GD.04	GD	Saint John Parish	پریش سنت جان	أبرشية القديس جون
+GD.05	GD	Saint Mark Parish	پاریس سنت مارک	أبرشية القديس مارك
+GD.06	GD	Saint Patrick Parish	پریش سنت پاتریک	أبرشية القديس باتريك
+GD.10	GD	Carriacou and Petite Martinique		
+GE.02	GE	Abkhazia	آبخاز	أبخازيا
+GE.04	GE	Adjara	آجارستان	أجاريا
+GE.51	GE	Tbilisi	تفلیس	تبليسي
+GE.65	GE	Guria	گوریا	غوريا
+GE.66	GE	Imereti	ایمرتی	إيميريتي
+GE.67	GE	Kakheti	کاختی	
+GE.68	GE	Kvemo Kartli	کومو کارتلی	كفيمو كارتلي
+GE.69	GE	Mtskheta-Mtianeti	متسختا-متیانتی	متسخيتا-متيانيتي
+GE.70	GE	Racha-Lechkhumi and Kvemo Svaneti	راچا-لچخومی و کویمو سوانتی	
+GE.71	GE	Samegrelo and Zemo Svaneti	سامگرلو-زمو سوانتی	سامغريلو زيمو سفانيتي
+GE.72	GE	Samtskhe-Javakheti	سامتسخه-جاواختی	
+GE.73	GE	Shida Kartli	شیدا کارتلی	شيدا كارتلي
+GF.GF	GF	Guyane	گویان	
+GG.6417213	GG	St Pierre du Bois	سنت پیر دو بوا	
+GG.6417214	GG	Torteval	تورتوال	
+GG.6417215	GG	St. Saviour	سنت سیویر	
+GG.6417223	GG	Forest	فارست	
+GG.6417224	GG	St Martin	سنت مارتن	
+GG.6417226	GG	St Andrew	سنت اندرو	
+GG.6417228	GG	St Peter Port	سنت پیتر پورت	
+GG.6417229	GG	Castel	کاستل	
+GG.6417230	GG	Vale	ویل	
+GG.6417233	GG	St Sampson	سنت سمپسن	
+GG.8989934	GG	Alderney		
+GH.01	GH	Greater Accra		
+GH.02	GH	Ashanti		
+GH.04	GH	Central		
+GH.05	GH	Eastern		
+GH.06	GH	Northern		
+GH.08	GH	Volta		
+GH.09	GH	Western		
+GH.10	GH	Upper East		
+GH.11	GH	Upper West		
+GH.12	GH	Ahafo		
+GH.13	GH	Bono		
+GH.14	GH	Bono East		
+GH.15	GH	North East		
+GH.16	GH	Oti		
+GH.17	GH	Savannah		
+GH.18	GH	Western North		
+GL.04	GL	Kujalleq	کوجالق	كوياليك
+GL.06	GL	Qeqqata	قققاتا	كيكاتا
+GL.07	GL	Sermersooq	سرمرسوق	
+GL.11839534	GL	Qeqertalik		
+GL.11839537	GL	Avannaata	آوناتا	
+GM.01	GM	Banjul	بانجول	
+GM.02	GM	Lower River Division	ناحیه پست رودخانه	قسم أسفل النهر
+GM.03	GM	Central River Division	ناحیه مرکزی رودخانه	قسم وسط النهر
+GM.04	GM	Upper River Division	ناحیه بالای رودخانه	قسم أعلى النهر
+GM.05	GM	Western		
+GM.07	GM	North Bank Division	ناحیه بانک شمالی	قسم الضفة الشمالية
+GN.04	GN	Conakry		
+GN.B	GN	Boké Region	ناحیه بوکه	إقليم بوكيه
+GN.D	GN	Kindia	ناحیه کیندیا	إقليم كينديا
+GN.F	GN	Faranah	ناحیه فرانه	إقليم_فرانه
+GN.K	GN	Kankan Region	ناحیه کانکان	إقليم كانكان
+GN.L	GN	Labé Region	منطقه لابه	إقليم لابي
+GN.M	GN	Mamou Region	ناحیه مامو	إقليم مامو
+GN.N	GN	Nzérékoré Region	منطقه نزرکوره	إقليم نزيريكوري
+GP.GP	GP	Guadeloupe	گوادلوپ	
+GQ.03	GQ	Annobón	آنوبون	
+GQ.04	GQ	Bioko Norte	بیوکو شمالی	
+GQ.05	GQ	Bioko Sur	بیوکو جنوبی	
+GQ.06	GQ	Centro Sur	سنترو سور	
+GQ.07	GQ	Kié-Ntem	کی-نتم	
+GQ.08	GQ	Litoral	لیتورال	
+GQ.09	GQ	Wele-Nzas	وله-نزاس	
+GQ.10	GQ	Djibloho	جیبلوهو	
+GR.736572	GR	Autonomous Monastic State of the Holy Mountain	کوه آتوس	
+GR.ESYE11	GR	East Macedonia and Thrace	مقدونیه شرقی و تراکیه	مقدونيا الشرقية وتراقيا
+GR.ESYE12	GR	Central Macedonia	مقدونیه مرکزی	مقدونيا الوسطى
+GR.ESYE13	GR	West Macedonia	مقدونیه غربی	مقدونيا الغربية
+GR.ESYE14	GR	Thessaly	تسالی	
+GR.ESYE21	GR	Epirus	اپیروس	
+GR.ESYE22	GR	Ionian Islands	جزایر یونانی	
+GR.ESYE23	GR	West Greece	یونان غربی	
+GR.ESYE24	GR	Central Greece	یونان مرکزی	
+GR.ESYE25	GR	Peloponnese	پلوپونز	
+GR.ESYE31	GR	Attica	اتیکا	
+GR.ESYE41	GR	North Aegean	اژه شمالی	
+GR.ESYE42	GR	South Aegean	اژه جنوبی	
+GR.ESYE43	GR	Crete	کریت	إقريطش
+GT.01	GT	Alta Verapaz	حوزه التا وراپاز	إدارة ألتا فيراباز
+GT.02	GT	Baja Verapaz	باجا وراپاز	إدارة بايا فيراباز
+GT.03	GT	Chimaltenango	چیمالتنانگو	إدارة تشيمالتينانغو
+GT.04	GT	Chiquimula	چیکویمولا	إدارة تشيكيمولا
+GT.05	GT	El Progreso	ال پروگرسو	إدارة البروغريسو
+GT.06	GT	Escuintla		
+GT.07	GT	Guatemala	گواتمالا	إدارة غواتيمالا
+GT.08	GT	Huehuetenango		
+GT.09	GT	Izabal	ایزبال	إدارة إيزابال
+GT.10	GT	Jalapa	جالاپا	
+GT.11	GT	Jutiapa		
+GT.12	GT	Petén	پتن	إدارة بيتين
+GT.13	GT	Quetzaltenango	کتسالتنانگو	إدارة كويتزالتينانغو
+GT.14	GT	Quiché	کیچه	إدارة كويتشي
+GT.15	GT	Retalhuleu		
+GT.16	GT	Sacatepéquez	ساکاتپکس	إدارة ساكاتيبيكيز
+GT.17	GT	San Marcos	دپارتمان سن مارکوس	إدارة سان ماركوس
+GT.18	GT	Santa Rosa Department	سانتا روسا، گواتمالا	إدارة سانتا روزا
+GT.19	GT	Sololá	سولولا	إدارة سولولا
+GT.20	GT	Suchitepeque	سوچیتپکه	
+GT.21	GT	Totonicapán	توتونیکاپان	
+GT.22	GT	Zacapa	زاکاپا	إدارة زاكابا
+GU.AH	GU	Agana Heights	آگانا هایتس	
+GU.AN	GU	Hagatna	هاگاتنا	
+GU.AS	GU	Asan	آسان	
+GU.AT	GU	Agat	آگات	
+GU.BA	GU	Barrigada	باریگادا	
+GU.CP	GU	Chalan Pago-Ordot	چالان پاگو-اوردوت	
+GU.DD	GU	Dededo	ددادو	
+GU.IN	GU	Inarajan	اینارژان	
+GU.MA	GU	Mangilao	مانگیلائو	
+GU.ME	GU	Merizo		
+GU.MT	GU	Mongmong-Toto-Maite		
+GU.PI	GU	Piti		
+GU.SJ	GU	Sinajana		
+GU.SR	GU	Santa Rita		
+GU.TF	GU	Talofofo		
+GU.TM	GU	Tamuning	تامونینگ	
+GU.UM	GU	Umatac	اوماتاک	
+GU.YG	GU	Yigo	ییگو	
+GU.YN	GU	Yona	یونا	
+GW.01	GW	Bafata		
+GW.02	GW	Quinara	کوینارا	
+GW.04	GW	Oio	اویو	
+GW.05	GW	Bolama	بولاما	
+GW.06	GW	Cacheu		
+GW.07	GW	Tombali	تومبالی	
+GW.10	GW	Gabu		
+GW.11	GW	Bissau	بیسائو	
+GW.12	GW	Biombo	بیومبو	
+GY.10	GY	Barima-Waini	باریما-واینی	باريما - ويني
+GY.11	GY	Cuyuni-Mazaruni	کویونی-مازارونی	كويوني مازاروني
+GY.12	GY	Demerara-Mahaica	دمرارا-ماهایکا	ديميرارا-مهايكا
+GY.13	GY	East Berbice-Corentyne		
+GY.14	GY	Essequibo Islands-West Demerara	جزایر اسیکوییبو-دمرارا غربی	إقليم جزر ايسيكويبو غرب ديميرارا
+GY.15	GY	Mahaica-Berbice	ماهایکا-بربیک	
+GY.16	GY	Pomeroon-Supenaam	پومرون-سوپنام	بوميرون-سوبنام
+GY.17	GY	Potaro-Siparuni	پوتارو-سیپارونی	بوتارو سيباروني
+GY.18	GY	Upper Demerara-Berbice	دمرارا-بربیک علیا	أوت ديمارارا بيربيس
+GY.19	GY	Upper Takutu-Upper Essequibo	تاکوتو بالا- اسیکوییبو بالا	أبر كاتوكو - أبر ايسيكوبيو
+HK.HCW	HK	Central and Western	مرکزی و غربی	
+HK.HEA	HK	Eastern District	شرقی	
+HK.HSO	HK	Southern District		
+HK.HWC	HK	Wan Chai	وان چای	
+HK.KKC	HK	Kowloon City	شهر کاولون	مقاطعة مدينة كولون
+HK.KKT	HK	Kwun Tong District	کون تونگ	
+HK.KSS	HK	Sham Shui Po District		
+HK.KWT	HK	Wong Tai Sin District		
+HK.KYT	HK	Yau Tsim Mong District	یاو تسیم منگ	
+HK.NIS	HK	Islands	جزایر	
+HK.NKT	HK	Kwai Tsing District	کوای سینگ	
+HK.NNO	HK	North District	شمالی	
+HK.NSK	HK	Sai Kung District		
+HK.NST	HK	Sha Tin	شا تین	مقاطعة شا تين
+HK.NTM	HK	Tuen Mun	توئن مان	مقاطعة توين مون
+HK.NTP	HK	Tai Po		
+HK.NTW	HK	Tsuen Wan		
+HK.NYL	HK	Yuen Long		
+HN.01	HN	Atlántida Department	آتلانتیدا	إدارة أتلانتيدا
+HN.02	HN	Choluteca Department	چولوتکا	إدارة تشولوتيكا
+HN.03	HN	Colón Department	کولون	إدارة كولون
+HN.04	HN	Comayagua Department	کومایاگوآ	إدارة كوماياغوا
+HN.05	HN	Copán Department	کوپان	إدارة كوبان
+HN.06	HN	Cortés Department	کورتس	إدارة كورتيس
+HN.07	HN	El Paraíso Department	ال پارائیسو	إدارة بارايسو
+HN.08	HN	Francisco Morazán Department	فرانسیسکو مورازان	إدارة فرانسيسكو مورازان
+HN.09	HN	Gracias a Dios Department	گراسیاس آدیوس	إدارة غراسياس ديوس
+HN.10	HN	Intibucá Department	اینتیبوکا	إدارة إنتبوكا
+HN.11	HN	Bay Islands	جزایر خلیج	
+HN.12	HN	La Paz Department	ﺍﺳﺘﺎﻥ ﻻﭘﺎﺯ	إدارة لا باز
+HN.13	HN	Lempira Department	لمپیرا	إدارة ليمبيرا
+HN.14	HN	Ocotepeque Department	اوکوتپکوئه	إدارة أوكوتيبيك
+HN.15	HN	Olancho Department	اولانچو	إدارة أولانشو
+HN.16	HN	Santa Bárbara Department	سانتا باربارا	
+HN.17	HN	Valle Department	واله	إدارة فالي
+HN.18	HN	Yoro Department	یورو	إدارة يورو
+HR.01	HR	Bjelovar-Bilogora	بجلوار-بیلوگورا	
+HR.02	HR	Brod-Posavina	برود-پوساوینا	
+HR.03	HR	Dubrovnik-Neretva	دوبروونیک-نرتوا	
+HR.04	HR	Istria	ایستریا	
+HR.05	HR	Karlovac	کارلواتس	
+HR.06	HR	Koprivnica-Križevci	کوپریونیتسا-کریژویتسی	
+HR.07	HR	Krapina-Zagorje	کراپینا-زاگورجه	
+HR.08	HR	Lika-Senj	لیکا-سنج	
+HR.09	HR	Međimurje	مدیموریه	
+HR.10	HR	County of Osijek-Baranja	اوسیجک-بارانجا	
+HR.11	HR	Požega-Slavonia	پوژگا-اسلاونیا	
+HR.12	HR	Primorje-Gorski Kotar	پریمورجه-گورسکی کوتار	
+HR.13	HR	Šibenik-Knin	سیبنیک-کنین	
+HR.14	HR	Sisak-Moslavina	سیساک-موسلاویناو	
+HR.15	HR	Split-Dalmatia	اسپلیت-دالماتیا	
+HR.16	HR	Varaždin	وارازدین	
+HR.17	HR	Virovitica-Podravina	ویروویتسا-پودراوینا	
+HR.18	HR	Vukovar-Srijem	ووکووار-سریمم	
+HR.19	HR	Zadar	زادار	
+HR.20	HR	Zagreb County	زاگرب	
+HR.21	HR	Zagreb	زاگرب	
+HT.03	HT	Nord-Ouest	شمال غربی	الإدارة الشمال غربية
+HT.06	HT	Artibonite	آرتیبونیت	إدارة أرتيبونيت
+HT.07	HT	Centre	مرکزی	الإدارة الوسطى
+HT.09	HT	Nord	شمالی	الإدارة الشمالية
+HT.10	HT	Nord-Est	شمال شرقی	الإدارة الشمال شرقية
+HT.11	HT	Ouest	غربی	الإدارة الغربية
+HT.12	HT	Sud	جنوبی	الإدارة الجنوبية
+HT.13	HT	Sud-Est	جنوب شرقی	الإدارة الجنوب شرقية
+HT.14	HT	Grand'Anse	گرندآنسه	إدارة آنس الكبرى
+HT.15	HT	Nippes	نیپ	إدارة نيبيس
+HU.01	HU	Bács-Kiskun	باتس-کیسکون	مقاطعة باتش-كيشكون
+HU.02	HU	Baranya	بارانیا	
+HU.03	HU	Bekes County	بکش	
+HU.04	HU	Borsod-Abaúj-Zemplén	بورسود-آبائوج-زمپلن	
+HU.05	HU	Budapest		
+HU.06	HU	Csongrad		
+HU.08	HU	Fejér	فجر	
+HU.09	HU	Győr-Moson-Sopron	دیور-موشن-شوپرن	
+HU.10	HU	Hajdú-Bihar	هاجدو-بیهار	مقاطعة هايدو-بيهار
+HU.11	HU	Heves County	هیویس	مقاطعة هفش
+HU.12	HU	Komárom-Esztergom	کوماروم-ایسترگوم	مقاطعة كوماروم-إستركوم
+HU.14	HU	Nograd		
+HU.16	HU	Pest County	پست کانتی	مقاطعة بشت
+HU.17	HU	Somogy County	سوموگی	مقاطعة شومود
+HU.18	HU	Szabolcs-Szatmár-Bereg	زابولکس-زاتمار-بریج	
+HU.20	HU	Jász-Nagykun-Szolnok	جاسز-ناگیکون-زولنوک	مقاطعة ياس-نادكون-سولنك
+HU.21	HU	Tolna County	تولنا	مقاطعة تولنا
+HU.22	HU	Vas County	واس	مقاطعة فاس
+HU.23	HU	Veszprem		
+HU.24	HU	Zala County	زالا	مقاطعة زالا
+ID.01	ID	Special Region of Aceh	آچه	
+ID.02	ID	Bali	بالی	
+ID.03	ID	Bengkulu	بنگکولو	
+ID.04	ID	Jakarta Special Capital Region	جاکارتا	
+ID.05	ID	Jambi	جامبی	
+ID.07	ID	Central Java	جاوا مرکزی	جاوة الوسطى
+ID.08	ID	East Java	جاوه شرقی	جاوة الشرقية
+ID.10	ID	Special Region of Yogyakarta	یوگیاکارتا	
+ID.11	ID	West Kalimantan	کالیمانتان غربی	كالمنتان الغربية
+ID.12	ID	South Kalimantan	کالیمانتان جنوبی	كاليمانتان الجنوبية
+ID.13	ID	Central Kalimantan	کالیمانتان مرکزی	
+ID.14	ID	East Kalimantan	کالیمانتان شرقی	كالمنتان الشرقية
+ID.15	ID	Lampung	لامپونگ	
+ID.17	ID	West Nusa Tenggara	نوسا تنگارا غربی	
+ID.18	ID	East Nusa Tenggara	نوسا تنگارا شرقی	
+ID.21	ID	Central Sulawesi	سولاوسی مرکزی	سولاوسي الوسطى
+ID.22	ID	Southeast Sulawesi	سولاوسی جنوب‌شرقی	
+ID.24	ID	West Sumatra	سومطره غربی	سومطرة غرب
+ID.26	ID	North Sumatra	سوماترای شمالی	سومطرة الشمالية
+ID.28	ID	Maluku	مالوکو	
+ID.29	ID	North Maluku	مالوکو شمالی	
+ID.30	ID	West Java	جاوه غربی	جاوة الغربية
+ID.31	ID	North Sulawesi	سولاوسی شمالی	سولاوسي الشمالية
+ID.32	ID	South Sumatra	سوماترای جنوبی	سومطرة الجنوبية
+ID.33	ID	Banten	بانتن	بانتن
+ID.34	ID	Gorontalo	گورونتالو	
+ID.35	ID	Bangka–Belitung Islands	جزایر بانکا-بیلیتونگ	بانجكا - بليتونج
+ID.36	ID	Special Region of Papua	پاپوا	
+ID.37	ID	Riau	ریاو	
+ID.38	ID	South Sulawesi	سولاوسی جنوبی	سولاوسي الجنوبية
+ID.39	ID	West Papua	پاپوا غربی	
+ID.40	ID	Riau Islands	جزایر ریاو	
+ID.41	ID	West Sulawesi	سولاوسی غربی	
+ID.42	ID	North Kalimantan	کالیمانتان شمالی	
+ID.PD	ID	Southwest Papua	پاپوا جنوب غربی	
+ID.PE	ID	Highland Papua	پاپوا کوهستانی	
+ID.PS	ID	South Papua	پاپوا جنوبی	
+ID.PT	ID	Central Papua	پاپوا مرکزی	
+IE.C	IE	Connacht	کانخت	
+IE.L	IE	Leinster	لینستر	لاينستر
+IE.M	IE	Munster	مونستر	مونستر
+IE.U	IE	Ulster	اولستر	أولستر
+IL.01	IL	Southern District	جنوب	المنطقة الجنوبية
+IL.02	IL	Central District	مرکز	المنطقة الوسطى
+IL.03	IL	Northern District	شمال	المنطقة الشمالية
+IL.04	IL	Haifa District	حیفا	منطقة حيفا
+IL.05	IL	Tel Aviv	تل‌آویو	منطقة تل أبيب
+IL.06	IL	Jerusalem	اورشلیم	منطقة القدس
+IL.WE	IL	Judea and Samaria Area	منطقه یهودا و سامره	يهودا والسامرة
+IM.9782164	IM	Andreas		
+IM.9782165	IM	Arbory		
+IM.9782166	IM	Ballaugh		
+IM.9782167	IM	Braddan		
+IM.9782168	IM	Bride		
+IM.9782169	IM	Castletown		
+IM.9782170	IM	Douglas		
+IM.9782171	IM	German		
+IM.9782172	IM	Jurby		
+IM.9782173	IM	Laxey		
+IM.9782176	IM	Lezayre		
+IM.9782180	IM	Lonan		
+IM.9782182	IM	Malew		
+IM.9782183	IM	Marown		
+IM.9782184	IM	Maughold		
+IM.9782185	IM	Michael		
+IM.9782186	IM	Onchan		
+IM.9782187	IM	Patrick		
+IM.9782188	IM	Peel		
+IM.9782189	IM	Port Erin		
+IM.9782190	IM	Port St Mary		
+IM.9782191	IM	Ramsey		
+IM.9782192	IM	Rushen		
+IM.9782193	IM	Santon		
+IN.01	IN	Andaman and Nicobar	جزایر آندامان و نیکوبار	جزر أندمان ونيكوبار
+IN.02	IN	Andhra Pradesh	آندرا پرادش	آندرا برديش
+IN.03	IN	Assam	آسام	آسام
+IN.05	IN	Chandigarh	چندی‌گر	شانديغار
+IN.07	IN	National Capital Territory of Delhi	دہلی	
+IN.09	IN	Gujarat	گجرات	غوجارات
+IN.10	IN	Haryana	هاریانا	هاريانا
+IN.11	IN	Himachal Pradesh	هیماچال پرادش	هيماجل برديش
+IN.12	IN	Jammu and Kashmir	جامو و کشمیر	جامو وكشمير
+IN.13	IN	Kerala	کرالا	كيرلا
+IN.14	IN	Lakshadweep	لاکشادیپ	
+IN.16	IN	Maharashtra	مهاراشترا	ماهاراشترا
+IN.17	IN	Manipur	مانیپور	مانيبور
+IN.18	IN	Meghalaya	مگالایا	ميغالايا
+IN.19	IN	Karnataka	کارناتاکا	كارناتاكا
+IN.20	IN	Nagaland	ناگالند	ناجالاند
+IN.21	IN	Odisha	اودیشا	
+IN.22	IN	Puducherry	پودوچری	بودوتشيري
+IN.23	IN	Punjab	پنجاب	بنجاب
+IN.24	IN	Rajasthan	راجستان	راجستان
+IN.25	IN	Tamil Nadu	تامیل نادو	تاميل نادو
+IN.26	IN	Tripura	تریپورا	ترايبورا
+IN.28	IN	West Bengal	بنگال غربی	بنغال الغربية
+IN.29	IN	Sikkim	سیکیم	سيكيم
+IN.30	IN	Arunachal Pradesh	آروناچال پرادش	أروناجل برديش
+IN.31	IN	Mizoram	میزورام	ميزورام
+IN.33	IN	Goa	گوا	غوا
+IN.34	IN	Bihar	بهار	بهار
+IN.35	IN	Madhya Pradesh	مادیا پرادش	ماديا براديش
+IN.36	IN	Uttar Pradesh	اوتار پرادش	أتر برديش
+IN.37	IN	Chhattisgarh	چتیسگر	تشاتيسغار
+IN.38	IN	Jharkhand	جارکند	جاركند
+IN.39	IN	Uttarakhand	اترپرادش	
+IN.40	IN	Telangana	تلانگانا	تيلانغانا
+IN.41	IN	Ladakh	لداخ	لداخ
+IN.52	IN	Dadra and Nagar Haveli and Daman and Diu		
+IQ.01	IQ	Al-Anbar Governorate	انبار	محافظة الأنبار
+IQ.02	IQ	Basra Governorate	بصره	محافظة البصرة
+IQ.03	IQ	Muthanna Governorate	مثنی	محافظة المثنى
+IQ.04	IQ	Al-Qadisiyah Governorate	قادسیه	محافظة القادسية
+IQ.05	IQ	Sulaymaniyah Governorate	سلیمانیه	محافظة السليمانية
+IQ.06	IQ	Babil Governorate	بابل	محافظة بابل
+IQ.07	IQ	Baghdad	بغداد	بغداد
+IQ.08	IQ	Duhok Governorate	دهوک	محافظة دهوك
+IQ.09	IQ	Dhi Qar	ذی‌قار	ذي قار
+IQ.10	IQ	Diyala Governorate	دیاله	محافظة ديالى
+IQ.11	IQ	Erbil Governorate	اربیل	محافظة إربل
+IQ.12	IQ	Karbala Governorate	کربلا	محافظة كربلاء
+IQ.13	IQ	Kirkuk Governorate	کرکوک	محافظة كركوك
+IQ.14	IQ	Maysan Governorate	میسان	محافظة ميسان
+IQ.15	IQ	Nineveh Governorate	نینوا	محافظة نينوى
+IQ.16	IQ	Wasit Governorate	واسط	محافظة واسط
+IQ.17	IQ	Najaf	نجف	النجف
+IQ.18	IQ	Salah ad Din	صلاح‌الدین	صلاح الدين
+IQ.19	IQ	Halabja	حلبچه	محافظة حلبجة
+IR.01	IR	West Azerbaijan	آذربایجان غربی	محافظة أذربيجان الغربية
+IR.03	IR	Chaharmahal and Bakhtiari	چهارمحال و بختیاری	جهارمحال وبختياري
+IR.04	IR	Sistan and Baluchestan	سیستان و بلوچستان	سيستان وبلوشستان
+IR.05	IR	Kohgiluyeh and Boyer-Ahmad	کهگیلویه و بویراحمد	كهكيلويه وبوير أحمد
+IR.07	IR	Fars	فارس	فارس
+IR.08	IR	Gilan	گیلان	جيلان
+IR.09	IR	Hamadan	همدان	همدان
+IR.10	IR	Ilam	ایلام	محافظة إيلام
+IR.11	IR	Hormozgan	هرمزگان	هرمزجان
+IR.13	IR	Kermanshah	کرمانشاه	كرمانشاه
+IR.15	IR	Khuzestan	خوزستان	خوزستان
+IR.16	IR	Kurdistan	کردستان	كردستان
+IR.22	IR	Bushehr	بوشهر	محافظة بوشهر
+IR.23	IR	Lorestan	لرستان	لرستان
+IR.25	IR	Semnan	سمنان	سمنان
+IR.26	IR	Tehran	تهران	محافظة طهران
+IR.28	IR	Isfahan	اصفهان	أصفهان
+IR.29	IR	Kerman	کرمان	كرمان
+IR.32	IR	Ardabil	اردبیل	محافظة أردبيل
+IR.33	IR	East Azerbaijan	آذربایجان شرقی	محافظة أذربيجان الشرقية
+IR.34	IR	Markazi	مرکزی	مركزي
+IR.35	IR	Mazandaran	مازندران	مازندران
+IR.36	IR	Zanjan	زنجان	محافظة زنجان
+IR.37	IR	Golestan	گلستان	غلستان
+IR.38	IR	Qazvin	قزوین	قزوين
+IR.39	IR	Qom	قم	قم
+IR.40	IR	Yazd	یزد	يزد
+IR.41	IR	South Khorasan	خراسان جنوبی	خراسان جنوبي
+IR.42	IR	Razavi Khorasan	خراسان رضوی	خراسان رضوي
+IR.43	IR	North Khorasan	خراسان شمالی	خراسان الشمالية
+IR.44	IR	Alborz	البرز	محافظة ألبرز
+IS.38	IS	East	شرق	
+IS.39	IS	Capital Region	منطقه پایتخت ایسلند	إقليم العاصمة
+IS.40	IS	Northeast	شمال‌شرق	
+IS.41	IS	Northwest	شمال‌غرب	
+IS.42	IS	South	جنوب	
+IS.43	IS	Southern Peninsula	شبه جزیره جنوبی	
+IS.44	IS	Westfjords	وستفیوردز	إقليم المضايق
+IS.45	IS	West	غرب	
+IT.01	IT	Abruzzo	ابروتزو	أبروتسو
+IT.02	IT	Basilicate	باسیلیکاتا	بازيليكاتا
+IT.03	IT	Calabria	کالابریا	قلورية
+IT.04	IT	Campania	کامپانیا	كامبانيا
+IT.05	IT	Emilia-Romagna	امیلیا-رومانیا	
+IT.06	IT	Friuli Venezia Giulia	فریولی ونتسیا ژولیا	
+IT.07	IT	Lazio	لاتزیو	لاتسيو
+IT.08	IT	Liguria	لیگوریا	ليغوريا
+IT.09	IT	Lombardy	لومباردی	
+IT.10	IT	The Marches	مارکه	ماركي
+IT.11	IT	Molise	مولیز	موليزي
+IT.12	IT	Piedmont	پیمونت	بييمونتي
+IT.13	IT	Apulia	پولیا	بوليا
+IT.14	IT	Sardinia	ساردینیا	
+IT.15	IT	Sicily	سیسیل	صقلية
+IT.16	IT	Tuscany	توسکانی	توسكانا
+IT.17	IT	Trentino-Alto Adige	ترنتینو-آلتو آدیجه	
+IT.18	IT	Umbria	اومبریا	أومبريا
+IT.19	IT	Aosta Valley	دره آئوستا	
+IT.20	IT	Veneto	ونتو	فينيتو
+JE.3237072	JE	St Clement	سنت کلمنت	
+JE.3237073	JE	St Saviour		
+JE.3237200	JE	St. Brelade	سنت برلاد	
+JE.3237203	JE	Grouville		
+JE.3237212	JE	St Mary		
+JE.3237214	JE	St Lawrence		
+JE.3237221	JE	St Peter	سنت پیتر	
+JE.3237229	JE	Saint Ouen	سنت اوئن	
+JE.3237497	JE	St John	سنت جان	
+JE.3237530	JE	Trinity		
+JE.3237716	JE	St Martîn	سنت مارتین	
+JE.3237864	JE	St Helier	سنت هلیر	
+JM.01	JM	Clarendon	کلارندون پریش، جامائیکا	أبرشية كلارندون
+JM.02	JM	Hanover Parish	هانوفر	أبرشية هانوفر
+JM.04	JM	Manchester	پریش منچستر	أبرشية مانشستر
+JM.07	JM	Portland Parish	پورتلند پریش	أبرشية بورتلاند
+JM.08	JM	Saint Andrew Parish	پریش سنت اندرو	أبريشة سانت أندرو
+JM.09	JM	Saint Ann Parish	پارش سنت آن	أبرشية القديس آن
+JM.10	JM	Saint Catherine Parish	پارش سنت کاترین	أبرشية سانت كاترين
+JM.11	JM	Saint Elizabeth	سنت الیزابت، جامائیکا	أبرشية سانت إليزابيث
+JM.12	JM	Saint James Parish	پاریس سنت جیمز	أبرشية سانت جيمس، جامايكا
+JM.13	JM	Saint Mary Parish	پارش سنت مری	أبرشية سانت ماري
+JM.14	JM	Saint Thomas Parish	پریش سنت توماس	أبرشية سانت توماس
+JM.15	JM	Trelawny Parish	پارش ترلانی	أبرشية تريلاوني
+JM.16	JM	Westmoreland	وست مورلند	أبرشية ويستمورلاند
+JM.17	JM	Kingston	پریش کینگستون	أبرشية كينغستون
+JO.02	JO	Balqa Governorate	بلقاء	محافظة البلقاء
+JO.09	JO	Karak	الکرک	الكرك
+JO.12	JO	Tafilah Governorate	طفیله	محافظة الطفيلة
+JO.15	JO	Mafraq Governorate	مفرق	محافظة المفرق
+JO.16	JO	Amman Governorate	عمان	محافظة عمّان
+JO.17	JO	Zarqa Governorate	زرقاء	محافظة الزرقاء
+JO.18	JO	Irbid Governorate	اربد	اربد
+JO.19	JO	Ma'an Governorate	معان	محافظة معان
+JO.20	JO	Ajloun	عجلون	محافظة عجلون
+JO.21	JO	Aqaba	العقبة	محافظة العقبة
+JO.22	JO	Jerash Governorate	جرش	جرش
+JO.23	JO	Madaba Governorate	مادبا	مأدبا
+JP.01	JP	Aichi	آیچی	آيتشي
+JP.02	JP	Akita	آکیتا	أكيتا
+JP.03	JP	Aomori	آئوموری	محافظة آوموري
+JP.04	JP	Chiba	چیبا	محافظة تشيبا
+JP.05	JP	Ehime	اهیمه	إهيمه
+JP.06	JP	Fukui	فوکوئی	فوكوي
+JP.07	JP	Fukuoka	فوکوئوکا	فوكوكا
+JP.08	JP	Fukushima	فوکوشیما	فوكوشيما
+JP.09	JP	Gifu	گیفو	غيفو
+JP.10	JP	Gunma	گونما	غونما
+JP.11	JP	Hiroshima	هیروشیما	هيروشيما
+JP.12	JP	Hokkaido	هوکایدو	هوكايدو
+JP.13	JP	Hyōgo	هیوگو	هيوغو
+JP.14	JP	Ibaraki	ایباراکی	إيباراكي
+JP.15	JP	Ishikawa	ایشیکاوا	إيشيكاوا
+JP.16	JP	Iwate	ایواته	إيواته
+JP.17	JP	Kagawa	کاگاوا	كاغاوا
+JP.18	JP	Kagoshima	کاگوشیما	كاغوشيما
+JP.19	JP	Kanagawa	کاناگاوا	كاناغاوا
+JP.20	JP	Kochi	کوچی	كوتشي
+JP.21	JP	Kumamoto	کوماموتو	كوماموتو
+JP.22	JP	Kyoto	کیوتو	كيوتو
+JP.23	JP	Mie	میه	ميه
+JP.24	JP	Miyagi	میاگی	مياغي
+JP.25	JP	Miyazaki	میازاکی	ميازاكي
+JP.26	JP	Nagano	ناگانو	ناغانو
+JP.27	JP	Nagasaki	ناگاساکی	ناغاساكي
+JP.28	JP	Nara	نارا	نارا
+JP.29	JP	Niigata	نیگاتا	نييغاتا
+JP.30	JP	Oita	اوئیتا	أويتا
+JP.31	JP	Okayama	اوکایاما	أوكاياما
+JP.32	JP	Osaka	اوساکا	أوساكا
+JP.33	JP	Saga	ساگا	ساغا
+JP.34	JP	Saitama	سایتاما	محافظة سايتاما
+JP.35	JP	Shiga	شیگا	شيغا
+JP.36	JP	Shimane	شیمانه	شيمانه
+JP.37	JP	Shizuoka	شیزوئوکا	شيزوكا
+JP.38	JP	Tochigi	توچیگی	توتشيغي
+JP.39	JP	Tokushima	توکوشیما	توكوشيما
+JP.40	JP	Tokyo	توکیو	طوكيو
+JP.41	JP	Tottori	توتوری	توتوري
+JP.42	JP	Toyama	تویاما	توياما
+JP.43	JP	Wakayama	واکایاما	واكاياما
+JP.44	JP	Yamagata	یاماگاتا	ياماغاتا
+JP.45	JP	Yamaguchi	یاماگوچی	ياماغوتشي
+JP.46	JP	Yamanashi	یاماناشی	ياماناشي
+JP.47	JP	Okinawa	اوکیناوا	محافظة أوكيناوا
+KE.05	KE	Nairobi County	نایروبی	مقاطعة نايروبي
+KE.10	KE	Baringo	بارینگو	
+KE.11	KE	Bomet County	بومت	
+KE.12	KE	Bungoma County	بونگوما	
+KE.13	KE	Busia County	بوسیا	
+KE.14	KE	Marakwet District		
+KE.15	KE	Embu County	امبو	
+KE.16	KE	Garissa County	گاریسا	محافظة غاريسا
+KE.17	KE	Homa Bay County	خلیج هوما	
+KE.18	KE	Isiolo County	ایسیولو	
+KE.19	KE	Kajiado County	کاجیادو	مقاطعة كاجيادو
+KE.20	KE	Kakamega County	کاکامگا	
+KE.21	KE	Kericho County	کریچو	
+KE.22	KE	Kiambu County	کیامبو	
+KE.23	KE	Kilifi County	کیلیفی	
+KE.24	KE	Kirinyaga County	کیرینیاگا	
+KE.25	KE	Kisii County	کیسی	
+KE.26	KE	Kisumu County	کیسومو	منطقة كيزيمو
+KE.27	KE	Kitui County	کیتوی	
+KE.28	KE	Kwale County	کوالی	
+KE.29	KE	Laikipia	لایکیپیا	
+KE.30	KE	Lamu		
+KE.31	KE	Machakos County	ماچاکوس	
+KE.32	KE	Makueni County	ماکونی	
+KE.33	KE	Mandera County	ماندرا	محافظة مانطيرا
+KE.34	KE	Marsabit County	مارسابیت	
+KE.35	KE	Meru County	مرو	
+KE.36	KE	Migori County	میگوری	
+KE.37	KE	Mombasa County	مومباسا	
+KE.38	KE	Murang'A		
+KE.39	KE	Nakuru County	ناکورو	
+KE.40	KE	Nandi		
+KE.41	KE	Narok County	ناروک	
+KE.42	KE	Nyamira county	نیامیرا	
+KE.43	KE	Nyandarua County	نیانداروا	
+KE.44	KE	Nyeri County	نیری	
+KE.45	KE	Samburu County	سامبورو	
+KE.46	KE	Siaya County	سیایا	
+KE.47	KE	Taita Taveta		
+KE.48	KE	Tana River County	رود تانا	
+KE.49	KE	Tharaka - Nithi		
+KE.50	KE	Trans Nzoia		
+KE.51	KE	Turkana County	تورکانا	توركانا
+KE.52	KE	Uasin Gishu County	یوسین گیشو	
+KE.53	KE	Vihiga County	ویهیگا	
+KE.54	KE	Wajir County	واجیر	محافظة وجير
+KE.55	KE	West Pokot County	پوکوت غربی	
+KG.01	KG	Bishkek	بیشکک	
+KG.02	KG	Chuy Region	چوئی	مقاطعة تشوي
+KG.03	KG	Jalal-Abad Region	جلال‌آباد	جلال أباد أوبلاستي
+KG.04	KG	Naryn Region	نارین	نارين أوبلاستي
+KG.06	KG	Talas Region	تراز	طلاس أوبلاستي
+KG.07	KG	Issyk-Kul	ایسیق‌کول	منطقة إيسيك كول
+KG.08	KG	Osh Region	اوش	أوش أوبلاستي
+KG.09	KG	Batken	باتکن	باتكين أوبلاستي
+KG.10	KG	Osh City		
+KH.02	KH	Kampong Cham	کامپونگ چام	كامبونغ تشام
+KH.03	KH	Kampong Chhnang	کامپونگ چوننگ	محافطة كامبونغ تشنانغ
+KH.04	KH	Kampong Speu	کامپونگ اسپیو	محافظة كامبونغ سبيو
+KH.05	KH	Kampong Thom	کامپونگ توم	محافظة كامبونغ ثوم
+KH.07	KH	Kandal	کندال	محافظة كندال
+KH.08	KH	Koh Kong	کوه کونگ	
+KH.09	KH	Kratie	کراتی	
+KH.10	KH	Mondolkiri	موندولکیری	
+KH.12	KH	Pursat	پورسات	محافظة بورسات
+KH.13	KH	Preah Vihear	پریح ویهار	محافظة برياه فيهير
+KH.14	KH	Prey Veng	شکار ونگ	محافظة بري فنغ
+KH.17	KH	Stung Treng	استونگ ترنگ	محافظة ستونغ ترينغ
+KH.18	KH	Svay Rieng	سوای رینگ	مقاطعة سفاي رينغ
+KH.19	KH	Takeo	تاکئو	
+KH.21	KH	Kampot	کامپوت	محافظة كامبوت
+KH.22	KH	Phnom Penh		
+KH.23	KH	Ratanakiri	راتناکیری	محافظة راتاناكيري
+KH.24	KH	Siem Reap	سیم ریاپ	
+KH.25	KH	Banteay Meanchey	بانتیه میانچی	محافظة بانتياي مينتشي
+KH.26	KH	Kep	کپ	
+KH.27	KH	Otar Meanchey		
+KH.28	KH	Preah Sihanouk	سیهانوکویل	
+KH.29	KH	Battambang	باتامبانگ	محافظة باتامبانغ
+KH.30	KH	Pailin	پیلین	مقاطعة بايلين
+KH.31	KH	Tboung Khmum	تبونگ خمور	
+KI.01	KI	Gilbert Islands	جزایر گیلبرت	
+KI.02	KI	Line Islands	جزایر خط	
+KI.03	KI	Phoenix Islands	جزایر فینیکس	جزر فينيكس
+KM.01	KM	Anjouan	انجوان	حنزوان
+KM.02	KM	Grande Comore	گراند کومور	القمر الكبرى
+KM.03	KM	Mohéli	موهلی	موحيلي
+KN.01	KN	Christ Church Nichola Town	کلیسای مسیح‌شهر نیکولا	
+KN.02	KN	Saint Anne Sandy Point	سنت ان سندی پوینت	
+KN.03	KN	Saint George Basseterre	سنت جرج باستر	
+KN.04	KN	Saint George Gingerland	سنت جرج جنجرلند	
+KN.05	KN	Saint James Windwa	سنت جیمز ویندوا	
+KN.06	KN	Saint John Capesterre	سنت جان کاپستر	
+KN.07	KN	Saint John Figtree	سنت جان انجیر	
+KN.08	KN	Saint Mary Cayon	سنت مری کایون	
+KN.09	KN	Saint Paul Capesterre	سنت پل کاپستر	
+KN.10	KN	Saint Paul Charlestown	سنت پل چارلزتاون	
+KN.11	KN	Saint Peter Basseterre	سنت پیتر باستر	
+KN.12	KN	Saint Thomas Lowland	سنت توماس لاولند	
+KN.13	KN	Middle Island	جزیره میانی	
+KN.15	KN	Trinity Palmetto Point	ترینیتی پالمتو پوینت	
+KP.01	KP	Chagang	چاگانگ	
+KP.03	KP	South Hamgyong	هام‌گیونگ جنوبی	
+KP.06	KP	South Hwanghae	هوانگهه جنوبی	
+KP.07	KP	North Hwanghae	هوانگهه شمالی	
+KP.09	KP	Kangwŏn-do	کانگ‌وون-دو	
+KP.11	KP	P'yongan-bukto		
+KP.12	KP	Pyongyang	پیونگ‌یانگ	
+KP.13	KP	Yanggang-do		
+KP.14	KP	Nampo		
+KP.15	KP	South Pyongan	پیونگان جنوبی	
+KP.17	KP	North Hamgyong	هام‌گیونگ شمالی	
+KP.18	KP	Rason	راسون	راسون
+KP.19	KP	Kaesong		
+KR.01	KR	Jeju-do	جیجو-دو	
+KR.03	KR	Jeollabuk-do	جئولابوک-دو	
+KR.05	KR	North Chungcheong	چونگ چئونگ شمالی	
+KR.06	KR	Gangwon-do	گانگ ون-دو	
+KR.10	KR	Busan	بوسان	
+KR.11	KR	Seoul	سئول	
+KR.12	KR	Incheon	ایچئون	
+KR.13	KR	Gyeonggi-do	گیونگی-دو	
+KR.14	KR	Gyeongsangbuk-do	گیونگسانگ بوک-دو	
+KR.15	KR	Daegu	دایگو	
+KR.16	KR	Jeollanam-do	جئولانام-دو	
+KR.17	KR	Chungcheongnam-do	چونگ چئونگ نام-دو	
+KR.18	KR	Gwangju	گوانگجو	
+KR.19	KR	Daejeon	دایجئون	
+KR.20	KR	Gyeongsangnam-do	گیونگسانگ نام-دو	
+KR.21	KR	Ulsan	اولسان	
+KR.22	KR	Sejong-si	سه‌جونگ-سی	
+KW.02	KW	Al Asimah	العاصمة	مُحَافَظَة اَلْعَاصِمَة
+KW.04	KW	Al Ahmadi	احمدی	مُحَافَظَة اَلأَحْمَدِي
+KW.05	KW	Al Jahra Governorate	جهرا	مُحَافَظَة الجَهْرَاء
+KW.07	KW	Al Farwaniyah	فروانیه	مُحَافَظَة اَلْفَرْوَانِيَّة
+KW.08	KW	Hawalli	حوالی	مُحَافَظَة حَوَلِّي
+KW.09	KW	Mubārak al Kabīr	مبارک الکبیر	
+KY.10346796	KY	George Town		
+KY.10375968	KY	West Bay		
+KY.10375969	KY	Bodden Town		
+KY.10375970	KY	North Side		
+KY.10375971	KY	East End		
+KY.10375972	KY	Sister Island		
+KZ.01	KZ	Almaty Region	الماتی اوبلیسی	
+KZ.02	KZ	Almaty	الماتی	
+KZ.03	KZ	Aqmola	اکمولا	
+KZ.04	KZ	Aktobe	اکتوبه	
+KZ.05	KZ	Astana	آستانه	
+KZ.06	KZ	Atyrau Oblisi	اتیراو اوبلیسی	
+KZ.07	KZ	West Kazakhstan	قزاقستان غربی	
+KZ.08	KZ	Baikonur	بایکونور	
+KZ.09	KZ	Mangystau	منغیستاو	
+KZ.10	KZ	Turkistan	ترکستان	
+KZ.11	KZ	Pavlodar Region	پاولودار	أوبليس بافلودار
+KZ.12	KZ	Karaganda	قراغندی	أوبليس كراغندي
+KZ.12510143	KZ	Abai Region	ابای	
+KZ.12510144	KZ	Zhetysu Region	جتیسو	
+KZ.12510145	KZ	Ulytau Region	اولیتاو	
+KZ.13	KZ	Kostanay	کوستانای	
+KZ.14	KZ	Kyzylorda	قزیل اردا	
+KZ.15	KZ	East Kazakhstan	قزاقستان شرقی	
+KZ.1537272	KZ	Shymkent	شیمکنت	
+KZ.16	KZ	North Kazakhstan	قزاقستان شمالی	
+KZ.17	KZ	Zhambyl	ژامبیل	
+LA.01	LA	Attapu		
+LA.02	LA	Champasak	چامپاساک	محافظة تشامباساك
+LA.03	LA	Houaphan		
+LA.07	LA	Oudomxai		
+LA.13	LA	Xiagnabouli		
+LA.14	LA	Xiangkhoang		
+LA.15	LA	Khammouane	خاموان	محافظة خامواني
+LA.16	LA	Loungnamtha		
+LA.17	LA	Luang Prabang	لوآنگ پرابانگ	محافظة لوانغ برابانغ
+LA.18	LA	Phongsali		
+LA.19	LA	Salavan	سالاوان	محافظة سالافان
+LA.20	LA	Savannakhet	ساوان‌ناکت	محافظة سافاناكيت
+LA.22	LA	Bokeo	بوکیو	محافظة بوكيو
+LA.23	LA	Bolikhamsai	بولیکام‌سای	محافظة بوليخاماسي
+LA.24	LA	Vientiane Prefecture	منطقه وینتیان	مقاطعة فيينتيان
+LA.26	LA	Xekong		
+LA.27	LA	Vientiane	وینتیان	محافظة فيينتيان
+LA.28	LA	Xaisomboun	خایسمبون	
+LB.04	LB	Beirut	بیروت	محافظة بيروت
+LB.05	LB	Mount Lebanon	کوه لبنان	محافظة جبل لبنان
+LB.06	LB	South Governorate	جنوبی لبنان	محافظة الجنوب
+LB.07	LB	Nabatieh	نبطیة	محافظة النبطية
+LB.08	LB	Bekaa	بقاع	محافظة البقاع
+LB.09	LB	North Lebanon	شمال لبنان	محافظة لبنان الشمالي
+LB.10	LB	Akkar	عکار	محافظة عكار
+LB.11	LB	Baalbek-Hermel Governorate	بعلبک الهرمل	محافظة بعلبك - الهرمل
+LC.01	LC	Anse-la-Raye		
+LC.03	LC	Castries	کاستریس	
+LC.04	LC	Choiseul	چویسول	
+LC.05	LC	Dennery	دنری	حي دينيري
+LC.06	LC	Gros-Islet		
+LC.07	LC	Laborie	لابوری	حي لابوري
+LC.08	LC	Micoud	میکود	حي ميكود
+LC.09	LC	Soufriere		
+LC.10	LC	Vieux-Fort		
+LC.12	LC	Canaries		
+LI.01	LI	Balzers		
+LI.02	LI	Eschen	اشن	إشن
+LI.03	LI	Gamprin	گمپخین	جامبرين
+LI.04	LI	Mauren	ماورن	
+LI.05	LI	Planken		
+LI.06	LI	Ruggell	روگل	روغل
+LI.07	LI	Schaan	شان	شان ، ليختنشتاين
+LI.08	LI	Schellenberg		
+LI.09	LI	Triesen	تخیزن	تريسين
+LI.10	LI	Triesenberg	تخیزنبرگ	تريسنبيرج
+LI.11	LI	Vaduz		
+LK.29	LK	Central	مرکزی	المقاطعة الوسطى
+LK.30	LK	North Central	شمال مرکزی، سری‌لانکا	المقاطعة الشمالية الوسطى
+LK.32	LK	North Western	شمال غربی، سری‌لانکا	المقاطعة الشمالية الغربية
+LK.33	LK	Sabaragamuwa	ساباراگامووا	مقاطعة ساباراغاموا
+LK.34	LK	Southern	جنوبی	المقاطعة الجنوبية
+LK.35	LK	Uva	یووا	مقاطعة يوفا
+LK.36	LK	Western	غربی، سری‌لانکا	المقاطعة الغربية
+LK.37	LK	Eastern	شرقی	المقاطعة الشرقية
+LK.38	LK	Northern	شمالی	المقاطعة الشمالية
+LR.01	LR	Bong County	بونگ	مقاطعة بونغ
+LR.09	LR	Nimba	نیمبا	مقاطعة نيمبا
+LR.10	LR	Sinoe County	ساینو	مقاطعة سينو
+LR.11	LR	Grand Bassa County	گرند باسا	مقاطعة غراند باسا
+LR.12	LR	Grand Cape Mount County	گرند کیپ مانت	مقاطعة غراند كيب ماونت
+LR.13	LR	Maryland County	مریلند	مقاطعة ماريلاند
+LR.14	LR	Montserrado County	مانتسرادو	مقاطعة مونتسرادو
+LR.15	LR	Bomi County	بومی	مقاطعة بومي
+LR.16	LR	Grand Kru County	گرند کرو	مقاطعة غراند كرو
+LR.17	LR	Margibi County	مارجیبای	مقاطعة مارجيبي
+LR.18	LR	River Cess County	ریورسس	مقاطعة ريفرسيس
+LR.19	LR	Grand Gedeh County	گرند گدهی	مقاطعة غراند غيده
+LR.20	LR	Lofa County	لوفا	مقاطعة لوفا
+LR.21	LR	Gbarpolu County	گبارپولو	مقاطعة غباربولو
+LR.22	LR	River Gee County	ریور جی	مقاطعة ريفر جي
+LS.10	LS	Berea	بریا	مقاطعة بيريا
+LS.11	LS	Butha-Buthe	ناحیه بوتا-بوته	مقاطعة بوثا-بوث
+LS.12	LS	Leribe	لریب	مقاطعة لريب
+LS.13	LS	Mafeteng District	ناحیه مافتنگ	مقاطعة مافتنغ
+LS.14	LS	Maseru District	ناحیه ماسرو	مقاطعة ماسيرو
+LS.15	LS	Mohale's Hoek District	ناحیه موهال هوک	مقاطعة موهيلز هوك
+LS.16	LS	Mokhotlong District	منطقه موکات‌لانگ	مقاطعة موخوتلنغ
+LS.17	LS	Qacha's Nek District	ناحیه نک قچا	مقاطعة قاخاز نك
+LS.18	LS	Quthing	ناحیه قوتینگ	مقاطعة قوثنغ
+LS.19	LS	Thaba-Tseka	تابا-تسکا	مقاطعة ثابا-تسيكا
+LT.56	LT	Alytus	آلیتوس	مقاطعة أليتس
+LT.57	LT	Kaunas	کاوناس	مقاطعة كاوناس
+LT.58	LT	Klaipėda County	کلایپدا	مقاطعة كلايبيدا
+LT.59	LT	Marijampolė County	ماریامپوله	مقاطعة ماريامبوله
+LT.60	LT	Panevėžys	پانه‌وژیس	مقاطعة بانيفيزيس
+LT.61	LT	Siauliai	شاولیای	مقاطعة شياولياي
+LT.62	LT	Tauragė County	تاوراگه	مقاطعة توراج
+LT.63	LT	Telsiai	تلشای	مقاطعة تيلسياي
+LT.64	LT	Utena	اوتنا	مقاطعة أوتينا
+LT.65	LT	Vilnius	ویلنیوس	مقاطعة فيلنيوس
+LU.CA	LU	Capellen	کاپلن	
+LU.CL	LU	Clervaux	کلروو	
+LU.DI	LU	Diekirch	دی‌کیرخ	
+LU.EC	LU	Echternach	اختر‌ناخ	
+LU.ES	LU	Esch-sur-Alzette	اش-سور-الزت	
+LU.GR	LU	Grevenmacher	گروونماخر	
+LU.LU	LU	Luxembourg	لوکزامبورگ	
+LU.ME	LU	Mersch	مرش	
+LU.RD	LU	Redange	رودانژ	
+LU.RM	LU	Remich	رمیخ	
+LU.VD	LU	Vianden	ویاندن	
+LU.WI	LU	Wiltz	ویلتز	
+LV.01	LV	Aizkraukle Municipality	شهرداری آیزکراوکله	
+LV.02	LV	Alūksne Municipality	شهر الاکسن	بلدية ألوكسنه
+LV.03	LV	Balvi Municipality	شهرداری بالوی	
+LV.04	LV	Bauska Municipality	شهرداری باوسکا	
+LV.05	LV	Cēsis Municipality	شهرداری سسیس	
+LV.06	LV	Daugavpils	دوگاپیلس	داوغافبيلس
+LV.08	LV	Dobele Municipality	شهرداری دوبله	
+LV.09	LV	Gulbene Municipality	شهرداری گولبن	بلدية غولبين
+LV.10	LV	Jēkabpils Municipality	شهرداری جکابپیلس	
+LV.11	LV	Jelgava	یلگاوا	جيلغافا
+LV.12	LV	Jelgava Municipality	شهرداری یلگاوا	
+LV.13	LV	Jurmala		
+LV.14	LV	Krāslava Municipality	شهرداری کراسلاوا	
+LV.15	LV	Kuldīga Municipality	شهرداری کولدیگا	
+LV.16	LV	Liepaja	لیپایا	ليباجا
+LV.18	LV	Limbaži Municipality	شهرداری لیمبازی	
+LV.19	LV	Ludza Municipality	شهرداری لودزا	
+LV.20	LV	Madonas novads		
+LV.21	LV	Ogre	شهرداری اوگره	بلدية أوغري
+LV.22	LV	Preilu novads		
+LV.23	LV	Rezekne		
+LV.24	LV	Rēzekne Municipality	شهرداری رزکنه	
+LV.25	LV	Riga	ریگا	
+LV.27	LV	Saldus Rajons		
+LV.28	LV	Talsu novads		
+LV.29	LV	Tukums Municipality	شهرداری توکومس	بلدية توكومز
+LV.30	LV	Valka	شهرداری والکا	بلدية فالكا
+LV.31	LV	Valmiera	والمیرا	
+LV.32	LV	Ventspils	ونتسپیلس	فينتسبيلس
+LV.33	LV	Ventspils Municipality	ونتسپیلس مونیکیپلیتی	بلدية فينتسبيلس
+LV.34	LV	Ādaži	آدازی	
+LV.80	LV	Ķekava	شهرداری ککاوا	بلدية كيكافا
+LV.90	LV	Līvāni	شهرداری لیوانی	بلدية ليفاني
+LV.95	LV	Mārupe		
+LV.A2	LV	Olaine	شهرداری اولاین	بلدية أولاين
+LV.AN	LV	Augšdaugava Municipality	شهرداری اوگسداوگاوا	
+LV.B5	LV	Ropaži Municipality	شهرداری روپاژی	بلدية روباجي
+LV.C3	LV	Salaspils Municipality	شهرداری سالاسپیلس	بلدية سالاسبيلز
+LV.C5	LV	Saulkrasti Municipality	شهرداری سائولکراستی	
+LV.C7	LV	Sigulda Municipality	شهرداری سیگولدا	
+LV.D1	LV	Smiltene Municipality	شهرداری اسمیلتنه	
+LV.DN	LV	South Kurzeme Municipality	شهرداری کورزمه جنوبی	
+LV.E1	LV	Varakļāni Municipality	واراکلانی مونیکیپلیتی	بلدية فاراكاياني
+LY.63	LY	Al Jabal al Akhdar	الجبل الأخضر	الجبل الاخضر
+LY.64	LY	Al Jufrah	جفره	الجفرة
+LY.65	LY	Al Kufrah	کفره	الكفرة
+LY.66	LY	Al Marj	المرج	المرج
+LY.67	LY	An Nuqat al Khams	النقاط الخمس	النقاط الخمس
+LY.68	LY	Az Zawiyah	الزاویہ	الزاوية
+LY.69	LY	Banghazi	بنغازی	بنغازي
+LY.70	LY	Darnah	درنة	درنة
+LY.71	LY	Ghat	غات	غات
+LY.72	LY	Misratah	مصراتة	مصراتة
+LY.73	LY	Murzuq District	مرزق	مرزق
+LY.74	LY	Nalut	نالوت	نالوت
+LY.75	LY	Sabha District	سبها	سبها
+LY.76	LY	Surt	سرت	سرت
+LY.77	LY	Tripoli	طرابلس	طرابلس
+LY.78	LY	Wadi ash Shati'	وادی الشاطئ	الشاطئ
+LY.79	LY	Al Butnan	البطنان	البطنان
+LY.80	LY	Jabal al Gharbi	جبل غربی	الجبل أﻠﻐﺮﺒﯽ
+LY.81	LY	Al Jafarah	الجفارة	الجفارة
+LY.82	LY	Al Marqab	المرقب	المرقب
+LY.83	LY	Al Wahat	الواحات	الواحات
+LY.84	LY	Wadi al Hayat	وادی الحیاة	وادي الحياة
+MA.01	MA	Tanger-Tetouan-Al Hoceima	تنجه-تطوان-الحسیمه	طنجة - تطوان - الحسيمة
+MA.02	MA	Oriental	منطقه شرق	جهة الشرق
+MA.03	MA	Fes-Meknes	فاس-مکناس	فاس-مكناس
+MA.04	MA	Rabat-Sale-Kenitra		
+MA.05	MA	Beni Mellal-Khenifra	بنی ملال-خنیفره	بني ملال - خنيفرة
+MA.06	MA	Casablanca-Settat	کاسابلانکا-ستات	الدار البيضاء - سطات
+MA.07	MA	Marrakesh-Safi	مراکش-صافی	مراكش آسفي
+MA.08	MA	Draa-Tafilalet		
+MA.09	MA	Souss-Massa	سوس-ماسه	سوس ماسة
+MA.10	MA	Guelmim-Oued Noun	گلمیم-واد نون	كلميم وادي نون
+MA.11	MA	Laayoune-Sakia El Hamra	لاعیون-ساقیه الحمرا	العيون - الساقية الحمراء
+MA.12	MA	Dakhla-Oued Ed-Dahab		
+MC.00	MC	Municipality of Monaco	شهرداری موناکو	
+MD.51	MD	Gagauzia	گاگائوزیا	غاغاوزيا
+MD.57	MD	Chișinău Municipality	شهرداری کیشینف	
+MD.58	MD	Administrative-Territorial Units of the Left Bank of the Dniester	واحدهای اداری-سرزمینی کرانه چپ دنیستر	ترانسنيستريا
+MD.59	MD	Anenii Noi	آنینی نوی	مقاطعة أنيني نوي
+MD.60	MD	Balti		
+MD.61	MD	Basarabeasca	باسارابیاسکا	مقاطعة باسارابيسكا
+MD.62	MD	Bender Municipality	شهرداری بندر	
+MD.63	MD	Briceni	ناحیه بریسنی	مقاطعة بريسيني
+MD.64	MD	Cahul	کاهول	مقاطعة كاهول
+MD.65	MD	Cantemir	ناحیه کانتمیر	مقاطعة كانتيمير
+MD.66	MD	Calarasi		
+MD.67	MD	Causeni		
+MD.68	MD	Cimişlia	سیمیشلیا	مقاطعة تشيميشليا
+MD.69	MD	Criuleni	ناحیه کریولنی	مقاطعة كريوليني
+MD.70	MD	Dondușeni District	دندوسنی	مقاطعة دوندوسيني
+MD.71	MD	Drochia	دروکیا	
+MD.72	MD	Dubăsari District	ناحیه دوبوساری	مقاطعة دوباساري
+MD.73	MD	Raionul Edineţ	ناحیه ادینت	
+MD.74	MD	Făleşti	فالشتی	مقاطعة فاليستي
+MD.75	MD	Floreşti	ناحیه فلورشتی	مقاطعة فلوريستي
+MD.76	MD	Glodeni	ناحیه گلودنی	مقاطعة غلوديني
+MD.77	MD	Hînceşti	هینچستی	مقاطعة هينسيستي
+MD.78	MD	Ialoveni District	ناحیه ایالوونی	مقاطعة إيلوفيني
+MD.79	MD	Leova	لئووا	مقاطعة ليوفا
+MD.80	MD	Nisporeni	ناحیه نیسپورنی	مقاطعة نيسبوريني
+MD.81	MD	Raionul Ocniţa	ناحیه اکنیتسا	
+MD.82	MD	Orhei	اورهی	
+MD.83	MD	Rezina	ناحیه رزینا	مقاطعة ريزاينا
+MD.84	MD	Rîşcani	ناحیه ریچانی	مقاطعة روشكاني
+MD.85	MD	Sîngerei	سینجری	مقاطعة سونجري
+MD.86	MD	Şoldăneşti	سولدانستی	مقاطعة شولدانيشتي
+MD.87	MD	Soroca District	ناحیه سوروکا	مقاطعة سوروكا
+MD.88	MD	Stefan-Voda	استفان-وودا	
+MD.89	MD	Strășeni	استراشنی	مقاطعة ستراسيني
+MD.90	MD	Taraclia	ناحیه تاراکلیا	مقاطعة تاراكليا
+MD.91	MD	Teleneşti	تلنشتی	مقاطعة تيلينيشتي
+MD.92	MD	Ungheni	اونغنی	
+ME.01	ME	Andrijevica		
+ME.02	ME	Bar		
+ME.03	ME	Berane		
+ME.04	ME	Bijelo Polje	بیجلو پولیه	بييلو بوليي
+ME.05	ME	Budva		
+ME.06	ME	Cetinje		
+ME.07	ME	Danilovgrad		
+ME.08	ME	Herceg Novi	هرتسگ نووی	
+ME.09	ME	Opstina Kolasin		
+ME.10	ME	Kotor	کوتور	
+ME.11	ME	Mojkovac	موجکوفاتس	
+ME.12	ME	Opstina Niksic		
+ME.13	ME	Opstina Plav		
+ME.14	ME	Pljevlja		
+ME.15	ME	Opstina Pluzine		
+ME.16	ME	Podgorica		
+ME.17	ME	Rožaje Municipality	شهرداری روژاجه	
+ME.18	ME	Opstina Savnik		
+ME.19	ME	Tivat		
+ME.20	ME	Ulcinj		
+ME.21	ME	Opstina Zabljak		
+ME.22	ME	Gusinje Municipality	شهرداری گوسینجه	
+ME.23	ME	Petnjica Municipality	شهرداری پتنیکا	
+ME.24	ME	Tuzi Municipality	شهرداری توزی	
+ME.25	ME	Zeta		
+MG.11	MG	Analamanga		
+MG.12	MG	Vakinankaratra		
+MG.13	MG	Itasy		
+MG.14	MG	Bongolava		
+MG.21	MG	Upper Matsiatra	متسیاترای بالا	
+MG.22	MG	Amoron'i Mania		
+MG.24	MG	Ihorombe		
+MG.25	MG	Atsimo-Atsinanana	اتسیمو-اتسیننانا	
+MG.26	MG	Fitovinany Region		
+MG.27	MG	Vatovavy Region		
+MG.31	MG	Atsinanana		
+MG.32	MG	Analanjirofo		
+MG.33	MG	Alaotra Mangoro		
+MG.41	MG	Boeny		
+MG.42	MG	Sofia		
+MG.43	MG	Betsiboka		
+MG.44	MG	Melaky		
+MG.51	MG	Atsimo-Andrefana		
+MG.52	MG	Androy		
+MG.53	MG	Anosy		
+MG.54	MG	Menabe		
+MG.71	MG	Diana		
+MG.72	MG	Sava		
+MH.007	MH	Ailinginae Atoll		
+MH.010	MH	Ailinglaplap Atoll		
+MH.030	MH	Ailuk Atoll		
+MH.040	MH	Arno Atoll		
+MH.050	MH	Aur Atoll		
+MH.060	MH	Bikar Atoll		
+MH.070	MH	Bikini Atoll		
+MH.073	MH	Bokak Atoll		
+MH.080	MH	Ebon Atoll		
+MH.090	MH	Enewetak Atoll		
+MH.100	MH	Erikub Atoll		
+MH.110	MH	Jabat Island		
+MH.120	MH	Jaluit Atoll		
+MH.130	MH	Jemo Island		
+MH.140	MH	Kili Island		
+MH.150	MH	Kwajalein Atoll		
+MH.160	MH	Lae Atoll		
+MH.170	MH	Lib Island		
+MH.180	MH	Likiep Atoll		
+MH.190	MH	Majuro Atoll		
+MH.300	MH	Maloelap Atoll		
+MH.310	MH	Mejit Island		
+MH.320	MH	Mili Atoll		
+MH.330	MH	Namdrik Atoll		
+MH.340	MH	Namu Atoll		
+MH.350	MH	Rongelap Atoll		
+MH.360	MH	Rongrik Atoll		
+MH.385	MH	Taka Atoll		
+MH.390	MH	Ujae Atoll		
+MH.400	MH	Ujelang		
+MH.410	MH	Utrik Atoll		
+MH.420	MH	Wotho Atoll		
+MH.430	MH	Wotje Atoll		
+MK.01	MK	Arachinovo	اراچینوو	
+MK.04	MK	Berovo	برووو	
+MK.06	MK	Bitola	بیتولا	
+MK.08	MK	Bogdanci	شهرداری بوگدانچی	بلدية بوجدانسى
+MK.11	MK	Bosilovo	شهرداری بوسیلوو	بلدية بوسيلوفو
+MK.12	MK	Brvenica	برونیتسا	
+MK.18	MK	Centar Zhupa	سنتار ژوپا	
+MK.19	MK	Češinovo-Obleševo	سسینوو-اوبلسوو	
+MK.20	MK	Chucher Sandevo		
+MK.22	MK	Delchevo		
+MK.25	MK	Demir Kapija	دمیر کاپیجا	
+MK.28	MK	Dolneni	شهرداری دولننی	بلدية دولنيني
+MK.33	MK	Gevgelija		
+MK.35	MK	Gradsko	شهرداری گرادسکو	بلدية غرادسكو
+MK.36	MK	Ilinden	شهرداری ایلدن	بلدية إليندن
+MK.40	MK	Karbinci	شهرداری کربینچی	كاربينتسي
+MK.43	MK	Kichevo		
+MK.46	MK	Kochani		
+MK.47	MK	Konche	کنچه	
+MK.51	MK	Kratovo	کراتوو	
+MK.52	MK	Kriva Palanka		
+MK.53	MK	Krivogashtani		
+MK.54	MK	Krushevo		
+MK.59	MK	Lipkovo		
+MK.60	MK	Lozovo	شهرداری لوزوو	بلدية لوزوفو
+MK.62	MK	Makedonska Kamenica	مقدونسکا کامنیتسا	بلدية ماكيدونسكا كامينيكا
+MK.69	MK	Negotino		
+MK.72	MK	Novo Selo	نوو سلو	
+MK.78	MK	Pehchevo	پهچوو	
+MK.79	MK	Petrovec		
+MK.80	MK	Plasnica	شهرداری پلاسنیکا	بلدية بلاسنيكا
+MK.83	MK	Probishtip	پروبیشتیپ	
+MK.84	MK	Radovish	رادوویش	
+MK.85	MK	Rankovce	رانکوفتسه	
+MK.86	MK	Resen	رسن	بلدية ريسن
+MK.87	MK	Rosoman	شهرداری روزومان	
+MK.92	MK	Sopiste		
+MK.97	MK	Staro Nagorichane	استارو ناگوریچانه	
+MK.98	MK	Shtip	شتیپ	
+MK.A2	MK	Studenichani	استودنیچانی	
+MK.A4	MK	Sveti Nikole	شهرداری سوتی نیکول	بلدية سفيتي نيكولا
+MK.A5	MK	Tearce	شهرداری تره	بلدية تيارس
+MK.A9	MK	Vasilevo	واسیلوو	
+MK.B3	MK	Vevchani	وفچانی	
+MK.B4	MK	Vinica	وینیتسا	
+MK.B7	MK	Vrapchishte	وراپچیشته	
+MK.C2	MK	Zelenikovo	زلنیکوفو	
+MK.C3	MK	Zhelino	جلینو	
+MK.C6	MK	Zrnovci	شهرداری زرنوچی	بلدية زرنوفتشي
+MK.C7	MK	Bogovinje	بوگووینجه	بوغوفينيي
+MK.C9	MK	Chashka	چاشکا	بلدية تشاشكا
+MK.D2	MK	Debar	دبر	
+MK.D3	MK	Demir Hisar	دمیر هیسار	
+MK.D4	MK	Gostivar	گشتیفار	غوستيفار
+MK.D5	MK	Jegunovce		
+MK.D6	MK	Kavadarci		
+MK.D7	MK	Kumanovo		
+MK.D8	MK	Makedonski Brod		
+MK.D9	MK	Mogila	موگیلا	
+MK.E1	MK	Novaci	نوواجی	
+MK.E2	MK	Ohrid	اوهرید	
+MK.E3	MK	Prilep		
+MK.E4	MK	Mavrovo i Rostusha	شهرداری مارووو و روستوچا	بلدية مارفوفو و روستيشا
+MK.E5	MK	Dojran	دوجران	
+MK.E6	MK	Struga	استروگا	
+MK.E7	MK	Strumica	استرومیتسا	
+MK.E8	MK	Tetovo	تتوو	
+MK.E9	MK	Valandovo	شهرداری والاندوو	
+MK.F1	MK	Veles	ولس	
+MK.F5	MK	Debarca	شهرداری دبارکا	بلدية ديباركا
+MK.F6	MK	Grad Skopje	گراد اسکوپیه	إسكوبية
+ML.01	ML	Bamako	باماکو	باماكو
+ML.03	ML	Kayes	کایس	منطقة كايس
+ML.04	ML	Mopti	موپتی	منطقة موبتي
+ML.05	ML	Ségou	سگو	منطقة سيغو
+ML.06	ML	Sikasso	سیکاسو	منطقة سيكاسو
+ML.07	ML	Koulikoro	کولیکورو	منطقة كوليكورو
+ML.08	ML	Tombouctou	تیمبوکتو	تمبكتو
+ML.09	ML	Gao	گائو	منطقة جاو
+ML.10	ML	Kidal	کیدال	كيدال
+ML.12070575	ML	Taoudénit	تاودنیت	تودني
+ML.12070577	ML	Ménaka	منکا	
+MM.01	MM	Rakhine	راخین	
+MM.02	MM	Chin State	ایالت چین	ولاية تشين
+MM.03	MM	Ayeyarwady	ایروادی	
+MM.04	MM	Kachin State	ایالت کاچین	ولاية كاشين
+MM.05	MM	Kayin State	ایالت کایین	ولاية كايين
+MM.06	MM	Kayah State	ایالت کایا	ولاية كاياه
+MM.08	MM	Mandalay Region	ایالت ماندلی	منطقة ماندالاي
+MM.10	MM	Sagaing Region	ناحیه زاگاین	إقليم ساجينغ
+MM.11	MM	Shan State	ایالت شان	ولاية شان
+MM.12	MM	Tanintharyi Region	ناحیه تانینتاریی	منطقة تانينثاري
+MM.13	MM	Mon	مون	
+MM.15	MM	Magway	مگوی	
+MM.16	MM	Bago Region	ناحیه باگو	إقليم باغو
+MM.17	MM	Yangon	ناحیه یانگون	منطقة يانغون
+MM.18	MM	Nay Pyi Taw	نای پی تاو	
+MN.01	MN	Arkhangai	آرخانگای	محافظة أرخانغاي
+MN.02	MN	Bayankhongor	بایانخونگور	
+MN.03	MN	Bayan-Ölgii		
+MN.06	MN	Eastern	دارناد	محافظة دورنود
+MN.07	MN	East Govĭ	دارناگاوی	محافظة دورنوغوفي
+MN.08	MN	Middle Govĭ	آیماق گوبی میانی	
+MN.09	MN	Dzabkhan		
+MN.10	MN	Govi-Altai	گاوی-آلتای	محافظة غوفي-ألتاي
+MN.11	MN	Hentiy		
+MN.12	MN	Khovd	هوفد	
+MN.13	MN	Khövsgöl	خوفسگول	
+MN.14	MN	Ömnögovĭ	اومنوگاوی	محافظة أومنوغوفي
+MN.15	MN	Övörhangay	آیماق اورخانگای	
+MN.16	MN	Selenge	سلنگ	محافظة سيلنج
+MN.17	MN	Suhbaatar		
+MN.18	MN	Central	آیماق مرکزی	
+MN.19	MN	Uvs	اووس	محافظة أوفس
+MN.20	MN	Ulaanbaatar	اولان باتور	
+MN.21	MN	Bulgan	بولگن	محافظة بولغان
+MN.23	MN	Darhan Uul		
+MN.24	MN	Govi-Sumber		
+MN.25	MN	Orhon		
+MO.11875154	MO	Nossa Senhora de Fatima		
+MO.11875155	MO	Santo Antonio		
+MO.11875156	MO	Sao Lazaro		
+MO.11875157	MO	Se		
+MO.11875158	MO	Sao Lourenco		
+MO.11875159	MO	Our Lady of Carmo	خانم کارمو	
+MO.11875160	MO	Cotai		
+MO.11875161	MO	Saint Francis Xavier	سن فرانسیس زاویر	
+MP.085	MP	Northern Islands	جزایر شمالی	
+MP.100	MP	Rota	روتا	
+MP.110	MP	Saipan	سایپان	
+MP.120	MP	Tinian	تینیان	
+MQ.MQ	MQ	Martinique	مارتینیک	
+MR.01	MR	Hodh Ech Chargi	حوض شرقی	الحوض الشرقي
+MR.02	MR	Hodh El Gharbi	حوض غربی	الحوض الغربي
+MR.03	MR	Assaba	عصابه	لعصابة
+MR.04	MR	Gorgol	گرگول	كركول
+MR.05	MR	Brakna	براکنه	لبراكنة
+MR.06	MR	Trarza	ترارزه	ولاية الترارزة
+MR.07	MR	Adrar	ادرار	آدرار
+MR.08	MR	Dakhlet Nouadhibou	داخله نواذیبو	داخلة نواذيبو
+MR.09	MR	Tagant	تگانت	تكانت
+MR.10	MR	Guidimaka	گیدی ماغا	كيد ماغه
+MR.11	MR	Tiris Zemmour	تیرس زمور	تيرس زمور
+MR.12	MR	Inchiri	اینشیری	إنشيري
+MR.13	MR	Nouakchott West	نواکشوط غربی	ولاية نواكشوط
+MR.14	MR	Nouakchott North	نواکشوط شمالی	نواكشوط الشمالية
+MR.15	MR	Nouakchott South	نواکشوط جنوبی	نواكشوط الجنوبية
+MS.01	MS	Saint Anthony		
+MS.02	MS	Saint Georges		
+MS.03	MS	Saint Peter		
+MT.EST	MT	Eastern		
+MT.GOZ	MT	Gozo		
+MT.NOR	MT	Northern		
+MT.PRT	MT	Port		
+MT.STH	MT	Southern		
+MT.WST	MT	Western		
+MU.12	MU	Black River		
+MU.13	MU	Flacq		
+MU.14	MU	Grand Port		
+MU.15	MU	Moka		
+MU.16	MU	Pamplemousses		
+MU.17	MU	Plaines Wilhems		
+MU.18	MU	Port Louis		
+MU.19	MU	Riviere du Rempart		
+MU.20	MU	Savanne		
+MU.21	MU	Agalega Islands	جزایر آگالگا	
+MU.22	MU	Cargados Carajos	کارگادوس کاراجوس	
+MU.23	MU	Rodrigues	جزیره رودریگز	رودريغوس
+MV.01	MV	Seenu		
+MV.05	MV	Laamu		
+MV.10346475	MV	Southern Ari Atoll	اتل آری جنوبی	
+MV.30	MV	Northern Ari Atoll	اتل آری شمالی	
+MV.31	MV	Baa Atholhu		
+MV.32	MV	Dhaalu Atholhu		
+MV.33	MV	Faafu Atholhu		
+MV.34	MV	Gaafu Alif Atoll	اتل گافو الف	
+MV.35	MV	Gaafu Dhaalu Atoll	اتل گافو ذالو	
+MV.36	MV	Haa Alifu Atholhu		
+MV.37	MV	Haa Dhaalu Atholhu		
+MV.38	MV	Kaafu Atoll		
+MV.39	MV	Faadhippolhu Atoll	اتل فادیپولهو	
+MV.40	MV	Male		
+MV.41	MV	Meemu Atholhu		
+MV.42	MV	Gnyaviyani Atoll	اتل گنیاویانی	
+MV.43	MV	Noonu Atoll	اتل نونو	
+MV.44	MV	Raa Atoll	اتل راع	
+MV.45	MV	Shaviyani Atholhu		
+MV.46	MV	Thaa Atholhu		
+MV.47	MV	Vaavu Atholhu		
+MW.C	MW	Central Region	منطقه مرکزی مالاوی	المنطقة الوسطى
+MW.N	MW	Northern Region	منطقه شمالی مالاوی	
+MW.S	MW	Southern Region	منطقه جنوبی مالاوی	
+MX.01	MX	Aguascalientes	آگوئاسکالینتس	ولاية أغواسكالينتس
+MX.02	MX	Baja California	باخا کالیفرنیا	ولاية باها كاليفورنيا
+MX.03	MX	Baja California Sur	باحا کالیفرنیا سور	ولاية باها كاليفورنيا سور
+MX.04	MX	Campeche	کامپچه	ولاية كامبيتشي
+MX.05	MX	Chiapas	چیاپاس	تشياباس
+MX.06	MX	Chihuahua	ایالت چیواوا	ولاية شيواوا
+MX.07	MX	Coahuila	کواویلا	كواويلا
+MX.08	MX	Colima	کولیما	ولاية كوليما
+MX.09	MX	Mexico City	مکزیکو سیتی	مدينة مكسيكو
+MX.10	MX	Durango	دورانگو	ولاية دورانغو
+MX.11	MX	Guanajuato	گوانازواتو	
+MX.12	MX	Guerrero	گوئررو	ولاية غيريرو
+MX.13	MX	Hidalgo	ایالت ایدالگو	ولاية هيدالغو
+MX.14	MX	Jalisco	خالیسکو	ولاية خاليسكو
+MX.15	MX	México	ایالت‌ مکزیک	ولاية مكسيكو
+MX.16	MX	Michoacán	میچوآکان	ميتشواكان
+MX.17	MX	Morelos	ایالت مورلوس	ولاية موريلوس
+MX.18	MX	Nayarit	نایاریت	ولاية ناياريت
+MX.19	MX	Nuevo León	نوئووللئون	
+MX.20	MX	Oaxaca	اوآخاکا	ولاية واهاكا
+MX.21	MX	Puebla	پوئبلا	ولاية بويبلا
+MX.22	MX	Querétaro	کرتارو	ولاية كيريتارو
+MX.23	MX	Quintana Roo	کینتانا رو	كينتانا رو
+MX.24	MX	San Luis Potosí	سن لوئیس پوتوسی	ولاية سان لويس بوتوسي
+MX.25	MX	Sinaloa	سینالوآ	ولاية سينالوا
+MX.26	MX	Sonora	ایالت سونورا	ولاية سونورا
+MX.27	MX	Tabasco	ایالت تاباسکو	تاباسكو
+MX.28	MX	Tamaulipas	تامائولیپاس	ولاية تاماوليباس
+MX.29	MX	Tlaxcala	تلاسکالا	ولاية تلاكسكالا
+MX.30	MX	Veracruz	وراکروس	ولاية فيراكروز
+MX.31	MX	Yucatán	یوکاتان	ولاية يوكاتان
+MX.32	MX	Zacatecas	ساکاتکاس	ولاية زاكاتيكاس
+MY.01	MY	Johor	جوهور	جوهر
+MY.02	MY	Kedah	کداح	قدح
+MY.03	MY	Kelantan	کلانتان	كلنتن
+MY.04	MY	Melaka		
+MY.05	MY	Negeri Sembilan	نگاری سمبیلان	نكري سمبيلن
+MY.06	MY	Pahang	پاهانگ	فهغ
+MY.07	MY	Perak	پراک	فيرق
+MY.08	MY	Perlis	پرلیس	برليس
+MY.09	MY	Penang	پنانگ	بينانق
+MY.11	MY	Sarawak	ساراواک	سراوق
+MY.12	MY	Selangor	سلانگور	سلاغور
+MY.13	MY	Terengganu	ترنگانو	ترغكانو
+MY.14	MY	Kuala Lumpur	کوالالمپور	
+MY.15	MY	Labuan	لابوان	
+MY.16	MY	Sabah	صباح	صباح
+MY.17	MY	Putrajaya	پوترجایا	
+MZ.01	MZ	Cabo Delgado	کابو دلگادو	محافظة كابو ديلغادو
+MZ.02	MZ	Gaza	گازا	محافظة غزة
+MZ.03	MZ	Inhambane	اینهامبانه	محافظة إنهامبان
+MZ.04	MZ	Maputo	ماپوتو	
+MZ.05	MZ	Sofala	سوفالا	محافظة سوفالا
+MZ.06	MZ	Nampula	نامپولا	محافظة نامبولا
+MZ.07	MZ	Niassa	نیاسا	محافظة نياسا
+MZ.08	MZ	Tete	تته	محافظة تيتي
+MZ.09	MZ	Zambezia	زامبزیا	محافظة زامبيزيا
+MZ.10	MZ	Manica		
+MZ.11	MZ	Maputo City		
+NA.21	NA	Khomas Region	منطقه کوماس	إقليم خوماس
+NA.28	NA	Zambezi Region	منطقه زامبزی	اقليم زامبيزي
+NA.29	NA	Erongo Region	منطقه ارونگو	إقليم إيرونغو
+NA.30	NA	Hardap Region	منطقه هارداپ	إقليم هارداب
+NA.31	NA	Karas Region	منطقه کاراس	إقليم كاراس
+NA.32	NA	Kunene Region	منطقه کوننه	اقليم كونيني
+NA.33	NA	Ohangwena Region	منطقه اوهانگونا	إقليم أوهانغوينا
+NA.35	NA	Omaheke Region	منطقه اوماهکه	إقليم أوماهيكي
+NA.36	NA	Omusati Region	منطقه اوموساتی	إقليم أوموساتي
+NA.37	NA	Oshana Region	منطقه اوشانا	إقليم أوشانا
+NA.38	NA	Oshikoto Region	منطقه اوشیکوتو	إقليم أوشيكوتو
+NA.39	NA	Otjozondjupa Region	منطقه اوتجوزوندجوپا	إقليم أوتجوزوندجوبا
+NA.40	NA	Kavango East	کاوانگو شرقی	
+NA.41	NA	Kavango West	کاوانگو غربی	
+NC.01	NC	North	شمالی	
+NC.02	NC	South	جنوبی	
+NC.03	NC	Loyalty Islands	جزایر وفاداری	
+NE.01	NE	Agadez	منطقه آگادز	منطقة أغاديس
+NE.02	NE	Diffa	ناحیه دیفا	منطقة ديفا
+NE.03	NE	Dosso Region	ناحیه دوسو	دوسو
+NE.04	NE	Maradi Region	ناحیه مارادی	منطقة مرادي
+NE.06	NE	Tahoua Region	ناحیه تاهوآ	منطقة طاوة
+NE.07	NE	Zinder Region	منطقه زیندر	منطقة زيندر
+NE.08	NE	Niamey	نیامی	
+NE.09	NE	Tillabéri Region	ناحیه تیلابری	تيلابيري
+NG.05	NG	Lagos	ایالت لاگوس	ولاية لاغوس
+NG.11	NG	FCT	حوزه فدرال مرکزی	منطقة العاصمة الإتحادية لنيجيريا
+NG.16	NG	Ogun State	ایالت اوگون	ولاية أوغون
+NG.21	NG	Akwa Ibom State	اکوا ایبوم استیت	ولاية اكوا ايبوم
+NG.22	NG	Cross River State	ایالت کراس ریور	ولاية كروس ريفر
+NG.23	NG	Kaduna State	ایالت کادونا	ولاية كادونا
+NG.24	NG	Katsina State	ایالت کاتسینا	ولاية كاتسينا
+NG.25	NG	Anambra	انامبرا استیت	ولاية أنمبرة
+NG.26	NG	Benue State	ایالت بنوئه	ولاية بينو
+NG.27	NG	Borno State	ایالت بورنو	ولاية بورنو
+NG.28	NG	Imo State	ایالت ایمو	ولاية إيمو
+NG.29	NG	Kano State	ایالت کانو	ولاية كانو
+NG.30	NG	Kwara State	ایالت کوارا	ولاية كوارة
+NG.31	NG	Niger State	ایالت نیجر	ولاية نيجر
+NG.32	NG	Oyo State	ایالت اویو	ولاية أويو
+NG.35	NG	Adamawa	اراضی اداماوا	ولاية آدماوة
+NG.36	NG	Delta	ایالت دلتا	ولاية دلتا
+NG.37	NG	Edo State	ایالت ادو	ولاية إدو
+NG.39	NG	Jigawa State	ایالت جیگاوا	ولاية جيغاوة
+NG.40	NG	Kebbi	ایالت کبی	ولاية كبي
+NG.41	NG	Kogi State	ایالت کوگی	ولاية كوجي
+NG.42	NG	Osun State	ایالت اوسون	ولاية أوشون
+NG.43	NG	Taraba State	ایالت تارابا	ولاية ترابة
+NG.44	NG	Yobe State	ایالت یوبه	ولاية يوبي
+NG.45	NG	Abia State	اراضی ابیا	ولاية أبيا
+NG.46	NG	Bauchi	ایالت باوچی	ولاية باوتشي
+NG.47	NG	Enugu State	ایالت انوگو	ولاية إينوغو
+NG.48	NG	Ondo State	ایالت اوندو	ولاية أوندو
+NG.49	NG	Plateau State	ایالت پلاتو	ولاية بلاتو
+NG.50	NG	Rivers State	ایالت ریورز	ولاية ريفرز
+NG.51	NG	Sokoto		
+NG.52	NG	Bayelsa State	ایالت بایلسا	ولاية بايلسا
+NG.53	NG	Ebonyi State	ایالت ابونیی	ولاية إبونيه
+NG.54	NG	Ekiti State	ایالت اکیتی	ولاية إكيتي
+NG.55	NG	Gombe State	ایالت گومبه	ولاية غومبي
+NG.56	NG	Nasarawa State	ایالت ناساراوا	ولاية نصراوة
+NG.57	NG	Zamfara State	ایالت زامفارا	ولاية زامفارة
+NI.01	NI	Boaco Department	بوآکو	إدارة بواكو
+NI.02	NI	Carazo Department	کارازو	إدارة كارازو
+NI.03	NI	Chinandega Department	دپارتمان چیناندگا	إدارة تشينانديجا
+NI.04	NI	Chontales Department	دپارتمان چونتالس	إدارة تشونتاليس
+NI.05	NI	Estelí Department	ناحیه استلی	إدارة إستيلي
+NI.06	NI	Granada Department	گرانادا	إدارة غرناطة
+NI.07	NI	Jinotega Department	جینوتگا	جينوتيغا
+NI.08	NI	León Department	لئون	إدارة ليون
+NI.09	NI	Madriz Department	مدریز	إدارة مدريز
+NI.10	NI	Managua Department	دپارتمان ماناگوا	
+NI.11	NI	Masaya Department	ماسایا	إدارة مسايا
+NI.12	NI	Matagalpa Department	ماتاگالپا	إدارة ماتاغالبا
+NI.13	NI	Nueva Segovia Department	نوئوا سگوویا	إدارة نويفا سيغوفيا
+NI.14	NI	Río San Juan Department	ریو سان خوان	إدارة ريو سان خوان
+NI.15	NI	Rivas Department	ریواس	إدارة ريفاز
+NI.17	NI	North Caribbean Coast	ناحیه خودمختار ساحل کارائیب شمالی	ريجيون أوتونوما ديل أتلانتيكو نورت
+NI.18	NI	South Caribbean Coast	ناحیه خودمختار ساحل کارائیب جنوبی	ريجيون أوتونوما ديل أتلانتيكو سور
+NL.01	NL	Drenthe	درنته	دَرِنتَة
+NL.02	NL	Friesland	فریسلاند	افريزلَند
+NL.03	NL	Gelderland	خلدرلاند	خلدرلند
+NL.04	NL	Groningen	خرونینگن	مقاطعة خَرُنِنغِن
+NL.05	NL	Limburg	لیمبورخ	لِمبُرخ
+NL.06	NL	North Brabant	برابانت شمالی	شمال برابنت
+NL.07	NL	North Holland	هلند شمالی	شمال-هولندا
+NL.09	NL	Utrecht	اوترخت	أترخت
+NL.10	NL	Zeeland	زیلاند	زِيلَند
+NL.11	NL	South Holland	هلند جنوبی	جنوب هولندا
+NL.15	NL	Overijssel	افریسل	أُفرَيْسِل
+NL.16	NL	Flevoland	فلیوولاند	افلِيفُلَند
+NO.01	NO	Akershus	آکرشوس	آكرشوس
+NO.04	NO	Buskerud	بوسکرود	
+NO.05	NO	Finnmark	فینمارک	فينمارك
+NO.08	NO	Møre og Romsdal	مور اوگ روموسدال	
+NO.09	NO	Nordland	نوردلند	نورلان
+NO.12	NO	Oslo	اسلو	
+NO.13	NO	Østfold	اوستفولد	أوستفولد
+NO.14	NO	Rogaland	روگالاند	روغالاند
+NO.17	NO	Telemark	تلمارک	تلمارك
+NO.18	NO	Troms	ترومز	ترومس
+NO.20	NO	Vestfold	وستفولد	فستفولد
+NO.21	NO	Trøndelag	تروندلاگ	تروندلاغ
+NO.34	NO	Innlandet	اینلاندت	إينلاندت
+NO.42	NO	Agder	اگدر	
+NO.46	NO	Vestland	وستلند	فيستلاند
+NP.1	NP	Koshi	کوشی	
+NP.2	NP	Madhesh	مدهش	
+NP.3	NP	Bagmati		
+NP.4	NP	Gandaki Pradesh		
+NP.5	NP	Lumbini		
+NP.6	NP	Karnali Pradesh		
+NP.7	NP	Sudurpashchim Pradesh		
+NR.01	NR	Aiwo District	آیوو	ضاحية إيو
+NR.02	NR	Anabar District	آنابار	ضاحية أنابار
+NR.03	NR	Anetan District	آنتان	ضاحية أنتان
+NR.04	NR	Anibare District	انیبیر	ضاحية أنباير
+NR.05	NR	Baiti District	بایتسی	ضاحية بايتسي
+NR.06	NR	Boe District	بوئه	ضاحية بو
+NR.07	NR	Buada District	بوادا	ضاحية بوادا
+NR.08	NR	Denigomodu District	دنیگومودو	ضاحية دينيغومودو
+NR.09	NR	Ewa District	اوا	ضاحية إيوا
+NR.10	NR	Ijuw District	ناحیه ایجوو	ضاحية أيجو
+NR.11	NR	Meneng District	مننگ	ضاحية مينينغ
+NR.12	NR	Nibok District	نیبوک	ضاحية نيبوك
+NR.13	NR	Uaboe District	ناحیه اوابو	ضاحية يوابوي
+NR.14	NR	Yaren District	یارن	ضاحية يارين
+NZ.10	NZ	Chatham Islands	جزایر چاتام	
+NZ.E7	NZ	Auckland	منطقه آوکلند	إقليم أوكلاند
+NZ.E8	NZ	Bay of Plenty	خلیج فراوانی	إقليم خليج بانتي
+NZ.E9	NZ	Canterbury	ناحیه کانتربوری	كانتربيري
+NZ.F1	NZ	Gisborne	گیزبورن	إقليم جيسبورن
+NZ.F2	NZ	Hawke's Bay Region	منطقه خلیج هاکس	إقليم هاوكس باي
+NZ.F3	NZ	Manawatu-Wanganui	مانآواتو-وانگانوئی	
+NZ.F4	NZ	Marlborough	مارلبورو	إقليم مارلبورو
+NZ.F5	NZ	Nelson Region	منطقه نلسون	
+NZ.F6	NZ	Northland	منطقه نورثلند	مقاطعة نورثلاند
+NZ.F7	NZ	Otago	اوتاگو	أوتاغو
+NZ.F8	NZ	Southland	سرزمین جنوبی، نیوزیلند	إقليم سوثلاند
+NZ.F9	NZ	Taranaki Region	تاراناکی	إقليم تاراناكي
+NZ.G1	NZ	Waikato Region	وایکاتو	إقليم وايكاتو
+NZ.G2	NZ	Wellington Region	منطقه ولینگتون	إقليم ويلينغتون
+NZ.G3	NZ	West Coast	وست کوست، نیوزیلند	إقليم الساحل الغربي
+NZ.TAS	NZ	Tasman District	ناحیه تاسمن	مقاطعة تاسمان
+OM.01	OM	Ad Dakhiliyah	منطقه داخلیه	الداخلية
+OM.02	OM	Al Batinah South	باطنه جنوبی	جنوب الباطنة
+OM.03	OM	Al Wusta Governorate	منطقه وسطی	الوسطى
+OM.04	OM	Ash Sharqiyah South Governorate	جنوب شرقی	جنوب الشرقية
+OM.06	OM	Muscat	مسقط	مسقط
+OM.07	OM	Musandam Governorate	مسندم	مسندم
+OM.08	OM	Dhofar	ظفار	ظفار
+OM.09	OM	Ad Dhahirah	ظاهره	الظاهرة
+OM.10	OM	Al Buraimi	بریمی	البريمي
+OM.11	OM	Al Batinah North Governorate	باطنه شمالی	شمال الباطنة
+OM.12	OM	Northeastern Governorate	شرقیه شمالی	شمال الشرقية
+PA.01	PA	Bocas del Toro	بوکاس دل تورو	محافظة بوكاس ديل تورو
+PA.02	PA	Chiriquí	چیریکی	محافظة تشيريكي
+PA.03	PA	Cocle		
+PA.04	PA	Colon		
+PA.05	PA	Darien		
+PA.06	PA	Herrera	اررا	محافظة هيريرا
+PA.07	PA	Los Santos	لوس سانتوس	محافظة لوس سانتوس
+PA.08	PA	Panama		
+PA.09	PA	Guna Yala	گونا یالا	غونا يالا
+PA.10	PA	Veraguas	ورگواس پروینک	محافظة فيراغواس
+PA.11	PA	Embera	امبرا	
+PA.12	PA	Ngöbe-Buglé Comarca	کمارکای نگوبه-بوگله	نجوب-بولجي كوماركا
+PA.13	PA	Panamá Oeste	پاناما غرب	
+PA.NT	PA	Naso Tjer Di		
+PE.01	PE	Amazonas	ناحیه امازوناس	إقليم أمازوناس
+PE.02	PE	Ancash	ناحیه انکاش	إقليم أنكاش
+PE.03	PE	Apurímac Department	منطقه اپوریماک	إقليم أبوريماك
+PE.04	PE	Arequipa	منطقه ارکیپا	إقليم أريكيبا
+PE.05	PE	Ayacucho	منطقه آیاکوچو	إقليم أياكوتشو
+PE.06	PE	Cajamarca Department	منطقه کاخامارکا	إقليم كاخاماركا
+PE.07	PE	Callao		
+PE.08	PE	Cuzco Department	منطقه کوزکو	إقليم كوسكو
+PE.09	PE	Huancavelica	منطقه اوانکاولیکا	إقليم هوانكافليكا
+PE.10	PE	Huánuco Department	منطقه اوانوکو	إقليم هانوكو
+PE.11	PE	Ica	منطقه ایکا	إقليم إيكا
+PE.12	PE	Junin	منطقه خونین	إقليم جونين
+PE.13	PE	La Libertad	منطقه لا لیبرتاد	إقليم لا ليبرتاد
+PE.14	PE	Lambayeque	منطقه لامبایکه	إقليم لمباييكه
+PE.15	PE	Lima region	منطقه لیما	منطقة ليما
+PE.16	PE	Loreto	منطقه لورتو	إقليم لوريتو
+PE.17	PE	Madre de Dios	منطقه مادره ده دیوس	إقليم مادر دي ديوس
+PE.18	PE	Moquegua Department	منطقه موکگوا	إقليم موكيغوا
+PE.19	PE	Pasco	منطقه پاسکو	إقليم باسكو
+PE.20	PE	Piura	پیورا	إقليم بيورا
+PE.21	PE	Puno	پونو	
+PE.22	PE	San Martín Department	منطقه سن مارتین	إقليم سان مارتين
+PE.23	PE	Tacna	منطقه تاکنا	إقليم تاكنا
+PE.24	PE	Tumbes	منطقه تومبس	إقليم تومبيس
+PE.25	PE	Ucayali	اوکایالی	
+PE.LMA	PE	Lima	لیما	إقليم ليما
+PF.01	PF	Iles du Vent		
+PF.02	PF	Leeward Islands	جزایر لیوارد	
+PF.03	PF	Tuamotu-Gambier Islands	جزایر توآموتو-گامبیه	
+PF.04	PF	Marquesas Islands	جزایر مارکز	
+PF.05	PF	Austral Islands	جزایر استرال	
+PG.01	PG	Central	مرکزی	المحافظة الوسطى
+PG.02	PG	Gulf	خلیج	الخليج
+PG.03	PG	Milne Bay	خلیج میلنه	محافظة خليج ميلن
+PG.04	PG	Oro	شمالی	مقاطعة أورو
+PG.05	PG	Southern Highlands	ارتفاعات جنوبی	محافظة هايلاند الجنوبية
+PG.06	PG	Western	غربی	
+PG.07	PG	Bougainville		
+PG.08	PG	Chimbu	چیمبو	محافظة تشيمبو
+PG.09	PG	Eastern Highlands	ارتفاعات شرقی	مقاطعة هايلاند الشرقية
+PG.10	PG	East New Britain	بریتانیای نو شرقی	شرق بريطانيا الجديدة
+PG.11	PG	East Sepik	سپیک شرقی	محافظة سيبيك الشرقية
+PG.12	PG	Madang	مادانگ	مقاطعة مادانغ
+PG.13	PG	Manus	مانوس	محافظة مانوس
+PG.14	PG	Morobe	موروبه	محافظة موروب
+PG.15	PG	New Ireland	ایرلند نو	محافظة نيو إريلاند
+PG.16	PG	Western Highlands	ارتفاعات غربی	مقاطعة الهضاب الغربية
+PG.17	PG	West New Britain	بریتانیای نو غربی	مقاطعة غرب بريطانيا الجديدة
+PG.18	PG	Sandaun	سپیک غربی	محافظة سانداون
+PG.19	PG	Enga	انگا	مقاطعة إنغا
+PG.20	PG	National Capital	پایتخت ملی	
+PG.21	PG	Hela	هلا	
+PG.22	PG	Jiwaka	جیواکا	
+PH.01	PH	Ilocos	منطقه ایلوکوس	
+PH.02	PH	Cagayan Valley	دره کاگایان	وادي كاغيان
+PH.03	PH	Central Luzon	سنترال لوزون	
+PH.05	PH	Bicol Region	منطقه بیکل	
+PH.06	PH	Western Visayas	وسترن ویسایاز	بيسايا الغربية
+PH.07	PH	Central Visayas	سنترال ویسایاز	بيسايا الوسطى
+PH.08	PH	Eastern Visayas	ویزایاس شرقی	
+PH.09	PH	Zamboanga Peninsula	شبه جزیره زامبوانگا	شبه جزيرة زامبوانجا
+PH.10	PH	Northern Mindanao	شمالی مینداناو	مينداناو الشمالية
+PH.11	PH	Davao Region	منطقه داوائو	
+PH.12	PH	Soccsksargen	سوکسسارجن	
+PH.13	PH	Caraga	کاراگا	كاراجا
+PH.14	PH	Autonomous Region in Muslim Mindanao	منطقه خودمختار مسلمان مینداناو	
+PH.15	PH	Cordillera	منطقه اداری کوردیلرا	
+PH.40	PH	Calabarzon	کالابارزون	كالابارزون
+PH.41	PH	Mimaropa	میماروپا	ميماروبا
+PH.NCR	PH	National Capital Region	مترو مانیلا	
+PK.02	PK	Balochistan	ایالت بلوچستان پاکستان	بلوشستان
+PK.03	PK	Khyber Pakhtunkhwa	خیبر پختونخوا	خيبر بختونخوا
+PK.04	PK	Punjab	پنجاب	البنجاب
+PK.05	PK	Sindh	سند	السند
+PK.06	PK	Azad Kashmir	کشمیر آزاد	آزاد كشمير
+PK.07	PK	Gilgit-Baltistan	گلگت-بلتستان	غلغت بلتستان
+PK.08	PK	Islamabad	ناحیه پایتختی اسلام‌آباد	العاصمة الاتحادية إسلام آباد
+PL.72	PL	Lower Silesia	سیلزی سفلی	محافظة سيليزيا السفلى
+PL.73	PL	Kujawsko-Pomorskie	کوجاوسکو-پومورسکی	
+PL.74	PL	Łódź Voivodeship	ووتسکی	محافظة وودج
+PL.75	PL	Lublin	لوبلین	محافظة لوبلين
+PL.76	PL	Lubusz	لوبوسکی	محافظة لوبوسكي
+PL.77	PL	Lesser Poland	لهستان کوچک‌تر	محافظة بولندا الصغرى
+PL.78	PL	Mazovia	مازوویا	
+PL.79	PL	Opole Voivodeship	وویودشیپ اپوله	
+PL.80	PL	Subcarpathia	پودکارپاکیه	محافظة بودكارباتسكي
+PL.81	PL	Podlasie	پودلاسیه	
+PL.82	PL	Pomerania	پومرانیا	
+PL.83	PL	Silesia	سیلزی	
+PL.84	PL	Świętokrzyskie	سویتوکرزیسکی	
+PL.85	PL	Warmia-Masuria	وارمی-ماسوری	محافظة فارميا-مازوريا
+PL.86	PL	Greater Poland	لهستان بزرگ‌تر	محافظة بولندا الكبرى
+PL.87	PL	West Pomerania	پومرانی غربی	محافظة غرب بوميرانيا
+PM.97501	PM	Miquelon-Langlade		
+PM.97502	PM	Saint-Pierre		
+PR.001	PR	Adjuntas	آدهونتاس	
+PR.003	PR	Aguada	آگوادا	
+PR.005	PR	Aguadilla	آگوادیلا	
+PR.007	PR	Aguas Buenas	آگواس بوئناس	
+PR.009	PR	Aibonito	آیبونیتو	
+PR.011	PR	Añasco	آناسکو	
+PR.013	PR	Arecibo	آریسیبو	
+PR.015	PR	Arroyo	آروئو	
+PR.017	PR	Barceloneta	بارسلونتا	
+PR.019	PR	Barranquitas	بارانکوئیتاس	
+PR.021	PR	Bayamón	بایامون	
+PR.023	PR	Cabo Rojo	کابو روخو	
+PR.025	PR	Caguas	کاگواس	
+PR.027	PR	Camuy	کاموئی	
+PR.029	PR	Canóvanas	کانووانس	
+PR.031	PR	Carolina	کارولینا	
+PR.033	PR	Cataño	کاتانو	
+PR.035	PR	Cayey	کایئی	
+PR.037	PR	Ceiba	سیبا	
+PR.039	PR	Ciales	سیالس	
+PR.041	PR	Cidra	سیدرا	
+PR.043	PR	Coamo	کوآمو	
+PR.045	PR	Comerío	کومریو	
+PR.047	PR	Corozal	کوروزال	
+PR.049	PR	Culebra	کولبرا	
+PR.051	PR	Dorado	دورادو	
+PR.053	PR	Fajardo	فاخاردو	
+PR.054	PR	Florida	فلوریدا	
+PR.055	PR	Guánica	گوانیکا	
+PR.057	PR	Guayama	گوایاما	
+PR.059	PR	Guayanilla	گوایانیلا	
+PR.061	PR	Guaynabo	گواینابو	
+PR.063	PR	Gurabo	گورابو	
+PR.065	PR	Hatillo	هاتیو	
+PR.067	PR	Hormigueros	هورمیگروس	
+PR.069	PR	Humacao	هوماکائو	
+PR.071	PR	Isabela	ایزابلا	
+PR.073	PR	Jayuya	جایویا	
+PR.075	PR	Juana Díaz	خوانا دیاز	
+PR.077	PR	Juncos	خونکوس	
+PR.079	PR	Lajas	لاهاس	
+PR.081	PR	Lares	لارس	
+PR.083	PR	Las Marías	لاس ماریاس	
+PR.085	PR	Las Piedras	لاس پیدراس	
+PR.087	PR	Loíza	لویزا	
+PR.089	PR	Luquillo	لوکویو	
+PR.091	PR	Manatí	مناتی	
+PR.093	PR	Maricao	ماریکائو	
+PR.095	PR	Maunabo	مائوناب	
+PR.097	PR	Mayagüez	مایاگویز	
+PR.099	PR	Moca	موکا	
+PR.101	PR	Morovis	موروویس	
+PR.103	PR	Naguabo	ناگوابو	
+PR.105	PR	Naranjito		
+PR.107	PR	Orocovis	اوروکوویس	
+PR.109	PR	Patillas	پاتیلاس	
+PR.111	PR	Peñuelas	پنوئلاس	
+PR.113	PR	Ponce	پونسه	
+PR.115	PR	Quebradillas	کبرادیلاس	
+PR.117	PR	Rincón	رینکون	
+PR.119	PR	Río Grande	ریو گرانده	
+PR.121	PR	Sabana Grande	سابانا گرانده	
+PR.123	PR	Salinas	سالیناس	
+PR.125	PR	San Germán	سن ژرمن	
+PR.127	PR	San Juan	سن خوان	
+PR.129	PR	San Lorenzo	سن لورنسو	
+PR.131	PR	San Sebastián	سن سباستیان	
+PR.133	PR	Santa Isabel	سانتا ایزابل	
+PR.135	PR	Toa Alta	توا آلتا	
+PR.137	PR	Toa Baja	توا باخا	
+PR.139	PR	Trujillo Alto	تروخیلو آلتو	
+PR.141	PR	Utuado	اوتوادو	
+PR.143	PR	Vega Alta	ویگا آلتا	
+PR.145	PR	Vega Baja	ویگا باخا	
+PR.147	PR	Vieques	ویکز	
+PR.149	PR	Villalba	ویلالبا	
+PR.151	PR	Yabucoa	یابوکوآ	
+PR.153	PR	Yauco	یاوکو	
+PS.GZ	PS	Gaza Strip	نوار غزه	قطاع غزة
+PS.WE	PS	West Bank	کرانه باختری	الضفة الغربية
+PT.02	PT	Aveiro District	آویرو	
+PT.03	PT	Beja District	بجا	باجة
+PT.04	PT	Braga District	براگا	براقرة
+PT.05	PT	Braganza District	براگانسا	بَرغَنْسَة
+PT.06	PT	Castelo Branco District	کاستلو برانکو	كاستيلو برانكو
+PT.07	PT	Coimbra District	کویمبرا	قلمرية
+PT.08	PT	Évora District	اوورا	يابرة
+PT.09	PT	Faro District	فارو	فارو
+PT.10	PT	Madeira	مادیرا	ماديرا
+PT.11	PT	Guarda District	گاردا	غُوَردة
+PT.13	PT	Leiria District	لیریا	لَيْرِيَة
+PT.14	PT	Lisbon District	ناحیه لیسبون	محافظة لشبونة
+PT.16	PT	Portalegre District	پرتالگره	بورتاليغري
+PT.17	PT	Porto District	پورتو	بورتو
+PT.18	PT	Santarém District	سانتاری	شنترين
+PT.19	PT	Setúbal District	ستوبال	شطوبر
+PT.20	PT	Viana do Castelo District	ویانا دو کاستلو	فيانادو كاستيلو
+PT.21	PT	Vila Real District	ویلا ریل	فيلا ريال
+PT.22	PT	Viseu District	ویسئو	بازو
+PT.23	PT	Azores	آزورس	
+PW.01	PW	Aimeliik	ایملیک	ولاية أيميليك
+PW.02	PW	Airai	ایرایی	ولاية أيراي
+PW.03	PW	Angaur	آنگور	ولاية أنغاور
+PW.04	PW	Hatohobei	هاتوهوبئی	ولاية هاتوهوبي
+PW.05	PW	Kayangel	کایانگل	ولاية كايانغيل
+PW.06	PW	Koror	کورور	كورور
+PW.07	PW	Melekeok	ملکیک	ولاية ميلكيوك
+PW.08	PW	Ngaraard	نگارارد	ولاية نغارأرد
+PW.09	PW	Ngarchelong	نگارچلونگ	ولاية نغارتشيلونغ
+PW.10	PW	Ngardmau	نگاردماو	ولاية نغاردماو
+PW.11	PW	Ngatpang	نگاتپانگ	ولاية نغاتبانغ
+PW.12	PW	Ngchesar	نگچسار	ولاية نيغتشيسار
+PW.13	PW	Ngeremlengui	نگرملنگویی	ولاية نغاريملينغوي
+PW.14	PW	Ngiwal	نگیوال	ولاية نغيوال
+PW.15	PW	Peleliu	پلیلیو	ولاية بيليليو
+PW.16	PW	Sonsorol	سونسورول	ولاية سونسورول
+PY.01	PY	Alto Paraná Department		
+PY.02	PY	Amambay Department	حوزه امامبای	إدارة امامباي
+PY.04	PY	Caaguazú Department		
+PY.05	PY	Caazapá	کاآزاپا	كازابا
+PY.06	PY	Central Department	مرکزی	الإدارة المركزية
+PY.07	PY	Concepcion		
+PY.08	PY	Cordillera Department	کوردیلرا	كورديليرا
+PY.10	PY	Guaira		
+PY.11	PY	Itapúa	ایتاپوا	إيتابوا
+PY.12	PY	Misiones Department	ناحیه میسیونس	ميسيونيس
+PY.13	PY	Ñeembucú Department		
+PY.15	PY	Paraguari		
+PY.16	PY	Presidente Hayes	پرزیدنت هایز	بريزيدنت هايز
+PY.17	PY	San Pedro Department	سان پدرو	إدارة سان بيدرو
+PY.19	PY	Canindeyú	ناحیه کانیندیو	إدارة كانينديو
+PY.22	PY	Asuncion	آسونسیون	
+PY.23	PY	Alto Paraguay	ناحیه التو پاراگوای	إدارة ألتو باراغواي
+PY.24	PY	Boquerón Department		
+QA.01	QA	Baladiyat ad Dawhah	بلدیت الدوحة	الدوحة
+QA.04	QA	Al Khor	الخور والدخیرة	بلدية الخور
+QA.06	QA	Baladiyat ar Rayyan	بلدیت الریان	الريان
+QA.08	QA	Madinat ash Shamal	مدینه اش شمال	الشمال
+QA.09	QA	Umm Salal	ام صلال	أم صلال
+QA.10	QA	Al Wakrah	الوکرة	الوكرة
+QA.13	QA	Al Daayen	بلدیة الضعاین	الظعاين
+QA.14	QA	Al-Shahaniya		
+RE.RE	RE	Reunion	رئونیون	
+RO.01	RO	Alba County	آلبا	إقليم ألبا
+RO.02	RO	Arad County	آراد	مقاطعة أراد
+RO.03	RO	Arges	ارجش	مقاطعة أرغيس
+RO.04	RO	Bacău County	باکائو	إقليم باكاو
+RO.05	RO	Bihor County	بیهور	مقاطعة بيهور
+RO.06	RO	Bistrița-Năsăud County	بیستریتسا-نسئود	مقاطعة بيستريتا-ناسود
+RO.07	RO	Botoșani County	بوتوشانی	إقليم بوتوشان
+RO.08	RO	Brăila County	برئیلا	مقاطعة برايلا
+RO.09	RO	Brașov County	براشوو	مقاطعة براسوف
+RO.10	RO	Bucharest	بوخارست	
+RO.11	RO	Buzău County	بوزائو	إقليم بوزاو
+RO.12	RO	Caraș-Severin County	کاراش-سورین	مقاطعة كاراس-سيفيرين
+RO.13	RO	Cluj County	کلوژ	مقاطعة كلوج
+RO.14	RO	Constanța County	کونستانسا	إقليم كونستانتسا
+RO.15	RO	Covasna County	کوواسنا	مقاطعة كوفاسنا
+RO.16	RO	Dâmbovița County	دمبوویتسا	مقاطعة دامبوفيتا
+RO.17	RO	Dolj	دولژ	مقاطعة دولج
+RO.18	RO	Galați County	گالاتسی	إقليم غالاتس
+RO.19	RO	Gorj County	گورژ	مقاطعة غورج
+RO.20	RO	Harghita County	هارگیتا	
+RO.21	RO	Hunedoara County	هوندوارا	مقاطعة هوندوارا
+RO.22	RO	Ialomița County	ایالومیتسا	مقاطعة إيالوميتا
+RO.23	RO	Iași County	ایاشی	إقليم ياش
+RO.25	RO	Maramureş	مارامورش	مقاطعة مارامورس
+RO.26	RO	Mehedinți County	مهدینتسی	مقاطعة ميهيدينتي
+RO.27	RO	Mureș County	مورش	مقاطعة موريس
+RO.28	RO	Neamț County	نامس	مقاطعة نيامتس
+RO.29	RO	Olt	اولت	مقاطعة أولت
+RO.30	RO	Prahova	پراهووا	مقاطعة يراهوفا
+RO.31	RO	Sălaj County	سلاژ	مقاطعة سالاج
+RO.32	RO	Satu Mare County	ساتو ماره	مقاطعة ساتو ماري
+RO.33	RO	Sibiu County	سیبیو	مقاطعة سيبيو
+RO.34	RO	Suceava	سوچاوا	إقليم سوتشيافا
+RO.35	RO	Teleorman County	تلئورمان	مقاطعة تيلورمان
+RO.36	RO	Timiș County	تیمیش	مقاطعة تيميش
+RO.37	RO	Tulcea County	تولچا	مقاطعة تولسيا
+RO.38	RO	Vaslui County	واسلویی	
+RO.39	RO	Vâlcea County	ولوچا	مقاطعة فالسيا
+RO.40	RO	Vrancea	ورانچا	إقليم فرنتشيا
+RO.41	RO	Călărași County	کالارشی	مقاطعة كالاراسي
+RO.42	RO	Giurgiu County	جورجی	مقاطعة جورجيو
+RO.43	RO	Ilfov	ایلفوو	مقاطعة إلفوف
+RS.SE	RS	Central Serbia	صربستان مرکزی	
+RS.VO	RS	Vojvodina	ویوودینا	فويفودينا
+RU.01	RU	Adygeya Republic	آدیغیه	أديغيا
+RU.03	RU	Altai Republic	جمهوری آلتایی	جمهورية ألطاي
+RU.04	RU	Altai Krai	سرزمین آلتایی	كراي ألطاي
+RU.05	RU	Amur Oblast	آمور	أوبلاست أمور
+RU.06	RU	Arkhangelskaya oblast	آرخانگلسک	أوبلاست أرخانغلسك
+RU.07	RU	Astrakhan Oblast	آستراخان	أوبلاست أستراخان
+RU.08	RU	Bashkortostan Republic	باشقیرستان	باشكورستان
+RU.09	RU	Belgorod Oblast	بلگورود	مقاطعة بيلغورود
+RU.10	RU	Bryansk Oblast	بریانسک	أوبلاست بريانسك
+RU.11	RU	Buryatiya Republic	جمهوری بوریاتیا	
+RU.12	RU	Chechnya	چچن	الشيشان
+RU.13	RU	Chelyabinsk Oblast	چلیابینسک	أوبلاست تشيليابنسك
+RU.15	RU	Chukotka	چوکوتکا	أوكروغ تشوكوتكا الذاتية
+RU.16	RU	Chuvash Republic	چواشستان	تشوفاشيا
+RU.17	RU	Dagestan	داغستان	داغستان
+RU.19	RU	Ingushetiya Republic	جمهوری انگوشتیا	
+RU.20	RU	Irkutsk Oblast	ایرکوتسک	
+RU.21	RU	Ivanovo Oblast	ایوانوف	أوبلاست إيفانوفو
+RU.22	RU	Kabardino-Balkariya Republic	کاباردینو-بالکاریا	قبردينو - بلقاريا
+RU.23	RU	Kaliningrad Oblast	کالینینگراد	أوبلاست كالينينغرادسكايا
+RU.24	RU	Kalmykiya Republic	قالموقستان	قلميقيا
+RU.25	RU	Kaluga Oblast	کالوگا	كالوغا أوبلاست
+RU.27	RU	Karachayevo-Cherkesiya Republic	قره‌چای و چرکس	قراتشاي - تشيركيسيا
+RU.28	RU	Republic of Karelia	جمهوری کارلیا	جمهورية كاريليا
+RU.29	RU	Kemerovo Oblast	کوزباس	
+RU.30	RU	Khabarovsk	سرزمین خاباروفسک	خاباروفسك كراي
+RU.31	RU	Khakasiya Republic	خاکاسیا	خقاسيا
+RU.32	RU	Khanty-Mansia	خانتی-مانسی	
+RU.33	RU	Kirov Oblast	کیروف	أوبلاست كيروف
+RU.34	RU	Komi	کومی	جمهورية كومي
+RU.37	RU	Kostroma Oblast	کوستروما	كوستروما أوبلاست
+RU.38	RU	Krasnodar Krai	سرزمین کراسنودار	كراسنودار كراي
+RU.40	RU	Kurgan Oblast	کورگان	أوبلاست كورغان
+RU.41	RU	Kursk Oblast	کورسک	كورسك أوبلاست
+RU.42	RU	Leningradskaya Oblast'	لنینگراد	لينينغراد أوبلاست
+RU.43	RU	Lipetsk Oblast	لیپتسک	ليبيتسك أوبلاست
+RU.44	RU	Magadan Oblast	ماگادان	ماغادان أوبلاست
+RU.45	RU	Mariy-El Republic	ماری ال	ماري إل
+RU.46	RU	Mordoviya Republic	موردوویا	موردوفيا
+RU.47	RU	Moscow Oblast	مسکو	محافظة موسكو
+RU.48	RU	Moscow	مسکو	
+RU.49	RU	Murmansk	مورمانسک	أوبلاست مورمانسك
+RU.50	RU	Nenets	ننتسیا	أوكروغ نينيتس الذاتية
+RU.51	RU	Nizhny Novgorod Oblast	نیژنی نووگورود	نيجني نوفغورود أوبلاست
+RU.52	RU	Novgorod Oblast	نووگورود	أوبلاست نوفغورود
+RU.53	RU	Novosibirsk Oblast	نووسیبیرسک	نوفوسيبيرسك أوبلاست
+RU.54	RU	Omsk Oblast	اومسک	أوبلاست أومسك
+RU.55	RU	Orenburg Oblast	اورنبورگ	
+RU.56	RU	Oryol oblast	اریول	أوريول أوبلاست
+RU.57	RU	Penza Oblast	پنزا	بانزا أوبلاست
+RU.59	RU	Primorskiy (Maritime) Kray	سرزمین پریمورسکی	بريمورسكي كراي
+RU.60	RU	Pskov Oblast	پسکوف	بسكوف أوبلاست
+RU.61	RU	Rostov Oblast	روستوف	روستوف أوبلاست
+RU.62	RU	Ryazan Oblast	ریازان	ريازان أوبلاست
+RU.63	RU	Sakha	ساخا	
+RU.64	RU	Sakhalin Oblast	ساخالین	ساخالين أوبلاست
+RU.65	RU	Samara Oblast	سامارا	سمارا أوبلاست
+RU.66	RU	St. Petersburg	سن‌پترزبورگ	
+RU.67	RU	Saratov Oblast	ساراتوف	ساراتوف أوبلاست
+RU.68	RU	North Ossetia–Alania	اوستیای شمالی-آلانیا	أوسيتيا الشمالية-ألانيا
+RU.69	RU	Smolensk Oblast	اسمولنسک	أوبلاست سمولينسك
+RU.70	RU	Stavropol Kray	سرزمین استاوروپول	كراي ستافروبول
+RU.71	RU	Sverdlovsk Oblast	سوردلوفسک	أوبلاست سفردلوفسك
+RU.72	RU	Tambov Oblast	تامبوف	تامبوف أوبلاست
+RU.73	RU	Tatarstan Republic	جمهوری تاتارستان	
+RU.75	RU	Tomsk Oblast	تومسک	
+RU.76	RU	Tula Oblast	تولا	تولا أوبلاست
+RU.77	RU	Tver Oblast	تور	تفير أوبلاست
+RU.78	RU	Tyumen Oblast	تیومن	تيومين أوبلاست
+RU.79	RU	Tyva Republic	تووا	توفا
+RU.80	RU	Udmurtiya Republic	جمهوری اودمورتیا	
+RU.81	RU	Ulyanovsk Oblast	اولیانوفسک	أوليانوفسك أوبلاست
+RU.83	RU	Vladimir Oblast	ولادیمیر	فلاديمير أوبلاست
+RU.84	RU	Volgograd Oblast	ولگوگراد	فولغوغراد أوبلاست
+RU.85	RU	Vologda Oblast	ولوگدا	فولوغدا أوبلاست
+RU.86	RU	Voronezh Oblast	ورونژ	فورونيج أوبلاست
+RU.87	RU	Yamalo-Nenets	یامالو-ننتس	أوكروغ يامالو-نينيتس الذاتية
+RU.88	RU	Yaroslavl Oblast	یاروسلاول	ياروسلافل أوبلاست
+RU.89	RU	Jewish Autonomous Oblast	خودگردان یهودی	الأوبلاست اليهودية الذاتية
+RU.90	RU	Perm Krai	سرزمین پرم	بيرم كراي
+RU.91	RU	Krasnoyarsk Krai	کرای کراسنویارسک	
+RU.92	RU	Kamchatka	کامچاتکا	
+RU.93	RU	Zabaykalskiy (Transbaikal) Kray	کرای زابایکالسکی (ترنس بایکال)	
+RW.11	RW	Eastern	شرقی	المحافظة الشرقية، رواندا
+RW.12	RW	Kigali	کیگالی	
+RW.13	RW	Northern	شمالی	المقاطعة الشمالية
+RW.14	RW	Western	غربی	المحافظة الغربية
+RW.15	RW	Southern	جنوبی	المحافظة الجنوبية، رواندا
+SA.02	SA	Al Bahah Region	منطقه الباحة	الباحة
+SA.05	SA	Medina Region	منطقه مدینه	منطقة المدينة المنورة
+SA.06	SA	Eastern	شرقی	الشرقية
+SA.08	SA	Al-Qassim Region	منطقه قصیم	القصيم
+SA.10	SA	Riyadh Region	ریاض	منطقة الرياض‎
+SA.11	SA	'Asir Region	عسیر	عسير
+SA.13	SA	Ha'il Region	منطقه حائل	منطقة حائل
+SA.14	SA	Mecca Region	منطقه مکه	مكة المكرّمة
+SA.15	SA	Northern Borders Region	منطقه الحدود الشمالیة	الحدود الشمالية
+SA.16	SA	Najran Region	نجران	نجران
+SA.17	SA	Jazan Region	منطقه جیزان	جازان
+SA.19	SA	Tabuk Region	تبوک	تبوك
+SA.20	SA	Al Jouf	منطقه جوف	الجوف
+SB.03	SB	Malaita	مالایتا	محافظة مالايتا
+SB.06	SB	Guadalcanal	گودال کانال	مقاطعة غوادالكانال
+SB.07	SB	Isabel	ایزابل	مقاطعة إيزابيل
+SB.08	SB	Makira-Ulawa	ماکیرا-اولاوا	
+SB.09	SB	Temotu	تموتو	محافظة تيموتو
+SB.10	SB	Central	مرکزی	المقاطعة الوسطى
+SB.11	SB	Western	غربی	المحافظة الغربية
+SB.12	SB	Choiseul	چویسئول	ضاحية شويزل
+SB.13	SB	Rennell and Bellona	رنال و بلونا	محافظة رينيل و بيلونا
+SB.14	SB	Honiara	هونیارا	
+SC.01	SC	Anse-aux-Pins	آنس و پن	آنسي-أوكس-بينس
+SC.02	SC	Anse Boileau		
+SC.03	SC	Anse Etoile	آنس اتوال	آنسي إيتوال
+SC.05	SC	Anse Royale		
+SC.06	SC	Baie Lazare	بای لازار	باي لازاري
+SC.07	SC	Baie Sainte Anne	بای سنت آن	باي سينت آن
+SC.08	SC	Beau Vallon		
+SC.09	SC	Bel Air	بل ایر	بيل اير
+SC.10	SC	Bel Ombre	بل آمبر	
+SC.11	SC	Cascade	آبشار	كاسكاد
+SC.11876017	SC	Outer Islands		
+SC.12	SC	Glacis	گلاسیس	غلاسيس
+SC.12200079	SC	Ile Perseverance I		
+SC.12200080	SC	Ile Perseverance II		
+SC.14	SC	Grand Anse Praslin		
+SC.17	SC	Mont Buxton	مونت بوکستون	مونت بوكستون
+SC.18	SC	Mont Fleuri	مونت فلوری	مونت فليوري
+SC.19	SC	Plaisance	پلزاس	بلايزانس
+SC.20	SC	Pointe La Rue	پوآنت لاروی	بوينت لا رو
+SC.22	SC	Saint Louis	سنت لوئیس	سانت لويس
+SC.23	SC	Takamaka	تاکاماکا	تاكاماكا، سيشيل
+SC.24	SC	Grand Anse Mahe		
+SC.25	SC	La Digue and Inner Islands	لا دیگو و جزایر پایینی	لا ديغ والجزر الداخلية
+SC.26	SC	La Rivière Anglaise	انگلیش ریور	لا ريفيير أنغليز
+SC.27	SC	Port Glaud	بندر گلود	بورت غلاود
+SC.28	SC	Au Cap	او کپ	أو كاب
+SC.29	SC	Les Mamelles	له مامل	لس ماميلس
+SC.30	SC	Roche Caiman	روشه کایمن	روش كايمان
+SD.29	SD	Khartoum State	خارطوم	الخرطوم
+SD.36	SD	Red Sea	دریای سرخ	البحر الاحمر
+SD.38	SD	Al Jazirah	جزیره	ولاية الجزيرة
+SD.39	SD	Al Qaḑārif	القضارف	القضارف
+SD.41	SD	White Nile	نیل سفید	النيل الأبيض
+SD.42	SD	Blue Nile	نیل آبی	النيل الازرق
+SD.43	SD	Northern	شمالیه	الشمالية
+SD.47	SD	Western Darfur	دارفور غربی	غرب دارفور
+SD.49	SD	Southern Darfur	دارفور جنوبی	جنوب دارفور
+SD.50	SD	Southern Kordofan	کردفان جنوبی	جنوب كردفان
+SD.52	SD	Kassala	کسلا	كسلا
+SD.53	SD	River Nile	رود نیل	ولاية نهر النيل
+SD.55	SD	Northern Darfur	دارفور شمالی	شمال دارفور
+SD.56	SD	North Kordofan	کردفان شمالی	شمال كردفان
+SD.58	SD	Sennar	سنار	سنار
+SD.60	SD	Eastern Darfur	دارفور شرقی	شرق دارفور
+SD.61	SD	Central Darfur	دارفور مرکزی	وسط دارفور
+SD.62	SD	West Kordofan	غرب کردفان	غرب كردفان
+SE.02	SE	Blekinge	بلکینگه	مقاطعة بليكينج
+SE.03	SE	Gävleborg	گولبوری	مقاطعة يافلبورغ
+SE.05	SE	Gotland	گوتلاند	مقاطعة جوتلاندز
+SE.06	SE	Halland	هاللاند	محافظة هاللاند
+SE.07	SE	Jämtland	یمتلاند	محافظة يمتلاند
+SE.08	SE	Jönköping	یونشوپینگ	محافظة يونشوبينغ
+SE.09	SE	Kalmar	کالمار	مقاطعة كالمار
+SE.10	SE	Dalarna	دالارنا	مقاطعة دالرناس
+SE.12	SE	Kronoberg	کرونوبرگ	محافظة كرونوبري
+SE.14	SE	Norrbotten	نوربوتن	محافظة نوربوتن
+SE.15	SE	Örebro	اوربرو	محافظة اوربرو
+SE.16	SE	Östergötland	اوسترگوتلاند	مقاطعة أوسترغوتلاند
+SE.18	SE	Södermanland	سودرمانلاند	محافظة سودرمانلاند
+SE.21	SE	Uppsala	اوپسالا	محافظة اوبسالا
+SE.22	SE	Värmland	ورملاند	محافظة ورملاند
+SE.23	SE	Västerbotten	وستربوتن	محافظة وستربوتن
+SE.24	SE	Västernorrland	وسترنورلاند	مقاطعة فسترنورلاند
+SE.25	SE	Västmanland	وستمانلاند	مقاطعة فستمانلاند
+SE.26	SE	Stockholm	استکهلم	
+SE.27	SE	Skåne	اسکونه	محافظة اسكونه
+SE.28	SE	Västra Götaland	وسترا گوتلاند	محافظة فسترا يوتالاند
+SH.01	SH	Ascension	اسنشن	
+SH.02	SH	St. Helena	سنت هلن	
+SH.03	SH	Tristan da Cunha	تریستان داکونیا	
+SI.01	SI	Municipality of Ajdovščina	شهرداری آیدوفشچینا	بلدية آيدوشتشينا
+SI.02	SI	Municipality of Beltinci		
+SI.03	SI	Municipality of Bled	بلد	
+SI.04	SI	Municipality of Bohinj	شهرداری بوهینج	بلدية بوهيني
+SI.05	SI	Municipality of Borovnica	بوروونیتسا	
+SI.06	SI	Municipality of Bovec		
+SI.07	SI	Municipality of Brda		
+SI.08	SI	Municipality of Brežice		
+SI.09	SI	Municipality of Brezovica		
+SI.11	SI	Urban Municipality of Celje		
+SI.12	SI	Municipality of Cerklje na Gorenjskem	سرکلجه نا گورنسکم	
+SI.13	SI	Municipality of Cerknica		
+SI.14	SI	Municipality of Cerkno	سرکنو	
+SI.15	SI	Municipality of Črenšovci		
+SI.16	SI	Municipality of Črna na Koroškem	شهرداری کرنا نا کوروسکم	بلدية تشرنا نا كوروشكيم
+SI.17	SI	Municipality of Črnomelj	شهرداری کرنومیلج	بلدية كموميليه
+SI.19	SI	Municipality of Divača		
+SI.20	SI	Municipality of Dobrepolje		
+SI.22	SI	Municipality of Dol pri Ljubljani	شهرداری دول پری لوبلیانا	بلدية دول بري ليوبلياني
+SI.24	SI	Municipality of Dornava	شهرداری دورناوا	بلدية دورنافا
+SI.25	SI	Municipality of Dravograd		
+SI.26	SI	Municipality of Duplek		
+SI.27	SI	Municipality of Gorenja Vas–Poljane	شهرداری اوبچینا گورنیا واس-پولیان	بلدية غورينيا فاس بوليان
+SI.28	SI	Municipality of Gorišnica		
+SI.29	SI	Municipality of Gornja Radgona		
+SI.30	SI	Municipality of Gornji Grad		
+SI.31	SI	Municipality of Gornji Petrovci		
+SI.32	SI	Municipality of Grosuplje		
+SI.34	SI	Municipality of Hrastnik	شهرداری هرستنیک	بلدية هراستنيك
+SI.35	SI	Municipality of Hrpelje–Kozina		
+SI.36	SI	Municipality of Idrija	ایدرییا	إيدرييا
+SI.37	SI	Municipality of Ig	شهرداری ایگ	بلدية إيغ
+SI.38	SI	Municipality of Ilirska Bistrica	ایلیرسکا بیتریتسا	إيليرسكا بيتريسا
+SI.39	SI	Municipality of Ivančna Gorica		
+SI.40	SI	Municipality of Izola	ایزولا	إيزولا
+SI.42	SI	Municipality of Juršinci		
+SI.44	SI	Municipality of Kanal ob Soči	شهرداری کانال اب سوچی	
+SI.45	SI	Municipality of Kidričevo		
+SI.46	SI	Municipality of Kobarid	شهرداری کوبارید	بلدية كوباريد
+SI.47	SI	Municipality of Kobilje		
+SI.49	SI	Municipality of Komen		
+SI.50	SI	Urban Municipality of Koper	کپر، اسلوونی	كوبر
+SI.51	SI	Municipality of Kozje		
+SI.52	SI	Urban Municipality of Kranj		
+SI.53	SI	Municipality of Kranjska Gora	کرانجسکا گورا	
+SI.54	SI	Urban Municipality of Krško		
+SI.55	SI	Municipality of Kungota		
+SI.57	SI	Municipality of Laško	شهرداری لاسکو	بلدية لاشكو
+SI.61	SI	Ljubljana	شهرداری‌شهر لیوبلیانا	
+SI.62	SI	Municipality of Ljubno		
+SI.64	SI	Municipality of Logatec	شهرداری لوگاتک	بلدية لوغاتيتس
+SI.66	SI	Municipality of Loški Potok		
+SI.68	SI	Municipality of Lukovica	شهرداری لوکوویچا	بلدية لوكوفيتسا
+SI.71	SI	Municipality of Medvode		
+SI.72	SI	Municipality of Mengeš		
+SI.73	SI	Municipality of Metlika	متلیکا	
+SI.74	SI	Municipality of Mežica		
+SI.76	SI	Municipality of Mislinja	میسلینجا	
+SI.77	SI	Municipality of Moravče		
+SI.78	SI	Municipality of Moravske Toplice	موراوسکه تاپلیتسه	بلدية مورافسك توبليس
+SI.79	SI	Municipality of Mozirje		
+SI.80	SI	Urban Municipality of Murska Sobota		
+SI.81	SI	Municipality of Muta		
+SI.82	SI	Municipality of Naklo		
+SI.83	SI	Municipality of Nazarje		
+SI.84	SI	Urban Municipality of Nova Gorica		
+SI.86	SI	Municipality of Odranci		
+SI.87	SI	Municipality of Ormož		
+SI.88	SI	Municipality of Osilnica		
+SI.89	SI	Municipality of Pesnica	شهرداری پسنیکا	بلدية بيسنيسكا
+SI.91	SI	Municipality of Pivka	شهرداری پیوکا	بلدية بيفكا
+SI.92	SI	Municipality of Podčetrtek		
+SI.94	SI	Municipality of Postojna	پستینا	بوستوجنا
+SI.97	SI	Municipality of Puconci		
+SI.98	SI	Municipality of Rače–Fram		
+SI.99	SI	Municipality of Radeče	شهرداری رادتسه	
+SI.A1	SI	Municipality of Radenci		
+SI.A2	SI	Municipality of Radlje ob Dravi	رادلیه اب درآوی	
+SI.A3	SI	Municipality of Radovljica	رادوولیتسا	بلدية رادوفلييكا
+SI.A6	SI	Municipality of Rogašovci		
+SI.A7	SI	Municipality of Rogaška Slatina		
+SI.A8	SI	Municipality of Rogatec		
+SI.B1	SI	Municipality of Semič		
+SI.B2	SI	Municipality of Šenčur		
+SI.B3	SI	Municipality of Šentilj		
+SI.B4	SI	Municipality of Šentjernej		
+SI.B6	SI	Municipality of Sevnica	شهرداری سوونیسا	بلدية سيفتيتسا
+SI.B7	SI	Municipality of Sežana		
+SI.B8	SI	Municipality of Škocjan		
+SI.B9	SI	Municipality of Škofja Loka	اسکوفیا لوکا	بلدية شكوفيا لوكا
+SI.C1	SI	Municipality of Škofljica		
+SI.C2	SI	Urban Municipality of Slovenj Gradec		
+SI.C4	SI	Municipality of Slovenske Konjice	سلونسکه کنییتسه	سلوفنيسكه كونجيتسه
+SI.C5	SI	Municipality of Šmarje pri Jelšah		
+SI.C6	SI	Municipality of Šmartno ob Paki		
+SI.C7	SI	Municipality of Šoštanj		
+SI.C8	SI	Municipality of Starše		
+SI.C9	SI	Municipality of Štore		
+SI.D1	SI	Municipality of Sveti Jurij ob Ščavnici		
+SI.D2	SI	Municipality of Tolmin		
+SI.D3	SI	Municipality of Trbovlje		
+SI.D4	SI	Municipality of Trebnje	شهرداری تربنجه	بلدية تريبنيه
+SI.D5	SI	Municipality of Tržič		
+SI.D6	SI	Municipality of Turnišče		
+SI.D7	SI	Urban Municipality of Velenje		
+SI.D8	SI	Municipality of Velike Lašče		
+SI.E1	SI	Municipality of Vipava		
+SI.E2	SI	Municipality of Vitanje		
+SI.E3	SI	Municipality of Vodice		
+SI.E5	SI	Municipality of Vrhnika		
+SI.E6	SI	Municipality of Vuzenica		
+SI.E7	SI	Municipality of Zagorje ob Savi	شهرداری زاگورجه اب ساوی	
+SI.E9	SI	Municipality of Zavrč		
+SI.F1	SI	Municipality of Železniki	ژلزنیکی	جيليزنيكي
+SI.F2	SI	Municipality of Žiri		
+SI.F3	SI	Municipality of Zreče	شهرداری زرتسه	زريس
+SI.F4	SI	Municipality of Benedikt		
+SI.F5	SI	Municipality of Bistrica ob Sotli		
+SI.F6	SI	Municipality of Bloke		
+SI.F7	SI	Municipality of Braslovče		
+SI.F8	SI	Municipality of Cankova		
+SI.F9	SI	Municipality of Cerkvenjak		
+SI.G1	SI	Municipality of Destrnik	دسترنیک	بلدية ديسترنيك
+SI.G2	SI	Municipality of Dobje		
+SI.G3	SI	Municipality of Dobrna	دوبرنا	
+SI.G4	SI	Municipality of Dobrova–Polhov Gradec		
+SI.G5	SI	Municipality of Dobrovnik		
+SI.G6	SI	Municipality of Dolenjske Toplice	دولنجسکه توپلیچه	بلدية دولينيسكي توبليس
+SI.G7	SI	Municipality of Domžale		
+SI.G8	SI	Municipality of Grad	شهرداری گراد	بلدية غراد
+SI.G9	SI	Municipality of Hajdina	شهرداری هاجدینا	بلدية هايدينا
+SI.H1	SI	Municipality of Hoče–Slivnica		
+SI.H2	SI	Municipality of Hodoš		
+SI.H3	SI	Municipality of Horjul		
+SI.H4	SI	Municipality of Jesenice		
+SI.H5	SI	Municipality of Jezersko		
+SI.H6	SI	Municipality of Kamnik		
+SI.H7	SI	Municipality of Kočevje		
+SI.H8	SI	Municipality of Komenda	شهرداری کامندا	بلدية كوميندا
+SI.H9	SI	Municipality of Kostel		
+SI.I1	SI	Municipality of Križevci		
+SI.I2	SI	Municipality of Kuzma		
+SI.I3	SI	Municipality of Lenart		
+SI.I4	SI	Municipality of Lendava	لنداوا	ليندافا
+SI.I5	SI	Municipality of Litija		
+SI.I6	SI	Municipality of Ljutomer	لیوتومر	
+SI.I7	SI	Municipality of Loška Dolina	شهرداری لوچکا دولینا	بلدية لوتسكا دولينا
+SI.I8	SI	Municipality of Lovrenc na Pohorju		
+SI.I9	SI	Municipality of Luče		
+SI.J1	SI	Municipality of Majšperk		
+SI.J2	SI	Urban Municipality of Maribor	شهرداری‌شهر ماریبور	بلدية ماريبور ستي
+SI.J3	SI	Municipality of Markovci		
+SI.J4	SI	Municipality of Miklavž na Dravskem Polju		
+SI.J5	SI	Municipality of Miren–Kostanjevica		
+SI.J6	SI	Municipality of Mirna Peč	شهرداری میرنا پک	بلدية ميرنا بيتش
+SI.J7	SI	Urban Municipality of Novo Mesto		
+SI.J8	SI	Municipality of Oplotnica	شهرداری اوپلوتنیکا	بلدية أوبلوتنيكا
+SI.J9	SI	Municipality of Piran	پیران-پیرانو	
+SI.K1	SI	Municipality of Podlehnik		
+SI.K2	SI	Municipality of Podvelka	پودولکا	
+SI.K3	SI	Municipality of Polzela		
+SI.K4	SI	Municipality of Prebold	پریبولد	بلدية بريبولد
+SI.K5	SI	Municipality of Preddvor		
+SI.K6	SI	Municipality of Prevalje	پروالیه	
+SI.K7	SI	Urban Municipality of Ptuj	پتوی	بيتوج
+SI.K8	SI	Municipality of Ravne na Koroškem		
+SI.K9	SI	Municipality of Razkrižje		
+SI.L1	SI	Municipality of Ribnica		
+SI.L2	SI	Municipality of Ribnica na Pohorju		
+SI.L3	SI	Municipality of Ruše	شهرداری روسه	بلدية روشه
+SI.L4	SI	Municipality of Šalovci		
+SI.L5	SI	Municipality of Selnica ob Dravi		
+SI.L6	SI	Municipality of Šempeter–Vrtojba		
+SI.L7	SI	Municipality of Šentjur	سنتیور	بلدية شينتيور
+SI.L8	SI	Municipality of Slovenska Bistrica	سلونسکا بیستریتسا	سلوفينيسكا بيستريسا
+SI.L9	SI	Municipality of Šmartno pri Litiji		
+SI.M1	SI	Municipality of Sodražica		
+SI.M2	SI	Municipality of Solčava	شهرداری سولچاوا	
+SI.M3	SI	Municipality of Sveta Ana	شهرداری سوتا آنا	بلدية سفيتا آنا
+SI.M4	SI	Municipality of Sveti Andraž v Slovenskih Goricah		
+SI.M5	SI	Municipality of Tabor		
+SI.M6	SI	Municipality of Tišina		
+SI.M7	SI	Municipality of Trnovska Vas		
+SI.M8	SI	Municipality of Trzin		
+SI.M9	SI	Municipality of Velika Polana		
+SI.N1	SI	Municipality of Veržej		
+SI.N2	SI	Municipality of Videm		
+SI.N3	SI	Municipality of Vojnik		
+SI.N4	SI	Municipality of Vransko		
+SI.N5	SI	Municipality of Žalec		
+SI.N6	SI	Municipality of Žetale		
+SI.N7	SI	Municipality of Žirovnica		
+SI.N8	SI	Municipality of Žužemberk		
+SI.N9	SI	Municipality of Apače		
+SI.O1	SI	Municipality of Cirkulane		
+SI.O2	SI	Gorje	شهرداری گورجه	
+SI.O3	SI	Municipality of Kostanjevica na Krki		
+SI.O4	SI	Municipality of Log–Dragomer	لوگ-دراگومر	
+SI.O5	SI	Municipality of Makole		
+SI.O6	SI	Municipality of Mirna		
+SI.O7	SI	Municipality of Mokronog–Trebelno	شهرداری موکرونوگ-تریبلنو	
+SI.O8	SI	Municipality of Poljčane		
+SI.O9	SI	Municipality of Rečica ob Savinji		
+SI.P1	SI	Municipality of Renče–Vogrsko	رنسه-وقرسکو	
+SI.P2	SI	Municipality of Šentrupert	سنتروپرت	
+SI.P3	SI	Municipality of Šmarješke Toplice		
+SI.P4	SI	Municipality of Središče ob Dravi		
+SI.P5	SI	Municipality of Straža		
+SI.P6	SI	Municipality of Sveta Trojica v Slovenskih Goricah		
+SI.P7	SI	Municipality of Sveti Jurij v Slovenskih Goricah		
+SI.P8	SI	Municipality of Sveti Tomaž		
+SI.P9	SI	Municipality of Ankaran	شهرداری آنکاران	
+SJ.21	SJ	Svalbard	سوالبارد	سفالبارد
+SJ.22	SJ	Jan Mayen		
+SK.01	SK	Banská Bystrica Region	منطقه بانسکا بیستریتسا	إقليم بانسكا بيستريتسا
+SK.02	SK	Bratislava Region	منطقه براتیسلاوا	إقليم براتيسلافا
+SK.03	SK	Košice Region	منطقه کوشیتسه	إقليم كوشيتسه
+SK.04	SK	Nitra Region	منطقه نیترا	إقليم نيترا
+SK.05	SK	Prešov Region	منطقه پرشوف	إقليم بريشوف
+SK.06	SK	Trenčín Region	منطقه ترنچین	
+SK.07	SK	Trnava Region	منطقه ترناوا	إقليم ترنافا
+SK.08	SK	Žilina Region	منطقه ژیلینا	إقليم جيلينا
+SL.01	SL	Eastern	شرقی، سیرالئون	المحافظة الشرقية
+SL.02	SL	Northern	شمالی، سیرالئون	المحافظة الشمالية
+SL.03	SL	Southern	جنوبی، سیرالئون	المحافظة الجنوبية
+SL.04	SL	Western Area	ناحیه غربی	المقاطعة الغربية
+SL.05	SL	North West	شمال-غربی	
+SM.01	SM	Acquaviva	آکووا ویوا	أكوافيفا
+SM.02	SM	Chiesanuova	کیسانوووا	تشيسانوفا
+SM.03	SM	Domagnano	دوماگنانو	
+SM.04	SM	Faetano	فااتانو	فيتانو
+SM.05	SM	Fiorentino	فیورنتینو	فيورنتينو
+SM.06	SM	Borgo Maggiore	بورگو ماجیوره	بورغو ماجيوري
+SM.07	SM	San Marino	سان مارینو	
+SM.08	SM	Montegiardino	مونته‌جیاردینو	مونتيجاردينو
+SM.09	SM	Serravalle	سراوالله	
+SN.01	SN	Dakar	ناحیه داکار	داكار
+SN.03	SN	Diourbel Region	ناحیه دیوربل	إقليم ديوربيل
+SN.05	SN	Tambacounda	تامباوندا	إقليم تامباكوندا
+SN.07	SN	Thies	تیس	
+SN.09	SN	Fatick	فتیک	إقليم فاتيك
+SN.10	SN	Kaolack	ناحیه کائولاک	كاولاك
+SN.11	SN	Kolda	ناحیه کولدا	كولدا
+SN.12	SN	Ziguinchor	ناحیه زیگینچور	إقليم زيغنشور
+SN.13	SN	Louga	ناحیه لوگا	إقليم لوغا
+SN.14	SN	Saint-Louis	ناحیه سن لوئیس	إقليم سانت لويس
+SN.15	SN	Matam	ناحیه متام	ماتام
+SN.16	SN	Kaffrine	ناحیه کافرین	اقليم كفرين
+SN.17	SN	Kedougou	کدوگو	
+SN.18	SN	Sédhiou	سدیو	سيدهيو
+SO.01	SO	Bakool	بکول	
+SO.02	SO	Banaadir	بنادر	بنادر‎
+SO.03	SO	Bari	باری	باري‎
+SO.04	SO	Bay	بی	باي
+SO.05	SO	Galguduud	گالگودود	جلجدود‎
+SO.06	SO	Gedo	گدو	جوبا الوسطى‎
+SO.07	SO	Hiiraan	هیران	حيران‎
+SO.08	SO	Middle Juba	جوبا میانی	
+SO.09	SO	Lower Juba	جوبا پایین	
+SO.10	SO	Mudug	مودوغ	مدق
+SO.12	SO	Sanaag	سناغ	سناج
+SO.13	SO	Middle Shabele	شابله میانی	
+SO.14	SO	Lower Shabeelle	شابله پایین	شبيلي السفلى
+SO.18	SO	Nugaal	نوگال	نوغال
+SO.19	SO	Togdheer	تقدهیر	تُوجدَير‎
+SO.20	SO	Woqooyi Galbeed	وقویی گالبید	وقويي جالبيد‎
+SO.21	SO	Awdal	اودال	
+SO.22	SO	Sool	سول	سول‎
+SR.10	SR	Brokopondo District	ناحیه بروکوپوندو	ضاحية بروكوبوندو
+SR.11	SR	Commewijne District	ناحیه کوموینه	ضاحية كوميويجني
+SR.12	SR	Coronie District	ناحیه کورونی	ضاحية كوروني
+SR.13	SR	Marowijne District	ناحیه مارووینه	ضاحية مارويجيني
+SR.14	SR	Nickerie District	ناحیه نیکری	ضاحية نيكيري
+SR.15	SR	Para District	ناحیه پارا	ضاحية بارا
+SR.16	SR	Paramaribo District	پاراماریبو	ضاحية باراماريبو
+SR.17	SR	Saramacca District	ناحیه ساراماکا	ضاحية ساراماكا
+SR.18	SR	Sipaliwini District	ناحیه سیپالیوینی	ضاحية سيباليويني
+SR.19	SR	Wanica District	ناحیه وانیکا	ضاحية وانيكا
+SS.01	SS	Central Equatoria	استوائیه وسطی	وسط الاستوائية
+SS.02	SS	Eastern Equatoria	استوائیه شرقی	شرق الاستوائية
+SS.03	SS	Jonglei	جونقلی	
+SS.04	SS	Lakes	دریاچه ها	البحيرات
+SS.05	SS	Northern Bahr al Ghazal	بحر الغزال شمالی	شمال بحر الغزال
+SS.06	SS	Unity	اتحاد	الوحدة
+SS.07	SS	Upper Nile	نیل بالا	أعالي النيل
+SS.08	SS	Warrap	واراب	
+SS.09	SS	Western Bahr al Ghazal	بحر الغزال غربی	غرب بحر الغزال
+SS.10	SS	Western Equatoria	استوایی غربی	غرب الاستوائية
+ST.01	ST	Príncipe	پرینسیپه	
+ST.02	ST	São Tomé Island	جزیرهٔ سائوتومه	
+SV.01	SV	Ahuachapan	آهواچاپان	
+SV.02	SV	Cabanas	کابانیاس	
+SV.03	SV	Chalatenango Department	چالاتنانگو	
+SV.04	SV	Cuscatlan	کوسکاتلان	
+SV.05	SV	La Libertad Department	ناحیه لا لیبرتاد	إدارة لا ليبرتاد
+SV.06	SV	La Paz Department	ناحیه لاپاز	إدارة لاباز
+SV.07	SV	La Union	لااتحاد	
+SV.08	SV	Morazan	موراسان	
+SV.09	SV	San Miguel Department	ناحیه سان میگوئل	إدارة سان ميغيل
+SV.10	SV	San Salvador Department	سن سالوادور	إدارة سان سلفادور
+SV.11	SV	Santa Ana Department	ناحیه سانتا آنا	إدارة سانتا آنا
+SV.12	SV	San Vicente Department	ناحیه سان ویسنته	إدارة سان فيسينتي
+SV.13	SV	Sonsonate Department	سونسوناتی	إدارة سونسونات
+SV.14	SV	Usulutan	اوسولوتان	
+SY.01	SY	Al-Hasakah Governorate	حسکه	محافظة الحسكة
+SY.02	SY	Latakia Governorate	لاذقیه	محافظة اللاذقية
+SY.03	SY	Quneitra Governorate	قنیطره	القنيطرة
+SY.04	SY	Raqqa Governorate	رقه	محافظة الرقة
+SY.05	SY	Suwayda Governorate	سویدا	محافظة السويداء
+SY.06	SY	Daraa Governorate	درعا	محافظة درعا
+SY.07	SY	Deir ez-Zor Governorate	دیرالزور	محافظة دير الزور
+SY.08	SY	Rif-dimashq Governorate	ریف دمشق	محافظة ريف دمشق
+SY.09	SY	Aleppo Governorate	حلب	حلب
+SY.10	SY	Hama Governorate	حمات	محافظة حماة
+SY.11	SY	Homs Governorate	حمص	محافظة حمص
+SY.12	SY	Idlib Governorate	ادلب	محافظة ادلب
+SY.13	SY	Damascus Governorate	دمشق	محافظة دمشق
+SY.14	SY	Tartus Governorate	طرطوس	محافظة طرطوس
+SZ.01	SZ	Hhohho Region	ناحیه هووهو	إقليم هوهو
+SZ.02	SZ	Lubombo Region	ناحیه لوبومبو	مقاطعة لوبومبو
+SZ.03	SZ	Manzini Region	منطقه مانزینی	مقاطعة منزيني
+SZ.04	SZ	Shiselweni	شیسلوینی	
+TD.01	TD	Batha Region	بطحه	إقليم البطحة
+TD.02	TD	Wadi Fira Region	وادی فیرا	إقليم وادي فيرا
+TD.05	TD	Guéra Region	قیرا	إقليم قيرا
+TD.06	TD	Kanem Region	کانم	منطقة كانم
+TD.07	TD	Lac Region	بحیره	إقليم البحيرة
+TD.08	TD	Logone Occidental Region	لوگون غربی	إقليم لوقون الغربي
+TD.09	TD	Logone Oriental Region	لوگون شرقی	إقليم لوقون الشرقي
+TD.12	TD	Ouadaï Region	ودای	إقليم واداي
+TD.13	TD	Salamat Region	سلامات	إقليم سلامات
+TD.14	TD	Tandjilé Region	تاجیلی	إقليم تانجيلي
+TD.15	TD	Chari-Baguirmi Region	شاری باقرمی	شاري باقرمي
+TD.16	TD	Mayo-Kebbi Est Region	مایو کیبی شرقی	إقليم مايو كيبي الشرقي
+TD.17	TD	Moyen-Chari Region	میانی شاری	إقليم شاري الأوسط
+TD.18	TD	Hadjer-Lamis Region	حجر لمیس	حجر لميس
+TD.19	TD	Mandoul Region	ناحیه ماندول	ماندول
+TD.20	TD	Mayo-Kebbi Ouest Region	ناحیه مایو-کبی اوست	إقليم مايو كيبي الغربي
+TD.21	TD	N’Djaména Region	ن'جامنا	انجمينا
+TD.22	TD	Barh el Gazel Region	بارح الغزال	بحر الغزال
+TD.23	TD	Borkou Region	بورکو	إقليم بوركو
+TD.25	TD	Sila Region	ناحیه سیلا	سيلا
+TD.26	TD	Tibesti Region	تیبستی	إقليم تبستي
+TD.27	TD	Ennedi-Est Region	اندی شرقی	إنيدي الشرقي
+TD.28	TD	Ennedi-Ouest Region	اندی غربی	إنيدي الغربي
+TF.01	TF	Saint-Paul-et-Amsterdam		
+TF.02	TF	Crozet		
+TF.03	TF	Kerguelen		
+TF.04	TF	Terre-Adelie		
+TF.05	TF	Iles Eparses		
+TG.22	TG	Centrale	منطقه مرکزی، توگو	الإقليم الأوسط
+TG.23	TG	Kara	منطقه کارا	إقليم كارا
+TG.24	TG	Maritime	منطقه ماریتیم	إقليم البحرية
+TG.25	TG	Plateaux	ناحیه پلاتیوکس	إقليم السهول الواسعة
+TG.26	TG	Savanes	ناحیه ساوانس	إقليم السهول العشبية
+TH.01	TH	Mae Hong Son	مای هونگ سون	محافظة ماي هونغ سون
+TH.02	TH	Chiang Mai	چیانگ‌مای	محافظة تشيانغ مي
+TH.03	TH	Chiang Rai	چیانگ ری	تشيانغ ري
+TH.04	TH	Nan	نان	
+TH.05	TH	Lamphun	لامفون	محافظة لامفون
+TH.06	TH	Lampang	لامپانگ	لامبانغ
+TH.07	TH	Phrae	فرای	محافظة فراي
+TH.08	TH	Tak	تاک	محافظة تاك
+TH.09	TH	Sukhothai	سوکوتای	محافظة سوكوتاي
+TH.10	TH	Uttaradit	اوتارادیت	محافظة أوتاراديت
+TH.11	TH	Kamphaeng Phet	کامفائنگ فت	كامفاينغ فيت
+TH.12	TH	Phitsanulok	فیتسانولوک	محافظة فيتسانولوك
+TH.13	TH	Phichit	فیچیت	محافظة فيتشيت
+TH.14	TH	Phetchabun	پتچابون	محافظة فيتشابون
+TH.15	TH	Uthai Thani	اوتای تانی	
+TH.16	TH	Nakhon Sawan	ناخون ساوان	محافظة ناخون ساوان
+TH.17	TH	Nong Khai	نونگ خای	محافظة نونغ خاي
+TH.18	TH	Loei	لوئی	محافظة لويي
+TH.20	TH	Sakon Nakhon	ساکون ناخون	محافظة ساكون ناخون
+TH.22	TH	Khon Kaen	خون کاین	محافظة خون كاين
+TH.23	TH	Kalasin	کالاسین	محافظة كالاسين
+TH.24	TH	Maha Sarakham	ماها ساراخام	محافظة ماها ساراخام
+TH.25	TH	Roi Et	روی ات	محافظة روي إت
+TH.26	TH	Chaiyaphum	چاافوم	محافظة تشايافوم
+TH.27	TH	Nakhon Ratchasima	ناخون راتچاسیما	محافظة ناخون راتشاسيما
+TH.28	TH	Buriram	بوری رام	محافظة بوريرام
+TH.29	TH	Surin	سورین	محافظة سورين
+TH.30	TH	Si Sa Ket	سی سا کت	محافظة سي سا كت
+TH.31	TH	Narathiwat	ناراتیوات	محافظة ناراتيوات
+TH.32	TH	Chai Nat	چاینات	محافظة تشاينات
+TH.33	TH	Sing Buri	سینگ بوری	محافظة سنغ بوري
+TH.34	TH	Lopburi	لوپبوری	محافظة لوبوري
+TH.35	TH	Ang Thong	آنگ تونگ	
+TH.36	TH	Phra Nakhon Si Ayutthaya	آیوتتایا	محافظة فرا ناخون سي أيوتثايا
+TH.37	TH	Saraburi	سارابوری	محافظة سارابوري
+TH.38	TH	Nonthaburi	ننتابوری	
+TH.39	TH	Pathum Thani	پاتوم تانی	محافظة باثوم ثاني
+TH.40	TH	Bangkok	بانکوک	
+TH.41	TH	Phayao	فایائو	محافظة فاياو
+TH.42	TH	Samut Prakan	ساموت پراکان	محافظة ساموت براكان
+TH.43	TH	Nakhon Nayok	ناخون نایوک	محافظة ناخون نايوك
+TH.44	TH	Chachoengsao	چاچوئنگسائو	محافظة شاشوينجساو
+TH.46	TH	Chon Buri	چونبوری	محافظة تشونبوري
+TH.47	TH	Rayong	رایونگ	محافظة رايونغ
+TH.48	TH	Chanthaburi	چانتابوری	محافظة تشانثابوري
+TH.49	TH	Trat	تراپ	
+TH.50	TH	Kanchanaburi	کانتچانابوری	محافظة كانتشانابوري
+TH.51	TH	Suphan Buri	سوپان بوری	محافظة سوفانبوري
+TH.52	TH	Ratchaburi	راتچابوری	محافظة راتشابوري
+TH.53	TH	Nakhon Pathom	ناخون پاتوم	محافظة ناخون باتوم
+TH.54	TH	Samut Songkhram	ساموت سونگخرام	محافظة ساموت سونغخرام
+TH.55	TH	Samut Sakhon	ساموت ساکون	محافظة ساموت ساخون
+TH.56	TH	Phetchaburi	پتچابوری	محافظة براتشينبوري
+TH.57	TH	Prachuap Khiri Khan	پراچواپ خیری خان	محافظة براتشواب خيري خان
+TH.58	TH	Chumphon	چومپون	محافظة تشومفون
+TH.59	TH	Ranong province	رانونگ	محافظة رانونغ
+TH.60	TH	Surat Thani	سورات تانی	محافظة سورات ثاني
+TH.61	TH	Phang Nga	پهانگ نگا	محافظة فانغ نغا
+TH.62	TH	Phuket	پوکت	محافظة بوكيت
+TH.63	TH	Krabi	کرابی	محافظة كرابي
+TH.64	TH	Nakhon Si Thammarat	ناخون سی تاممارات	محافظة ناخون سي تاممارات
+TH.65	TH	Trang	ترنگ	
+TH.66	TH	Phatthalung	فاتالونگ	محافظة فاتالونغ
+TH.67	TH	Satun	ساتون	محافظة ساتون
+TH.68	TH	Songkhla	سونگخلا	محافظة سونغكلا
+TH.69	TH	Pattani	پاتانی	باتاني
+TH.70	TH	Yala	یالا	محافظة يالا
+TH.72	TH	Yasothon	یاسوتون	محافظة ياسوثون
+TH.73	TH	Nakhon Phanom	ناخون فانوم	محافظة ناخون فانوم
+TH.74	TH	Prachin Buri	پراچینبوری	محافظة براشينبوري
+TH.75	TH	Ubon Ratchathani	اوبون راتچاتانی	محافظة أوبون راتشاثاني
+TH.76	TH	Udon Thani	اودون تانی	محافظة ودون تاني
+TH.77	TH	Amnat Charoen	امنات چاروین	محافظة أمنات تشاروين
+TH.78	TH	Mukdahan	موکداهان	محافظة موكداهان
+TH.79	TH	Nong Bua Lamphu	نونگ بوا لامفو	محافظة نونغ بوا لامفو
+TH.80	TH	Sa Kaeo	سا کایو	محافظة سا كايو
+TH.81	TH	Bueng Kan	بوئنگ کان	بوينغ كان
+TJ.01	TJ	Gorno-Badakhshan	بدخشان کوهستانی	
+TJ.02	TJ	Khatlon	ولایت ختلان	ولاية خاتلون
+TJ.03	TJ	Sughd	سغد	
+TJ.04	TJ	Dushanbe	دوشنبه	
+TJ.RR	TJ	Region of Republican Subordination	ناحیه های تابع جمهوری	
+TK.A	TK	Atafu		
+TK.F	TK	Fakaofo	فاکائوفو	
+TK.N	TK	Nukunonu	نوکونونو	نوكونونو
+TL.AL	TL	Aileu	آئیلئو	بلدية ايلو
+TL.AN	TL	Ainaro	اینارو	بلدية إينارو
+TL.BA	TL	Baucau	شهرداری باوکو	بلدية بوكاو
+TL.BO	TL	Bobonaro	شهرداری بوبونارو	بلدية بوبونارو
+TL.CO	TL	Cova Lima	کووا لیما	
+TL.DI	TL	Dili Municipality	شهرداری دیلی	بلدية ديلي
+TL.ER	TL	Ermera	شهرداری ارمرا	مقاطعة إرميرا
+TL.LA	TL	Lautém	شهرداری لاوتم	بلدية لوتيم
+TL.LI	TL	Liquiçá	شهرداری لیکیچا	مقاطعة ليكويتشيا
+TL.MF	TL	Manufahi	شهرداری منوفهی	بلدية مانوفاهي
+TL.MT	TL	Manatuto	شهرداری ماناتوتو	مقاطعة ماناتوتو
+TL.OE	TL	Oecusse	اوکوسه	
+TL.VI	TL	Viqueque	شهرداری ویکیک	بلدية فيكيك
+TM.01	TM	Ahal	آخال	
+TM.02	TM	Balkan	بلخان	بلقان
+TM.03	TM	Dasoguz	داسوگوز	
+TM.04	TM	Lebap	لب آب	
+TM.05	TM	Mary	مرو	
+TM.S	TM	Ashgabat	عشق‌آباد	
+TN.02	TN	Kasserine Governorate	قصرین	القصرين
+TN.03	TN	Kairouan	قیروان	القيروان
+TN.06	TN	Jendouba Governorate	جندوبه	جندوبة
+TN.14	TN	Kef Governorate	کاف	الكاف
+TN.15	TN	Mahdia Governorate	مهدیه	المهدية
+TN.16	TN	Monastir Governorate	منستیر	المنستير
+TN.17	TN	Béja Governorate	استانداری باجة	باجة
+TN.18	TN	Bizerte Governorate	بنزرت	بنزرت
+TN.19	TN	Nabeul Governorate	نابل	نابل
+TN.22	TN	Siliana Governorate	سلیانه	سليانة
+TN.23	TN	Sousse Governorate	سوسه	سوسة
+TN.27	TN	Ben Arous Governorate	بن عروس	ولاية بن عروس
+TN.28	TN	Medenine Governorate	مدنین	مدنين
+TN.29	TN	Gabès Governorate	قابس	ولاية قابس
+TN.30	TN	Gafsa	قفصه	ولاية قفصة
+TN.31	TN	Kebili Governorate	قبلی	قبلي
+TN.32	TN	Sfax Governorate	صفاقس	صفاقس
+TN.33	TN	Sidi Bouzid Governorate	سیدی بوزید	سيدي بوزيد
+TN.34	TN	Tataouine	تطاوین	تطاوين
+TN.35	TN	Tozeur Governorate	توزر	توزر
+TN.36	TN	Tunis Governorate	تونس	ولاية تونس
+TN.37	TN	Zaghouan Governorate	زغوان	زغوان
+TN.38	TN	Ariana Governorate	اریانه	أريانة
+TN.39	TN	Manouba	منوبه	منوبة
+TO.01	TO	Haapai	هاآپای	
+TO.02	TO	Tongatapu	تونگاتاپو	
+TO.03	TO	Vavau	واوائو	
+TO.EU	TO	ʻEua	اوعا	
+TO.NI	TO	Niuas	جزایر نیوآ	نيواس
+TR.02	TR	Adıyaman	آدیامان	أديامان
+TR.03	TR	Afyonkarahisar	افیون قره‌حصار	أفيون قره حصار
+TR.04	TR	Ağrı	آغری	أغري
+TR.05	TR	Amasya	آماسیه	محافظة أماسية
+TR.07	TR	Antalya	آنتالیا	أنطاليا
+TR.08	TR	Artvin	آرتوین	أرتوين
+TR.09	TR	Aydın	آیدین	أيدين
+TR.10	TR	Balıkesir	بالیکسیر	بالق أسير
+TR.11	TR	Bilecik	بیله‌جک	بيله جك
+TR.12	TR	Bingöl	بینگول	بينكل
+TR.13	TR	Bitlis	بتلیس	بدليس
+TR.14	TR	Bolu	بولی	محافظة بولو
+TR.15	TR	Burdur	بوردور	بوردور
+TR.16	TR	Bursa	بورسا	بورصة
+TR.17	TR	Canakkale	چاناق‌قلعه	محافظة جنق قلعة
+TR.19	TR	Çorum	چوروم	جوروم
+TR.20	TR	Denizli	دنیزلی	دنيزلي
+TR.21	TR	Diyarbakır	دیاربکر	دياربكر
+TR.22	TR	Edirne	ادرنه	ادرنة
+TR.23	TR	Elazığ	الازیغ	معمورة العزيز
+TR.24	TR	Erzincan	ارزنجان	أرزنجان
+TR.25	TR	Erzurum	ارزروم	أرضروم
+TR.26	TR	Eskişehir	اسکی‌شهر	إسكي شهر
+TR.28	TR	Giresun	گره‌سون	غيرسون
+TR.31	TR	Hatay	ختای	خطاي
+TR.32	TR	Mersin	مرسین	مرسين
+TR.33	TR	Isparta	اسپارتا	إسبرطة
+TR.34	TR	Istanbul	استانبول	اسطنبول
+TR.35	TR	İzmir	ازمیر	إزمير
+TR.37	TR	Kastamonu	قسطمونی	قسطموني
+TR.38	TR	Kayseri	قیصریه	قيصرية
+TR.39	TR	Kırklareli	قرقلرایلی	قرقلر ايلي
+TR.40	TR	Kırşehir	قرشهر	قرشهر
+TR.41	TR	Kocaeli	قوجاایلی	قوجه إيلي
+TR.43	TR	Kütahya	کوتاهیه	كوتاهية
+TR.44	TR	Malatya	ملطیه	ملطية
+TR.45	TR	Manisa	مانیسا	مانيسا
+TR.46	TR	Kahramanmaraş	قهرمان مرعش	قهرمان مرعش
+TR.48	TR	Muğla	موغله	موغلا
+TR.49	TR	Muş	موش	موش
+TR.50	TR	Nevşehir	نوشهر	نوشهر
+TR.52	TR	Ordu	اردو	أردو
+TR.53	TR	Rize	ریزه	ريزه
+TR.54	TR	Sakarya	سقاریه	صقاريا
+TR.55	TR	Samsun	سامسون	سَمُسون
+TR.57	TR	Sinop	سینوپ	محافظة سينوب
+TR.58	TR	Sivas	سیواس	سيواس
+TR.59	TR	Tekirdağ	تکیرداغ	تيكيرداغ
+TR.60	TR	Tokat	توقات	توقات
+TR.61	TR	Trabzon	ترابزون	طرابزون
+TR.62	TR	Tunceli	تونج‌ایلی	تونجيلي
+TR.63	TR	Şanlıurfa	شانلی‌اورفه	محافظة أورفة
+TR.64	TR	Uşak	عشاق	عشاق
+TR.65	TR	Van	وان	وان
+TR.66	TR	Yozgat	یوزگات	يوزغات
+TR.68	TR	Ankara	آنکارا	أنقرة
+TR.69	TR	Gümüşhane	گوموش‌خانه	كوموش خانة
+TR.70	TR	Hakkâri	حکاری	ولاية حكاري
+TR.71	TR	Konya	قونیه	قونية
+TR.72	TR	Mardin	ماردین	ماردين
+TR.73	TR	Niğde	نیغده	نيدا
+TR.74	TR	Siirt	سعرد	سعرد
+TR.75	TR	Aksaray	آق‌سرای	آق سراي
+TR.76	TR	Batman	باتمان	بطمان
+TR.77	TR	Bayburt	بایبورت	بايبرد
+TR.78	TR	Karaman	قرامان	قرمان
+TR.79	TR	Kırıkkale	قیریق‌قلعه	قيريقكالي
+TR.80	TR	Şırnak	شرناق	شرناق
+TR.81	TR	Adana	آدانا	أضنة
+TR.82	TR	Çankırı	چانقری	جانقري
+TR.83	TR	Gaziantep	غازی‌عینتاب	محافظة عنتاب
+TR.84	TR	Kars	قارص	محافظة قارص
+TR.85	TR	Zonguldak	زونگولداغ	زونغولداق
+TR.86	TR	Ardahan	اردهان	محافظة أردهان
+TR.87	TR	Bartın	بارتین	بَرتين
+TR.88	TR	Iğdır	ایغدیر	إغدير
+TR.89	TR	Karabük	قره‌بوک	قره بوك
+TR.90	TR	Kilis	کیلیس	كلس
+TR.91	TR	Osmaniye	عثمانیه	عثمانية
+TR.92	TR	Yalova	یالوا	يالوفا
+TR.93	TR	Duzce		
+TT.01	TT	Borough of Arima	آریما	آريما
+TT.03	TT	Mayaro	مایارو	
+TT.05	TT	Port of Spain	پورت آف اسپین	
+TT.10	TT	San Fernando	سن فرناندو	
+TT.11	TT	Tobago	توباگو	
+TT.CHA	TT	Chaguanas	چاگوانس	
+TT.CTT	TT	Couva-Tabaquite-Talparo	کووا-تاپاکیته-تالپبارو	شركة كوفا تاباكويت تالبارو الإقليمية
+TT.DMN	TT	Diego Martin Regional Corporation	دیگو مارتین	شركة دييجو مارتن الإقليمية
+TT.PED	TT	Penal/Debe	پنال/دبه	
+TT.PRT	TT	Princes Town	پرنسس تاون	شركة برنس تاون الإقليمية
+TT.PTF	TT	Point Fortin	نقطه فورتن	
+TT.SGE	TT	Sangre Grande Regional Corporation	سانگره گرانده	شركة سانجر غراند الإقليمية
+TT.SIP	TT	Siparia Regional Corporation	سیپاریا	شركة سيباريا الإقليمية
+TT.SJL	TT	San Juan/Laventille	سن خوان/لاونتیل	
+TT.TUP	TT	Tunapuna/Piarco	توناپونا/پیارکو	
+TV.FUN	TV	Funafuti	فونافوتی	
+TV.NIT	TV	Niutao		
+TV.NKF	TV	Nukufetau	نوکوفتائو	
+TV.NKL	TV	Nukulaelae	نوکولائه‌لائه	
+TV.NMA	TV	Nanumea	نانومئا	
+TV.NMG	TV	Nanumanga	نانومانگا	
+TV.NUI	TV	Nui	نوئی	
+TV.VAI	TV	Vaitupu	وایتوپو	
+TW.01	TW	Fujian	فوکیان	
+TW.02	TW	Takao	تاکائو	كاوهسيونغ
+TW.03	TW	Taipei	تایپه	تايبيه
+TW.04	TW	Taiwan	تایوان	
+TZ.02	TZ	Pwani	پوانی	إقليم بواني
+TZ.03	TZ	Dodoma	دودوما	إقليم دودوما
+TZ.04	TZ	Iringa	ایرینگا	إقليم إيرينغا
+TZ.05	TZ	Kigoma	کیگوما	إقليم كيغوما
+TZ.06	TZ	Kilimanjaro	کلیمانجارو	مقاطعة كليمنجارو
+TZ.07	TZ	Lindi	لیندی	إقليم ليندي
+TZ.08	TZ	Mara	مارا	اقليم مارا
+TZ.09	TZ	Mbeya	امبیا	إقليم مبيا
+TZ.10	TZ	Morogoro	موروگورو	إقليم موروغورو
+TZ.11	TZ	Mtwara	امتوارا	إقليم متوارا
+TZ.12	TZ	Mwanza	موانزا	إقليم موانزا
+TZ.13	TZ	Pemba North	پمبا شمالی	
+TZ.14	TZ	Ruvuma	روووما	إقليم روفوما
+TZ.15	TZ	Shinyanga	شینیانگا	إقليم شينيانغا
+TZ.16	TZ	Singida	سینگیدا	اقليم سينغيدا
+TZ.17	TZ	Tabora	تابورا	إقليم تابورا
+TZ.18	TZ	Tanga	تانگا	إقليم تانغا
+TZ.19	TZ	Kagera	کاگرا	إقليم كاجيرا
+TZ.20	TZ	Pemba South	پمبا جنوبی	
+TZ.21	TZ	Kusini Unguja Region	زنجبار مرکزی/جنوبی	
+TZ.22	TZ	Zanzibar North	زنجبار شمالی	
+TZ.23	TZ	Dar es Salaam Region	دارالسلام	إقليم دار السلام
+TZ.24	TZ	Rukwa	روکاوا	إقليم روكوا
+TZ.25	TZ	Zanzibar Urban/West	زنجبار‌شهری/غربی	
+TZ.26	TZ	Arusha	آروشا	إقليم أروشا
+TZ.27	TZ	Manyara	مانیارا	إقليم مانيارا
+TZ.28	TZ	Geita	گیتا	إقليم جيتا
+TZ.29	TZ	Katavi	ناحیه کاتوی	إقليم كاتافي
+TZ.30	TZ	Njombe	انجومبه	إقليم نجومبي
+TZ.31	TZ	Simiyu	ناحیه سیمیو	اقليم سيميو
+TZ.32	TZ	Songwe	سانگوه	
+UA.01	UA	Cherkasy Oblast	چرکاسی	تشيركاسي أوبلاست
+UA.02	UA	Chernihiv Oblast	چرنیهیو	تشرنيهيف أوبلاست
+UA.03	UA	Chernivtsi	چرنیوتسی	
+UA.04	UA	Dnipropetrovsk Oblast	دنیپروپتروفسک	
+UA.05	UA	Donetsk Oblast	دونتسک	أوبلاست دونيتسك
+UA.06	UA	Ivano-Frankivsk Oblast	ایوانو فرانکیسوک	إيفانو فرانكيفسك أوبلاست
+UA.07	UA	Kharkiv Oblast	خارکف	خاركيف أوبلاست
+UA.08	UA	Kherson Oblast	خرسون	
+UA.09	UA	Khmelnytskyi Oblast	خملنیتسکی	خملنيتسكي أوبلاست
+UA.10	UA	Kirovohrad Oblast	کیرووهراد	كيروفوهراد أوبلاست
+UA.11	UA	Crimea	جمهوری خودمختار کریمه	جمهورية القرم ذاتية الحكم
+UA.12	UA	Kyiv City	شهر کیف	
+UA.13	UA	Kyiv Oblast	کیف	
+UA.14	UA	Luhansk Oblast	لوهانسک	لوهانسك أوبلاست
+UA.15	UA	Lviv Oblast	لووف	لفيف أوبلاست
+UA.16	UA	Mykolaiv Oblast	میکولائیف	ميكولايف أوبلاست
+UA.17	UA	Odesa	اودسا	أوبلاست أوديسا
+UA.18	UA	Poltava Oblast	پولتاوا	بولتافا أوبلاست
+UA.19	UA	Rivne Oblast	ریونه	مقاطعة ريفنا
+UA.20	UA	Sebastopol City	شهر سواستوپل	
+UA.21	UA	Sumy	سومی	سومي أوبلاست
+UA.22	UA	Ternopil Oblast	ترنوپیل	ترنوبل أُبلَست
+UA.23	UA	Vinnytsia Oblast	وینیتسیا	فينيتسا أوبلاست
+UA.24	UA	Volyn Oblast	ولین	فولين أوبلاست
+UA.25	UA	Zakarpattia Oblast	زاکارپیتا	زاكارباتيا أوبلاست
+UA.26	UA	Zaporizhzhia Oblast	زاپروژیا	زبرجية أُبلَست
+UA.27	UA	Zhytomyr Oblast	ژیتومیر	مقاطعة زيتومير
+UG.C	UG	Central Region	مرکزی، اوگاندا	المنطقة الوسطى
+UG.E	UG	Eastern Region	شرقی، اوگاندا	المنطقة الشرقية
+UG.N	UG	Northern Region	شمالی، اوگاندا	المنطقة الشمالية
+UG.W	UG	Western Region	غربی، اوگاندا	المنطقة الغربية
+UM.050	UM	Baker Island	جزیره بیکر	جزيرة بيكر
+UM.100	UM	Howland Island	جزیره هاولند	
+UM.150	UM	Bunker Island	جزیره جاروس	
+UM.200	UM	Johnston Atoll	آتل جانستون	
+UM.250	UM	Kingman Reef		
+UM.300	UM	Midway Islands	جزایر میدوی	
+UM.350	UM	Navassa Island	جزیره ناواسا	
+UM.400	UM	Palmyra Atoll	آتل پالمیرا	
+UM.450	UM	Wake Island	جزیره ویک	
+US.AK	US	Alaska	آلاسکا	ألاسكا
+US.AL	US	Alabama	آلاباما	ألاباما
+US.AR	US	Arkansas	آرکانزاس	أركنساس
+US.AZ	US	Arizona	آریزونا	أريزونا
+US.CA	US	California	کالیفرنیا	كاليفورنيا
+US.CO	US	Colorado	کلرادو	كولورادو
+US.CT	US	Connecticut	کانتیکت	كونيتيكت
+US.DC	US	District of Columbia	منطقه کلمبیا	مقاطعة كولومبيا
+US.DE	US	Delaware	دلاویر	ديلاوير
+US.FL	US	Florida	فلوریدا	فلوريدا
+US.GA	US	Georgia	جورجیا	جورجيا
+US.HI	US	Hawaii	هاوائی	هاواي
+US.IA	US	Iowa	آیووا	آيوا
+US.ID	US	Idaho	آیداهو	أيداهو
+US.IL	US	Illinois	ایلی‌نوی	إلينوي
+US.IN	US	Indiana	ایندیانا	إنديانا
+US.KS	US	Kansas	کانزاس	كانساس
+US.KY	US	Kentucky	کنتاکی	كنتاكي
+US.LA	US	Louisiana	لوئیزیانا	لويزيانا
+US.MA	US	Massachusetts	ماساچوست	ماساتشوستس
+US.MD	US	Maryland	مریلند	ماريلند
+US.ME	US	Maine	مین	مين
+US.MI	US	Michigan	میشیگان	ميشيغان
+US.MN	US	Minnesota	مینه‌سوتا	مينيسوتا
+US.MO	US	Missouri	میزوری	ميزوري
+US.MS	US	Mississippi	میسیسیپی	مسيسيبي
+US.MT	US	Montana	مونتانا	مونتانا
+US.NC	US	North Carolina	کارولینای شمالی	كارولاينا الشمالية
+US.ND	US	North Dakota	داکوتای شمالی	داكوتا الشمالية
+US.NE	US	Nebraska	نبراسکا	نبراسكا
+US.NH	US	New Hampshire	نیوهمپشایر	نيوهامبشير
+US.NJ	US	New Jersey	نیوجرسی	نيوجيرسي
+US.NM	US	New Mexico	نیومکزیکو	نيومكسيكو
+US.NV	US	Nevada	نوادا	نيفادا
+US.NY	US	New York	نیویورک	نيويورك
+US.OH	US	Ohio	اوهایو	أوهايو
+US.OK	US	Oklahoma	اکلاهما	أوكلاهوما
+US.OR	US	Oregon	اورگن	أوريغن
+US.PA	US	Pennsylvania	پنسیلوانیا	بنسيلفانيا
+US.RI	US	Rhode Island	رود آیلند	رود آيلاند
+US.SC	US	South Carolina	کارولینای جنوبی	كارولاينا الجنوبية
+US.SD	US	South Dakota	داکوتای جنوبی	داكوتا الجنوبية
+US.TN	US	Tennessee	تنسی	تينيسي
+US.TX	US	Texas	تگزاس	تكساس
+US.UT	US	Utah	یوتا	يوتا
+US.VA	US	Virginia	ویرجینیا	فرجينيا
+US.VT	US	Vermont	ورمونت	فيرمونت
+US.WA	US	Washington	ایالت واشینگتن	واشنطن
+US.WI	US	Wisconsin	ویسکانسین	ويسكونسن
+US.WV	US	West Virginia	ویرجینیای غربی	فيرجينيا الغربية
+US.WY	US	Wyoming	وایومینگ	وايومنغ
+UY.01	UY	Artigas	آرتیگاس	إدارة أرتيغاس
+UY.02	UY	Canelones	کنلونس	إدارة كانيلونيس
+UY.03	UY	Cerro Largo	سرو لارگو	إدارة سيرو لارغو
+UY.04	UY	Colonia	کولونیا	إدارة كولونيا
+UY.05	UY	Durazno Department	دورازنو	إدارة دورازنو
+UY.06	UY	Flores Department	فلورس	
+UY.07	UY	Florida	فلوریدا	إدارة فلوريدا
+UY.08	UY	Lavalleja Department	لاوایخا	إدارة لافاليخا
+UY.09	UY	Maldonado	مالدونادو	إدارة مالدونادو
+UY.10	UY	Montevideo Department	ایالت مونته‌ویدئو	إدارة مونتيفيديو
+UY.11	UY	Paysandú Department	پایساندو	إدارة بايساندو
+UY.12	UY	Río Negro Department	ریو نگرو	إدارة ريو نيغرو
+UY.13	UY	Rivera Department	ریورا	إدارة ريفيرا
+UY.14	UY	Rocha Department	روچا	إدارة روتشا
+UY.15	UY	Salto Department	سالتو	إدارة سالتو
+UY.16	UY	San José Department	سن خوزه	إدارة سان خوسيه
+UY.17	UY	Soriano	سوریانو	إدارة سوريانو
+UY.18	UY	Tacuarembó Department	تاکوئارمبو	إدارة تاكوارمبو
+UY.19	UY	Treinta y Tres Department	ترینتا و ترس	إدارة ترينتا ذا تريس
+UZ.01	UZ	Andijan Region	اندیجان	ولاية أنديجان
+UZ.02	UZ	Bukhara	بخارا	ولاية بخارى
+UZ.03	UZ	Fergana	فرغانه	ولاية فرغانة
+UZ.05	UZ	Xorazm Region	خوارزم	ولاية خوارزم
+UZ.06	UZ	Namangan	نمنگان	ولاية نمنغان
+UZ.07	UZ	Navoiy Region	نوایی	ولاية نواوي
+UZ.08	UZ	Qashqadaryo	ولایت کشک‌دریا	ولاية قشقداريا
+UZ.09	UZ	Karakalpakstan	قره‌قالپاقستان	قرقل باغستان
+UZ.10	UZ	Samarqand Region	سمرقند	ولاية سمرقند
+UZ.12	UZ	Surxondaryo Region	سرخان‌دریا	ولاية صرخنداريا
+UZ.13	UZ	Tashkent	تاشکند	
+UZ.14	UZ	Tashkent Region	تاشکند	ولاية طشقند
+UZ.15	UZ	Jizzakh Region	جیزک	ولاية جيزك
+UZ.16	UZ	Sirdaryo Region	سیردریا	ولاية سرداريا
+VC.01	VC	Charlotte Parish	شارلوت پریش، سنت وینسنت و گرنادین‌ها	أبرشية شارلوت
+VC.02	VC	Saint Andrew Parish	سنت اندرو پریش، سنت وینسنت و گرنادین‌ها	أبرشية سانت أندرو
+VC.03	VC	Saint David Parish	سنت دیوید پریش، سنت وینسنت و گرنادین‌ها	أبرشية القديس ديفيد
+VC.04	VC	Saint George Parish	سنت جورج پریش، سنت وینسنت و گرنادین‌ها	أبرشية سانت جورج
+VC.05	VC	Saint Patrick Parish	سنت پاتریک پریش، سنت وینسنت و گرنادین‌ها	أبرشية القديس باتريك
+VC.06	VC	Grenadines Parish	گرنادین‌ها پریش	
+VE.01	VE	Amazonas	آمازوناس	
+VE.02	VE	Anzoátegui	آنزوآتگی	
+VE.03	VE	Apure	اپوره	
+VE.04	VE	Aragua	آراگوئا	
+VE.05	VE	Barinas	باریناس	
+VE.06	VE	Bolívar	بولیوار	
+VE.07	VE	Carabobo	کارابوبو	
+VE.08	VE	Cojedes	کوخدس	
+VE.09	VE	Delta Amacuro	دلتای آماکورو	
+VE.11	VE	Falcón	فالکون	
+VE.12	VE	Guárico	گواریکو	
+VE.13	VE	Lara	لارا	
+VE.14	VE	Mérida	مریدا	
+VE.15	VE	Miranda	میراندا	
+VE.16	VE	Monagas	موناگاس	
+VE.17	VE	Nueva Esparta	نویا اسپارتا	
+VE.18	VE	Portuguesa	پورتوگزا	
+VE.19	VE	Sucre	سوکره	
+VE.20	VE	Táchira	تاچیرا	
+VE.21	VE	Estado Trujillo	تروخیللو	
+VE.22	VE	Yaracuy	یاراکوی	
+VE.23	VE	Zulia	زولیا	
+VE.24	VE	Dependencias Federales		
+VE.25	VE	Distrito Federal	حوزه فدرال	
+VE.26	VE	Vargas	وارگاس	
+VI.010	VI	Saint Croix Island		
+VI.020	VI	Saint John Island		
+VI.030	VI	Saint Thomas Island	جزیرة سنت توماس	
+VN.01	VN	Hanoi	هانوی	
+VN.04	VN	Cao Bằng	کائو بانگ	محافظة كاو بانغ
+VN.08	VN	Tuyen Quang		
+VN.11	VN	Điện Biên	جین بین	
+VN.12	VN	Lai Châu	لای چو	محافظة لا تشاو
+VN.14	VN	Sơn La	سون لا	محافظة سون لا
+VN.15	VN	Lao Cai		
+VN.19	VN	Thai Nguyen		
+VN.20	VN	Lạng Sơn	لانگ سون	محافظة لانغ سون
+VN.22	VN	Quảng Ninh	کوانگ نین	محافظة كوانغ ننه
+VN.24	VN	Bac Ninh		
+VN.25	VN	Phu Tho		
+VN.31	VN	Hai Phong		
+VN.33	VN	Hưng Yên		
+VN.37	VN	Ninh Binh		
+VN.38	VN	Thanh Hóa	تان هوا	محافظة تان هوا
+VN.40	VN	Nghệ An	نغه آن	
+VN.42	VN	Hà Tĩnh	ها تین	محافظة ها تنه
+VN.44	VN	Quang Tri		
+VN.46	VN	Thừa Thiên Huế	توا تین هوه	
+VN.48	VN	Da Nang City		
+VN.51	VN	Quang Ngai		
+VN.52	VN	Gia Lai		
+VN.56	VN	Khanh Hoa		
+VN.66	VN	Dak Lak		
+VN.68	VN	Lam Dong		
+VN.75	VN	Dong Nai		
+VN.79	VN	Ho Chi Minh City (HCMC)		
+VN.80	VN	Tay Ninh		
+VN.82	VN	Dong Thap		
+VN.86	VN	Vinh Long		
+VN.91	VN	An Giang		
+VN.92	VN	Can Tho City		
+VN.96	VN	Ca Mau		
+VU.07	VU	Torba	توربا	محافظة توربا
+VU.13	VU	Sanma	سانما	محافظة سانما
+VU.15	VU	Tafea	تافیا	مقاطعة تافيا
+VU.16	VU	Malampa	مالامپا	محافظة مالامبا
+VU.17	VU	Penama	پنامा	مقاطعة بيناما
+VU.18	VU	Shefa	شفا	
+WF.98611	WF	Alo	آلو	
+WF.98612	WF	Sigave	سیگاوه	
+WF.98613	WF	Uvea		
+WS.01	WS	A'ana	آنا، ساموآ	آنا
+WS.02	WS	Aiga-i-le-Tai	ایگا-ای-لو-تای	إيغايليتاي
+WS.03	WS	Atua	آتوآ	أتوا
+WS.04	WS	Fa'asaleleaga	فا'اسالالائگا	فاساليلياغا
+WS.05	WS	Gaga'emauga	گاگاسموگا	غاغايموجا
+WS.06	WS	Va'a-o-Fonoti	وا'ا-و-فونوتی	فاووفونوتي
+WS.07	WS	Gaga'ifomauga	گاگا'یفومائوگا	غاغايفوماغا
+WS.08	WS	Palauli	پالائولی	بالولي
+WS.09	WS	Satupa'itea	ساتوپا'آیتیا	سافوبايتيا
+WS.10	WS	Tuamasaga	تواماساگا	توماساجا
+WS.11	WS	Vaisigano	وایسیگانو	فايسيجانو
+XK.10096138	XK	Ferizaj	فریزاج	
+XK.10096859	XK	Gjakova	جاکوا	
+XK.10097357	XK	Gjilan	جیلان	
+XK.10097358	XK	Mitrovica	میتروویتسا	
+XK.10097359	XK	Pec	پچ	
+XK.10097360	XK	Pristina	پریستینا	
+XK.10097361	XK	Prizren	پریزرن	
+YE.01	YE	Abyan Governorate	ابین	ابين
+YE.02	YE	Aden	عدن	عدن
+YE.03	YE	Al Mahrah Governorate	مهره	المهرة
+YE.04	YE	Hadramaout	حضرموت	حضرموت
+YE.05	YE	Shabwah	شبوه	شبوة
+YE.08	YE	Al Hudaydah Governorate	حدیده	الحديدة
+YE.10	YE	Al Mahwit Governorate	محویت	المحويت
+YE.11	YE	Dhamār	ذمار	ذمار
+YE.14	YE	Ma’rib	مأرب	محافظة مأرب
+YE.15	YE	Şa‘dah	صعده	صعدة
+YE.16	YE	Sanaa Governorate	صنعا	صنعاء
+YE.18	YE	Aḑ Ḑāli‘	ضالع	محافظة الضالع
+YE.19	YE	Omran	عمران	عمران
+YE.20	YE	Al Bayda	شهر البیضاء	البيضاء
+YE.21	YE	Al Jawf	جوف	محافظة الجوف
+YE.22	YE	Ḩajjah	حجه	حجة
+YE.23	YE	Ibb Governorate	اب	إب
+YE.24	YE	Laḩij	لحج	لحج
+YE.25	YE	Ta‘izz	تعز	تعز
+YE.26	YE	Amanat Alasimah	أمانة العاصمة	امانه العاصمه
+YE.27	YE	Raymah	ریمه	ريمه
+YE.28	YE	Soqatra	ارخبیل سقطری	سقطرى
+YT.97601	YT	Acoua		
+YT.97602	YT	Bandraboua		
+YT.97603	YT	Bandrele		
+YT.97604	YT	Boueni		
+YT.97605	YT	Chiconi		
+YT.97606	YT	Chirongui		
+YT.97607	YT	Dembeni		
+YT.97608	YT	Dzaoudzi		
+YT.97609	YT	Kani-Keli		
+YT.97610	YT	Koungou		
+YT.97611	YT	Mamoudzou		
+YT.97612	YT	Mtsamboro		
+YT.97613	YT	M'Tsangamouji		
+YT.97614	YT	Ouangani		
+YT.97615	YT	Pamandzi		
+YT.97616	YT	Sada	سادا	
+YT.97617	YT	Tsingoni		
+ZA.02	ZA	KwaZulu-Natal	کوازولو-ناتال	كوازولو ناتال
+ZA.03	ZA	Free State	ایالت آزاد	الولاية الحرة
+ZA.05	ZA	Eastern Cape	کیپ شرقی	كيب الشرقية
+ZA.06	ZA	Gauteng	گائوتنگ	خاوتينغ
+ZA.07	ZA	Mpumalanga	امپومالانگا	مبومالانجا
+ZA.08	ZA	Northern Cape	کیپ شمالی	كيب الشمالية
+ZA.09	ZA	Limpopo	لیمپوپو	ليمبوبو
+ZA.10	ZA	North West	شمال غربی	الشمالية الغربية
+ZA.11	ZA	Western Cape	کیپ غربی	كيب الغربية
+ZM.01	ZM	Western	غربی	المحافظة الغربية
+ZM.02	ZM	Central	مرکزی، زامبیا	المحافظة الوسطى
+ZM.03	ZM	Eastern	شرقی	المحافظة الشرقية
+ZM.04	ZM	Luapula	لوآپولا	لوابولا
+ZM.05	ZM	Northern	شمالی	المحافظة الشمالية
+ZM.06	ZM	North-Western		
+ZM.07	ZM	Southern	جنوبی	المحافظة الجنوبية
+ZM.08	ZM	Copperbelt	کوپربلت	كوبربيلت
+ZM.09	ZM	Lusaka	لوساکا	لوساكا
+ZM.10	ZM	Muchinga	موچینگا	محافظة موتشينغا
+ZW.01	ZW	Manicaland	مانیکالند	إقليم مانيكالاند
+ZW.02	ZW	Midlands	میدلندز	إقليم ميدلاندس
+ZW.03	ZW	Mashonaland Central	ماشونالند مرکزی	أقليم ماشونالاند الوسطى
+ZW.04	ZW	Mashonaland East	ماشونالند شرقی	إقليم ماشونالاند الشرقية
+ZW.05	ZW	Mashonaland West	ماشونالند غربی	إقليم ماشونالاند الغربية
+ZW.06	ZW	Matabeleland North	ماتابلند شمالی	إقليم ماتابيليلاند الشمالية
+ZW.07	ZW	Matabeleland South	ماتابلند جنوبی	إقليم ماتابيليلاند الجنوبية
+ZW.08	ZW	Masvingo	ماسوینگو	منطقة ماسفينغو
+ZW.09	ZW	Bulawayo	بولاوایو	
+ZW.10	ZW	Harare	هراره	إقليم هراري

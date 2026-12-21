@@ -405,6 +405,10 @@ class OrderDeliveryAddress(models.Model):
     country = models.CharField(max_length=2, blank=True, default="")
     province = models.CharField(max_length=100, blank=True, default="")
     city = models.CharField(max_length=100)
+    # Copied from the address; no constraint so a data reload never touches old orders.
+    geo_city = models.ForeignKey(
+        "geo.City", null=True, blank=True, on_delete=models.DO_NOTHING, db_constraint=False, related_name="+",
+    )
     district = models.CharField(max_length=100, blank=True, default="")
     street = models.CharField(max_length=500)
     building_number = models.CharField(max_length=32, blank=True, default="")
@@ -437,6 +441,13 @@ class OrderDeliveryAddress(models.Model):
     calculated_at = models.DateTimeField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def save(self, *args, **kwargs):
+        if self._state.adding and not self.geo_city_id:
+            from geo.services import normalize_location
+
+            normalize_location(self, country_code=self.country)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.street}, {self.city}"

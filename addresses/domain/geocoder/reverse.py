@@ -30,6 +30,7 @@ def _empty(lat: float, lng: float) -> dict:
         "country": "",
         "province": "",
         "city": "",
+        "city_id": None,
         "district": "",
         "street": "",
         "building_number": "",
@@ -55,6 +56,7 @@ def parse_nominatim(data: dict, lat: float, lng: float) -> dict:
         country=_first(address, "country_code").upper(),
         province=_first(address, "state", "province", "region"),
         city=_first(address, "city", "town", "village", "municipality", "county"),
+        city_candidates=[str(address[k]) for k in ("city", "town", "village", "municipality", "county") if address.get(k)],
         district=_first(address, "suburb", "neighbourhood", "city_district", "quarter", "district"),
         street=_first(address, "road", "pedestrian", "street"),
         building_number=_first(address, "house_number"),
@@ -84,8 +86,40 @@ def _fetch(lat: float, lng: float, language: str) -> dict | None:
         return json.loads(response.read().decode("utf-8"))
 
 
+def match_city(result: dict, language: str) -> dict:
+    """Swap the map server's city text ("شهر بابل") for the platform's city: id, name, province."""
+    from geo.models import City
+    from geo.services import resolve_city
+
+    out = {k: v for k, v in result.items() if k != "city_candidates"}
+    country = (out.get("country") or "").upper()[:2]
+    lat, lng = out.get("latitude"), out.get("longitude")
+    city = None
+    for name in result.get("city_candidates") or [out.get("city")]:
+        city = resolve_city(name, country)
+        if city is not None:
+            break
+    if city is None and country and lat is not None and lng is not None:
+        # The nearest listed town within ~10 km.
+        near = City.objects.filter(
+            country_code=country, latitude__range=(lat - 0.1, lat + 0.1), longitude__range=(lng - 0.1, lng + 0.1),
+        ).select_related("province")
+        city = min(near, key=lambda c: (c.latitude - lat) ** 2 + (c.longitude - lng) ** 2, default=None)
+    if city is None:
+        return out
+    out["city"] = city.name_for(language)
+    out["city_id"] = city.id
+    if city.province is not None:
+        out["province"] = city.province.name_for(language)
+    return out
+
+
 def reverse_geocode(lat: float, lng: float, language: str = "fa") -> dict:
     language = (language or "fa").split(",")[0].split("-")[0].strip().lower()[:5] or "fa"
+    return match_city(_reverse_geocode(lat, lng, language), language)
+
+
+def _reverse_geocode(lat: float, lng: float, language: str) -> dict:
     key = f"revgeo:v1:{language}:{lat:.4f}:{lng:.4f}"
     cached = cache.get(key)
     if cached is not None:

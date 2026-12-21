@@ -186,7 +186,12 @@ class Branch(WebPImageMixin, models.Model):
 
     # --- location ---
     address = models.TextField(blank=True)
+    # City and province text are the canonical (Persian) names of `geo_city`,
+    # kept in step on save (geo.services.normalize_location); APIs show the
+    # name in the viewer's language from the id.
     city = models.CharField(max_length=100, blank=True)
+    province = models.CharField(max_length=100, blank=True, default="")
+    geo_city = models.ForeignKey("geo.City", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     country = models.CharField(max_length=100, blank=True)
     # ISO 3166-1 alpha-2, filled from `country` when that text is recognisable
     # (tenants.countries). Decides e.g. which AI providers may serve the branch.
@@ -326,6 +331,13 @@ class Branch(WebPImageMixin, models.Model):
             self.country_code = self.country_code.strip().upper()[:2]
         if kwargs.get("update_fields") is not None and "country" in kwargs["update_fields"]:
             kwargs["update_fields"] = list(dict.fromkeys([*kwargs["update_fields"], "country_code"]))
+        update_fields = kwargs.get("update_fields")
+        if update_fields is None or {"city", "geo_city", "geo_city_id", "province", "country"} & set(update_fields):
+            from geo.services import normalize_location
+
+            normalize_location(self, country_code=self.country_code)
+            if update_fields is not None:
+                kwargs["update_fields"] = list(dict.fromkeys([*update_fields, "city", "province", "geo_city"]))
         from tenants.services.city_areas import sync_branch_city_area
 
         sync_branch_city_area(self, kwargs)

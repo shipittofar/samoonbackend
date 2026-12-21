@@ -72,6 +72,7 @@ def approve(*, request_id, actor) -> BusinessRequest:
         "name": item.name,
         "phone": item.phone,
         "city": item.city,
+        "geo_city_id": item.geo_city_id,
         "address": item.address,
     }
     if item.latitude is not None and item.longitude is not None:

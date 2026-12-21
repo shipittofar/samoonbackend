@@ -1,6 +1,8 @@
 # orders/api/serializers/response.py
 from rest_framework import serializers
 
+from geo.fields import LocalizedCityField, LocalizedProvinceField
+
 from core.utils.timezones import branch_zone_field
 from orders.models import Order, OrderDeliveryAddress, OrderItem, OrderItemExtra
 from tenants.api.serializers.response.tenant_summary import TenantSummarySerializer
@@ -43,7 +45,8 @@ class DeliveryAddressResponseSerializer(serializers.ModelSerializer):
 
     id = serializers.UUIDField(read_only=True)
     label = serializers.SerializerMethodField()
-    state = serializers.CharField(source="province")
+    city = LocalizedCityField()
+    state = LocalizedProvinceField()
     zip = serializers.CharField(source="postal_code")
     lat = serializers.FloatField(source="latitude", allow_null=True)
     lng = serializers.FloatField(source="longitude", allow_null=True)

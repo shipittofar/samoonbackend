@@ -225,7 +225,7 @@ class PublicDiscoverListTests(TestCase):
         self.assertEqual(branch["amenities"], ["WiFi"])
         self.assertEqual(
             set(branch["location"].keys()),
-            {"address", "city", "country", "latitude", "longitude"},
+            {"address", "city", "cityId", "province", "country", "latitude", "longitude"},
         )
 
     def test_discover_tenant_description_comes_from_tenant_not_branch(self):

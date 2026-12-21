@@ -187,6 +187,7 @@ INSTALLED_APPS = [
     'platform_settings.apps.PlatformSettingsConfig',
     'notifications.apps.NotificationsConfig',
     'currencies.apps.CurrenciesConfig',
+    'geo.apps.GeoConfig',
     'wallet.apps.WalletConfig',
     'reviews.apps.ReviewsConfig',
     'settlement.apps.SettlementConfig',
@@ -206,6 +207,8 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     # ?lang= on public menu reads: translated names (menu.i18n).
     "menu.middleware.MenuLanguageMiddleware",
+    # Accept-Language / ?lang=: city and province names in responses (geo.fields).
+    "geo.middleware.PlaceLanguageMiddleware",
 ]
 
 ROOT_URLCONF = 'SmartRestaurant.urls'

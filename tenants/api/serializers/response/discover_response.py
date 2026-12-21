@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from geo.fields import LocalizedCityField, LocalizedProvinceField
+
 from tenants.api.serializers.response.branding import TenantBrandingSerializer
 from tenants.api.serializers.response.qr import serialize_qr
 from tenants.api.serializers.response.tenant_response import _media_url
@@ -17,7 +19,9 @@ from tenants.services.discover_marketplace import (
 
 class DiscoverBranchLocationResponseSerializer(serializers.Serializer):
     address = serializers.CharField(read_only=True)
-    city = serializers.CharField(read_only=True)
+    city = LocalizedCityField()
+    cityId = serializers.IntegerField(source="geo_city_id", read_only=True, allow_null=True, default=None)
+    province = LocalizedProvinceField()
     country = serializers.CharField(read_only=True)
     # The branch pin. A business (tenant) has no location of its own.
     latitude = serializers.DecimalField(max_digits=9, decimal_places=6, allow_null=True, read_only=True)

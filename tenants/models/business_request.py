@@ -35,6 +35,8 @@ class BusinessRequest(models.Model):
     description = models.TextField(blank=True, default="")
     phone = models.CharField(max_length=30, blank=True, default="")
     city = models.CharField(max_length=100, blank=True, default="")
+    # Applicants join from Iran; the city they picked (geo.services.normalize_location on save).
+    geo_city = models.ForeignKey("geo.City", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     address = models.TextField(blank=True, default="")
     latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
@@ -64,6 +66,16 @@ class BusinessRequest(models.Model):
                 name="one_pending_business_request_per_user",
             ),
         ]
+
+    def save(self, *args, **kwargs):
+        update_fields = kwargs.get("update_fields")
+        if update_fields is None or {"city", "geo_city", "geo_city_id"} & set(update_fields):
+            from geo.services import normalize_location
+
+            normalize_location(self, country_code="IR", province_field=None)
+            if update_fields is not None:
+                kwargs["update_fields"] = list(dict.fromkeys([*update_fields, "city", "geo_city"]))
+        super().save(*args, **kwargs)
 
     def __str__(self) -> str:
         return f"{self.name} ({self.get_status_display()})"

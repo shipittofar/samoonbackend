@@ -475,6 +475,7 @@ class BranchBusinessLogicLayer:
 
         branch.address = data.get("address", "")
         branch.city = data.get("city", "")
+        branch.geo_city_id = data.get("geo_city_id")
         branch.country = data.get("country", "")
         branch.postal_code = data.get("postal_code", "")
         # Full-replace semantics: omitted coordinates become None, which is a move.
@@ -582,6 +583,7 @@ class BranchBusinessLogicLayer:
             "website": "website",
             "address": "address",
             "city": "city",
+            "geo_city_id": "geo_city_id",
             "country": "country",
             "postal_code": "postal_code",
             "latitude": "latitude",

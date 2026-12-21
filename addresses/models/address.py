@@ -58,6 +58,8 @@ class Address(models.Model):
     country = models.CharField(max_length=2, help_text="ISO 3166-1 alpha-2 country code.")
     province = models.CharField(max_length=100, blank=True, default="")
     city = models.CharField(max_length=100)
+    # The picked city; city/province text are its canonical names (save()).
+    geo_city = models.ForeignKey("geo.City", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     district = models.CharField(max_length=100, blank=True, default="")
     street = models.CharField(max_length=500)
     building_number = models.CharField(max_length=32, blank=True, default="")
@@ -173,6 +175,13 @@ class Address(models.Model):
 
     def save(self, *args, **kwargs):
         self.label = self.address_type
+        update_fields = kwargs.get("update_fields")
+        if update_fields is None or {"city", "province", "geo_city", "geo_city_id", "country"} & set(update_fields):
+            from geo.services import normalize_location
+
+            normalize_location(self, country_code=self.country)
+            if update_fields is not None:
+                kwargs["update_fields"] = list(dict.fromkeys([*update_fields, "city", "province", "geo_city"]))
         self.refresh_fingerprint()
         super().save(*args, **kwargs)
 

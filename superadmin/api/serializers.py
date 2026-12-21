@@ -1,5 +1,8 @@
 from rest_framework import serializers
 
+from geo.fields import LocalizedCityField
+from geo.models import City
+
 from menu.models import CatalogItem, MenuTemplate
 from tenants.constants.business_type import BusinessType
 from tenants.models import BusinessRequest
@@ -69,11 +72,15 @@ class BusinessRequestSerializer(serializers.ModelSerializer):
 
     business_type = serializers.ChoiceField(choices=BusinessType.choices)
     tenant_id = serializers.UUIDField(read_only=True)
+    # The picked city (geo.City id); `city` is shown in the viewer's language.
+    city_id = serializers.PrimaryKeyRelatedField(
+        source="geo_city", queryset=City.objects.all(), required=False, allow_null=True,
+    )
 
     class Meta:
         model = BusinessRequest
         fields = [
-            "id", "status", "name", "business_type", "description", "phone", "city",
+            "id", "status", "name", "business_type", "description", "phone", "city", "city_id",
             "address", "latitude", "longitude", "service_radius_km",
             "rejection_reason", "tenant_id", "created_at", "decided_at",
         ]
@@ -89,6 +96,11 @@ class BusinessRequestSerializer(serializers.ModelSerializer):
         if radius is not None and radius > 200:
             raise serializers.ValidationError({"service_radius_km": "At most 200 km."})
         return attrs
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data["city"] = LocalizedCityField().to_representation(instance)
+        return data
 
 
 class PlatformBusinessRequestSerializer(BusinessRequestSerializer):

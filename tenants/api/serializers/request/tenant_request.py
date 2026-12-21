@@ -172,6 +172,8 @@ class CoordinateField(serializers.DecimalField):
 class BranchLocationCreateSerializer(serializers.Serializer):
     address = serializers.CharField(required=False, allow_blank=True)
     city = serializers.CharField(required=False, allow_blank=True, max_length=100)
+    # The picked city (geo.City id); `city` text then becomes its canonical name.
+    cityId = serializers.IntegerField(required=False, allow_null=True, min_value=1)
     country = serializers.CharField(required=False, allow_blank=True, max_length=100)
     postalCode = serializers.CharField(required=False, allow_blank=True, max_length=20)
     latitude = CoordinateField(
@@ -317,6 +319,8 @@ class BranchConsoleCreateSerializer(serializers.Serializer):
         attrs["city"] = location.get("city", "")
         attrs["country"] = location.get("country", "")
         attrs["postal_code"] = location.get("postalCode", "")
+        if "cityId" in location:
+            attrs["geo_city_id"] = location.get("cityId")
         if "latitude" in location:
             attrs["latitude"] = location.get("latitude")
         if "longitude" in location:
@@ -571,6 +575,7 @@ class BranchConsoleUpdateSerializer(BranchConsoleCreateSerializer):
             location_map = {
                 "address": "address",
                 "city": "city",
+                "cityId": "geo_city_id",
                 "country": "country",
                 "postalCode": "postal_code",
                 "latitude": "latitude",

@@ -62,6 +62,8 @@ class AddressWriteSerializer(serializers.Serializer):
     country = serializers.CharField(max_length=2)
     province = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
     city = serializers.CharField(max_length=100)
+    # The picked city (geo.City id): city/province text become its canonical names.
+    city_id = serializers.IntegerField(required=False, allow_null=True, min_value=1)
     district = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
     street = serializers.CharField(max_length=500)
     building_number = serializers.CharField(max_length=32, required=False, allow_blank=True, default="")
@@ -103,6 +105,8 @@ class AddressWriteSerializer(serializers.Serializer):
         attrs.pop("zip", None)
         attrs.pop("lat", None)
         attrs.pop("lng", None)
+        if "city_id" in attrs:
+            attrs["geo_city_id"] = attrs.pop("city_id")
         validate_coordinates(attrs.get("latitude"), attrs.get("longitude"))
         if attrs.get("address_type") == AddressType.OTHER and not attrs.get("custom_label"):
             raise serializers.ValidationError(
@@ -137,6 +141,8 @@ class AddressUpdateSerializer(AddressWriteSerializer):
     postal_code = serializers.CharField(max_length=20, required=False)
 
     def validate(self, attrs):
+        if "city_id" in attrs:
+            attrs["geo_city_id"] = attrs.pop("city_id")
         validate_coordinates(attrs.get("latitude"), attrs.get("longitude"))
         if attrs.get("address_type") == AddressType.OTHER and "custom_label" in attrs and not attrs.get("custom_label"):
             raise serializers.ValidationError(
