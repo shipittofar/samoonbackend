@@ -130,6 +130,9 @@
 x-build: &django-build
   context: .
   dockerfile: docker/django/Dockerfile
+  args:
+    # The commit being built (deploy/backend-rollout.sh), for the status page.
+    APP_VERSION: "${APP_VERSION:-}"
 
 x-depends: &django-depends
   postgres:
@@ -147,7 +150,7 @@ x-web: &web
   command: daphne -b 0.0.0.0 -p 8000 SmartRestaurant.asgi:application
   env_file:
     - .env
-  environment:
+  environment: &web-environment
     # Database connections per instance (PostgreSQL allows 100 in total).
     DB_POOL_MAX_SIZE: "${WEB_DB_POOL_MAX_SIZE:-25}"
   depends_on: *django-depends
@@ -192,6 +195,9 @@ services:
     <<: *web
     image: samoon-backend-web
     container_name: smartrestaurant-web
+    environment:
+      <<: *web-environment
+      MONITOR_INSTANCE: web
     # The host only gets a loopback binding, on this instance alone; the
     # frontend's nginx reaches both over shared-net.
     ports:
@@ -201,6 +207,9 @@ services:
     <<: *web
     image: samoon-backend-web2
     container_name: smartrestaurant-web2
+    environment:
+      <<: *web-environment
+      MONITOR_INSTANCE: web2
 
   nginx:
     image: nginx:1.26.2-alpine

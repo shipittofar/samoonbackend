@@ -6,6 +6,7 @@ from menu.api.views.catalog import (
     CatalogDetailView,
     CatalogListCreateView,
 )
+from monitoring.api import ServerHistoryView, ServerRoutesView, ServerStatusView
 from menu.api.views.pictures import MenuPictureDetailView, MenuPictureListCreateView
 from tenants.api.views.type_pictures import TypePictureDetailView, TypePictureListView
 from tenants.api.views.amenities import (
@@ -30,6 +31,10 @@ from . import views
 app_name = "superadmin"
 
 urlpatterns = [
+    # Server status page (read-only)
+    path("monitoring/", ServerStatusView.as_view(), name="monitoring"),
+    path("monitoring/history/", ServerHistoryView.as_view(), name="monitoring-history"),
+    path("monitoring/routes/", ServerRoutesView.as_view(), name="monitoring-routes"),
     path("overview/", views.OverviewView.as_view(), name="overview"),
     path("stats/", views.PlatformStatsView.as_view(), name="stats"),
     path("tenants/", views.TenantListView.as_view(), name="tenant-list"),

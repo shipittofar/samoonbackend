@@ -634,12 +634,83 @@ def pick_language(raw: str | None) -> str:
 
 # Account and money events also go out by email (when the user keeps email on
 # for that category; payment and business emails are on by default).
+# Server problems (monitoring.alerts): one type when it starts, "<type>_over"
+# when it is gone. {subject} is the instance or the queue.
+_SERVER_ALERTS = {
+    "server_instance_down": (
+        ("یک نسخه‌ی بک‌اند از کار افتاده", "A backend instance is down", "توقفت نسخة من الخادم الخلفي"),
+        ("نسخه‌ی {subject} چند دقیقه است خبری نداده. تا وقتی نسخه‌ی دیگر سالم است سایت کار می‌کند.",
+         "Instance {subject} has been silent for a few minutes. The site keeps working while the other one is healthy.",
+         "النسخة {subject} لا تستجيب منذ دقائق. يستمر الموقع بالعمل ما دامت النسخة الأخرى سليمة."),
+    ),
+    "server_worker_down": (
+        ("کارهای پس‌زمینه متوقف شده", "Background jobs have stopped", "توقفت المهام الخلفية"),
+        ("هیچ worker روی صف {subject} جواب نمی‌دهد. کارهای این صف منتظر می‌مانند.",
+         "No worker answers on the {subject} queue. Its jobs are waiting.",
+         "لا يوجد عامل يستجيب في الطابور {subject}. مهامه في الانتظار."),
+    ),
+    "server_collector_down": (
+        ("زمان‌بند کارها متوقف شده", "Scheduled jobs have stopped", "توقفت المهام المجدولة"),
+        ("چند دقیقه است آمار سرور جمع نشده. احتمالاً celery یا celery-beat از کار افتاده؛ یادآوری‌ها و کارهای زمان‌دار هم انجام نمی‌شوند.",
+         "Server numbers have not been collected for minutes. celery or celery-beat is probably down, so reminders and timed jobs are not running either.",
+         "لم تُجمع أرقام الخادم منذ دقائق. على الأرجح توقف celery أو celery-beat، فلا تعمل التذكيرات والمهام المجدولة."),
+    ),
+    "server_disk_full": (
+        ("دیسک سرور رو به پر شدن است", "The server's disk is filling up", "قرص الخادم يوشك على الامتلاء"),
+        ("{percent}٪ دیسک پر است. اگر پر شود دیتابیس از کار می‌افتد.",
+         "{percent}% of the disk is used. The database stops when it is full.",
+         "امتلأ {percent}٪ من القرص. تتوقف قاعدة البيانات عند امتلائه."),
+    ),
+    "server_memory_high": (
+        ("حافظه‌ی سرور تقریباً پر است", "The server is almost out of memory", "ذاكرة الخادم شبه ممتلئة"),
+        ("{percent}٪ حافظه در حال استفاده است.", "{percent}% of the memory is in use.", "{percent}٪ من الذاكرة قيد الاستخدام."),
+    ),
+    "server_cpu_high": (
+        ("پردازنده‌ی سرور زیر فشار است", "The server's CPU is overloaded", "معالج الخادم تحت الضغط"),
+        ("ده دقیقه است پردازنده بالای ۹۰٪ است (الان {percent}٪).",
+         "The CPU has been above 90% for ten minutes (now {percent}%).",
+         "المعالج فوق 90٪ منذ عشر دقائق (الآن {percent}٪)."),
+    ),
+    "server_db_connections_high": (
+        ("اتصال‌های دیتابیس رو به اتمام است", "Database connections are running out", "اتصالات قاعدة البيانات توشك على النفاد"),
+        ("{percent}٪ اتصال‌های مجاز دیتابیس استفاده شده.", "{percent}% of the allowed database connections are in use.",
+         "{percent}٪ من اتصالات قاعدة البيانات المسموحة مستخدمة."),
+    ),
+    "server_queue_long": (
+        ("کارهای پس‌زمینه جمع شده‌اند", "Background jobs are piling up", "تتراكم المهام الخلفية"),
+        ("{count} کار در صف {subject} منتظر است.", "{count} jobs are waiting on the {subject} queue.",
+         "{count} مهمة تنتظر في الطابور {subject}."),
+    ),
+    "server_errors_high": (
+        ("خطاهای سایت زیاد شده", "The site is returning many errors", "الموقع يعيد أخطاء كثيرة"),
+        ("در ۵ دقیقه‌ی اخیر {percent}٪ درخواست‌ها ({count} درخواست) با خطای سرور تمام شده‌اند.",
+         "In the last 5 minutes {percent}% of requests ({count}) ended in a server error.",
+         "في آخر 5 دقائق انتهى {percent}٪ من الطلبات ({count}) بخطأ في الخادم."),
+    ),
+}
+
+
+def _texts(fa: str, en: str, ar: str) -> dict[str, str]:
+    return {"fa": fa, "en": en, "ar": ar}
+
+
+for _name, (_title, _message) in _SERVER_ALERTS.items():
+    TYPES[_name] = NotificationType(
+        category="system", priority="urgent", title=_texts(*_title), message=_texts(*_message),
+    )
+    TYPES[f"{_name}_over"] = NotificationType(
+        category="system", priority="normal",
+        title=_texts(f"برطرف شد: {_title[0]}", f"Solved: {_title[1]}", f"حُلّت: {_title[2]}"),
+        message=_texts("این مشکل دیگر دیده نمی‌شود.", "This problem is no longer seen.", "لم تعد هذه المشكلة ظاهرة."),
+    )
+
 EMAIL_TYPES = {
     "business_request_approved", "business_request_rejected",
     "wallet_refund", "wallet_topup", "wallet_adjustment",
     "settlement_account_approved", "settlement_account_rejected",
     "settlement_payout_paid", "settlement_payout_rejected",
     "password_changed", "wallet_health_problem",
+    *_SERVER_ALERTS,
 }
 for _name in EMAIL_TYPES:
     TYPES[_name] = replace(TYPES[_name], channels=("in_app", "push", "email"))

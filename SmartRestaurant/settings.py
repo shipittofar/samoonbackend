@@ -200,9 +200,18 @@ INSTALLED_APPS = [
     'settlement.apps.SettlementConfig',
     'analytics.apps.AnalyticsConfig',
     'ai.apps.AiConfig',
+    'monitoring.apps.MonitoringConfig',
 ]
 
+# Server status page (monitoring app). Set per web container in
+# docker-compose.yml; empty (tests, development, Celery) = nothing is counted.
+MONITOR_INSTANCE = os.getenv("MONITOR_INSTANCE", "").strip()
+WEB_INSTANCES = _csv_setting("WEB_INSTANCES", ["web", "web2"])
+APP_VERSION = os.getenv("APP_VERSION", "").strip()  # git commit, set when the image is built
+
 MIDDLEWARE = [
+    # Outermost, so it times everything and sees the final status.
+    "monitoring.middleware.request_metrics",
     # First so 400/401/403/500 responses still receive ACAO for allowed origins.
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
@@ -557,6 +566,7 @@ CELERY_TASK_ROUTES = {
     "analytics.tasks.refresh_month_stats": {"queue": HEAVY_QUEUE},
     "loyalty.tasks.expire_idle_points": {"queue": HEAVY_QUEUE},
     "referrals.tasks.release_referrals": {"queue": HEAVY_QUEUE},
+    "monitoring.tasks.cleanup_server_status": {"queue": HEAVY_QUEUE},
     "tenants.tasks.refresh_discover_facts": {"queue": HEAVY_QUEUE},
     "tenants.tasks.fetch_city_area_task": {"queue": HEAVY_QUEUE},
     "tenants.tasks.retry_city_areas": {"queue": HEAVY_QUEUE},
@@ -568,6 +578,17 @@ CELERY_TASK_ROUTES = {
 # sit on short ones it has already claimed.
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_BEAT_SCHEDULE = {
+    # Server status page: numbers, history and alerts for superusers. The
+    # "expires" drops runs that waited in a full queue instead of piling up.
+    "monitoring-collect": {
+        "task": "monitoring.tasks.collect_server_status",
+        "schedule": 60.0,
+        "options": {"expires": 50},
+    },
+    "monitoring-cleanup": {
+        "task": "monitoring.tasks.cleanup_server_status",
+        "schedule": crontab(hour=23, minute=50),
+    },
     "expire-orphan-uploads": {
         "task": "uploads.tasks.expire_orphan_uploads",
         "schedule": 3600.0,

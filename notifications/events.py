@@ -655,6 +655,14 @@ def wallet_health_problem(report: dict) -> None:
     )
 
 
+@_safe
+def server_alert(type_: str, data: dict) -> None:
+    """Superusers: a server problem started, or is over (monitoring.alerts)."""
+    notify(
+        recipients=platform_superusers(), type_=type_, data=data, link_href="/console/platform/monitoring",
+    )
+
+
 # ── Wallet ───────────────────────────────────────────────────────────────────
 
 

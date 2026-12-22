@@ -37,4 +37,8 @@ RUN pip install --upgrade pip && \
 
 COPY . .
 
+# Last, so a new commit does not rebuild the packages above.
+ARG APP_VERSION=""
+ENV APP_VERSION=$APP_VERSION
+
 CMD ["gunicorn", "SmartRestaurant.wsgi:application", "--bind", "0.0.0.0:8000", "--reload"]
