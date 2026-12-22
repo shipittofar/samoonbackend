@@ -27,6 +27,8 @@ def _coerce_tenant_dto(cached) -> TenantDTO | None:
     if isinstance(cached, TenantDTO):
         return cached
     if isinstance(cached, dict):
+        if "category_ids" not in cached:
+            return None  # cached before categories existed: rebuild
         return TenantDTO.from_cache_dict(cached)
     # Legacy pickled model — treat as miss so we rebuild a DTO.
     return None
@@ -38,6 +40,8 @@ def _coerce_branch_dto(cached) -> BranchDTO | None:
     if isinstance(cached, BranchDTO):
         return cached
     if isinstance(cached, dict):
+        if "category_ids" not in cached:
+            return None  # cached before categories existed: rebuild
         return BranchDTO.from_cache_dict(cached)
     return None
 
@@ -54,7 +58,8 @@ def _coerce_discover_list(cached) -> list[TenantDiscoverDTO] | None:
         elif isinstance(item, dict):
             # Entries cached before branches carried reservations_enabled
             # would read every branch as "no reservations": rebuild instead.
-            if any(
+            # Same for entries from before categories.
+            if "category_ids" not in item or any(
                 isinstance(b, dict) and "reservations_enabled" not in b
                 for b in item.get("branches") or []
             ):
@@ -86,7 +91,7 @@ class TenantDataAccessLayer:
     @staticmethod
     def _tenant_detail_queryset():
         return annotate_qr_code(
-            Tenant.objects.select_related("owner", "owner__user"),
+            Tenant.objects.select_related("owner", "owner__user").prefetch_related("category_links"),
             QrEntityType.TENANT,
         )
 
@@ -185,6 +190,7 @@ class TenantDataAccessLayer:
             BranchDataAccessLayer.public_visible_branches_queryset()
             .prefetch_related(
                 "working_hours",
+                "category_links",
                 # Published AND orderable items only, popular first (the DTO
                 # dedupes and caps them). `objects` already hides soft-deleted rows.
                 Prefetch(
@@ -208,7 +214,7 @@ class TenantDataAccessLayer:
                 Tenant.objects.filter(**PUBLIC_TENANT_FILTER),
                 QrEntityType.TENANT,
             )
-            .prefetch_related(Prefetch("branches", queryset=public_branches_qs))
+            .prefetch_related("category_links", Prefetch("branches", queryset=public_branches_qs))
             .order_by("-created_at")
         )
         data = [TenantDiscoverDTO.from_model(t) for t in rows]
@@ -274,7 +280,7 @@ class TenantDataAccessLayer:
     @staticmethod
     def get_public_tenants():
         return annotate_qr_code(
-            Tenant.objects.filter(**PUBLIC_TENANT_FILTER),
+            Tenant.objects.filter(**PUBLIC_TENANT_FILTER).prefetch_related("category_links"),
             QrEntityType.TENANT,
         ).order_by("-created_at")
 
@@ -284,7 +290,7 @@ class TenantDataAccessLayer:
             Tenant.objects.filter(
                 status=TenantStatus.ACTIVE,
                 owner__user=user,
-            ).select_related("owner", "owner__user"),
+            ).select_related("owner", "owner__user").prefetch_related("category_links"),
             QrEntityType.TENANT,
         ).order_by("-created_at")
 
@@ -344,7 +350,7 @@ class BranchDataAccessLayer:
         return annotate_qr_code(
             Branch.objects
             .select_related("tenant", "tenant__owner", "tenant__owner__user")
-            .prefetch_related("working_hours"),
+            .prefetch_related("working_hours", "category_links", "tenant__category_links"),
             QrEntityType.BRANCH,
         )
 

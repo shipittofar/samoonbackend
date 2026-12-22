@@ -12,13 +12,19 @@ from menu.models import MenuCategory, MenuItem
 from reviews.models import Review
 from tenants.services import discover_facts
 from tenants.tasks import refresh_discover_facts
+from tenants.tests.category_helpers import category, give, translation_language
 
 
 class DiscoverFactsTests(TestCase):
+    @property
+    def tags(self):
+        return [category("cafe", slug).names["fa"] for slug in ("specialty-coffee", "bakery-cafe")]
+
     def setUp(self):
         cache.clear()
         self.owner, self.tenant = make_tenant(business_types=["cafe"])
-        self.branch = self.branch_of(self.tenant, name="A", cuisines=["Coffee", "Cake"])
+        self.branch = self.branch_of(self.tenant, name="A")
+        give(self.tenant, "cafe", "specialty-coffee", "bakery-cafe")
 
     def branch_of(self, tenant, **kwargs):
         return make_branch(tenant, status="active", is_active=True, **kwargs)
@@ -33,14 +39,27 @@ class DiscoverFactsTests(TestCase):
         return discover_facts.facts_of((tenant or self.tenant).id)
 
     def test_tags_come_from_all_branches_then_the_menu(self):
-        self.branch_of(self.tenant, name="B", cuisines=["Breakfast", "Cake", "coffee"])
+        own = self.branch_of(self.tenant, name="B")
+        give(own, "cafe", "dessert-cafe", "bakery-cafe")
         self.menu(self.branch, 5, "Hot drinks", ("A", "B"))
-        self.menu(self.branch, 5, "cake")
-        self.assertEqual(self.facts()["tags"], ["Coffee", "Cake", "Breakfast", "Hot drinks"])
+        self.menu(self.branch, 5, "bakery CAFE")
+        with translation_language("en"):
+            tags = self.facts()["tags"]
+        # Bakery is on both branches; the menu's own "bakery CAFE" is not repeated.
+        self.assertEqual(tags[0], "Bakery Cafe")
+        self.assertEqual(sorted(tags[1:3]), ["Dessert Cafe", "Specialty Coffee"])
+        self.assertEqual(tags[3:], ["Hot drinks"])
+
+    def test_tags_are_named_in_the_request_language(self):
+        self.facts()
+        for language, name in (("en", "Specialty Coffee"), ("fa", category("cafe", "specialty-coffee").names["fa"])):
+            with translation_language(language):
+                self.assertEqual(discover_facts.facts_of(self.tenant.id)["tags"][0], name)
 
     def test_hidden_branches_do_not_count(self):
-        self.branch_of(self.tenant, cuisines=["Secret"], marketplace_visible=False)
-        self.assertNotIn("Secret", self.facts()["tags"])
+        hidden = self.branch_of(self.tenant, marketplace_visible=False)
+        give(hidden, "cafe", "study-cafe")
+        self.assertNotIn(category("cafe", "study-cafe").names["fa"], self.facts()["tags"])
 
     def test_price_level_compares_businesses_of_the_same_type(self):
         self.menu(self.branch, 10)
@@ -86,16 +105,16 @@ class DiscoverFactsTests(TestCase):
         self.assertEqual(res.status_code, 200, res.content)
         shown = res.json()["settings"]["marketplace"]
         self.assertEqual((shown["tagline"], shown["featured"], shown["popular"]), ("Hi", False, False))
-        self.assertEqual(shown["tags"], ["Coffee", "Cake"])
+        self.assertEqual(shown["tags"], self.tags)
         self.assertNotIn("priceLevel", shown)
         self.tenant.refresh_from_db()
         self.assertEqual(self.tenant.settings["marketplace"], {"tagline": "Hi"})
         # The same values are public.
         row = APIClient().get("/api/public/discover/").json()["results"][0]["marketplace"]
-        self.assertEqual((row["tags"], row["featured"], row["isNew"]), (["Coffee", "Cake"], False, True))
+        self.assertEqual((row["tags"], row["featured"], row["isNew"]), (self.tags, False, True))
 
     def test_a_business_without_an_entry_is_worked_out_at_once_and_hourly(self):
-        self.assertEqual(discover_facts.facts_of(self.tenant.id)["tags"], ["Coffee", "Cake"])
+        self.assertEqual(discover_facts.facts_of(self.tenant.id)["tags"], self.tags)
         with self.assertNumQueries(0):
             discover_facts.facts_of(self.tenant.id)
         self.assertEqual(refresh_discover_facts()["businesses"], 1)

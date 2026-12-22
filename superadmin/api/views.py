@@ -22,6 +22,7 @@ from accounts.models import User
 from menu.models import MenuCategory, MenuItem, MenuTemplate
 from orders.models import Order
 from reservations.models import Reservation
+from tenants.categories import tenant_items
 from tenants.models import Branch, BusinessRequest, BusinessRequestStatus, Owner, Tenant
 from tenants.services import business_request_bll
 
@@ -178,6 +179,7 @@ class TenantDetailView(APIView):
             "status": tenant.status,
             "is_active": tenant.is_active,
             "business_types": tenant.business_types or [],
+            "categories": tenant_items(tenant),
             "tax_percentage": str(tenant.tax_percentage),
             "service_charge_percentage": str(tenant.service_charge_percentage),
             "settings": tenant.settings or {},

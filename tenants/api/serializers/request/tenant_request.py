@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from rest_framework import serializers
 
-from tenants.api.serializers.fields import BusinessTypesField
+from tenants.api.serializers.fields import BusinessTypesField, CategoryIdsField
 from tenants.models import (
     TenantStatus,
     BranchStatus,
@@ -66,6 +66,8 @@ class TenantCreateSerializer(serializers.Serializer):
     hero_image_asset_id = serializers.UUIDField(required=False, allow_null=True)
 
     business_types = BusinessTypesField(required=False, default=list)
+    # Left out on update = unchanged (minus those the new type does not have).
+    category_ids = CategoryIdsField(required=False)
     status = serializers.ChoiceField(
         choices=TenantStatus.choices,
         required=False,
@@ -114,6 +116,13 @@ class TenantUpdateSerializer(TenantCreateSerializer):
     """Same shape as create; kept as a subclass so future field-level
     differences don't have to be duplicated by hand."""
     pass
+
+
+class TenantClassificationSerializer(serializers.Serializer):
+    """What kind of business it is: its type(s) and categories, together."""
+
+    business_types = BusinessTypesField(required=False, allow_empty=False)
+    category_ids = CategoryIdsField(required=False)
 
 
 class BranchCheckoutConfigSerializer(serializers.Serializer):
@@ -257,7 +266,8 @@ class BranchConsoleCreateSerializer(serializers.Serializer):
     maxCapacity = serializers.IntegerField(required=False, allow_null=True, min_value=0)
     orderWarnMinutes = serializers.IntegerField(required=False, min_value=0, max_value=1440)
     orderAutoCancelMinutes = serializers.IntegerField(required=False, min_value=0, max_value=1440)
-    cuisines = serializers.ListField(child=serializers.CharField(), required=False, default=list)
+    # The branch's own categories; empty = it shows the business's.
+    category_ids = CategoryIdsField(required=False)
     amenities = serializers.ListField(child=serializers.CharField(), required=False, default=list)
     # Where the branch serves customers; null clears it (see tenants.service_area).
     serviceArea = serializers.JSONField(required=False, allow_null=True)
@@ -489,9 +499,7 @@ class BranchCreateSerializer(serializers.Serializer):
     order_warn_minutes = serializers.IntegerField(required=False, min_value=0, max_value=1440)
     order_auto_cancel_minutes = serializers.IntegerField(required=False, min_value=0, max_value=1440)
 
-    cuisines = serializers.ListField(
-        child=serializers.CharField(), required=False, default=list,
-    )
+    category_ids = CategoryIdsField(required=False)
     amenities = serializers.ListField(
         child=serializers.CharField(), required=False, default=list,
     )
@@ -537,7 +545,7 @@ class BranchCreateSerializer(serializers.Serializer):
             data["hero_image"] = data["heroImage"]
 
         # multipart/form-data sends these as JSON strings — decode before validation
-        for field in ("working_hours", "settings", "metadata", "cuisines", "amenities"):
+        for field in ("working_hours", "settings", "metadata", "amenities"):
             raw = data.get(field)
             if isinstance(raw, str):
                 try:
@@ -571,7 +579,7 @@ class BranchConsoleUpdateSerializer(BranchConsoleCreateSerializer):
 
     _JSON_STRING_FIELDS = (
         "settings", "businessHours", "location", "contact", "metadata", "checkout",
-        "cuisines", "amenities", "serviceArea",
+        "amenities", "serviceArea",
     )
 
     def validate(self, attrs):

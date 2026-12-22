@@ -203,36 +203,41 @@ def _country(preferred: str = "") -> str:
     return preferred
 
 
-def translate_missing(amenities, *, country: str = "") -> list:
-    """Fill the empty languages of ``amenities`` with AI names (never overwrite). Returns the changed ones."""
+def translate_names(entries: dict, *, instructions: str, country: str = "") -> dict:
+    """AI names for the empty languages of ``{key: names}`` (given names are never
+    overwritten). Returns only the entries that gained a name, complete."""
     from ai import router
 
-    todo = [a for a in amenities if missing_languages(a.names)]
+    todo = {key: names or {} for key, names in entries.items() if missing_languages(names)}
     if not todo:
-        return []
-    country = _country(country)
-    payload = [{"key": a.key, **{code: (a.names or {}).get(code, "") for code in AMENITY_LANGUAGES}} for a in todo]
+        return {}
+    payload = [{"key": key, **{code: names.get(code, "") for code in AMENITY_LANGUAGES}}
+               for key, names in todo.items()]
     try:
         routed = router.run(
-            country_code=country, images=[], instructions=INSTRUCTIONS, schema=SCHEMA,
+            country_code=_country(country), images=[], instructions=instructions, schema=SCHEMA,
             text=json.dumps(payload, ensure_ascii=False), max_output_tokens=8000,
         )
     except router.NoProviderAnswered as exc:
         raise TranslationUnavailable(exc.code, exc.message) from exc
     answers = {str(e.get("key")): e for e in (routed.result.data.get("entries") or []) if isinstance(e, dict)}
-    changed = []
-    for amenity in todo:
-        answer = clean_names(answers.get(amenity.key) or {})
-        names = dict(amenity.names or {})
-        added = False
-        for code in missing_languages(names):
-            if answer.get(code):
-                names[code] = answer[code]
-                added = True
+    out = {}
+    for key, names in todo.items():
+        answer = clean_names(answers.get(key) or {})
+        added = {code: answer[code] for code in missing_languages(names) if answer.get(code)}
         if added:
-            amenity.names = names
-            amenity.save(update_fields=["names", "updated_at"])
-            changed.append(amenity)
-    if changed:
-        clear_cache()
+            out[key] = {**names, **added}
+    return out
+
+
+def translate_missing(amenities, *, country: str = "") -> list:
+    """Fill the empty languages of ``amenities`` with AI names (never overwrite). Returns the changed ones."""
+    by_key = {a.key: a for a in amenities}
+    filled = translate_names({k: a.names for k, a in by_key.items()}, instructions=INSTRUCTIONS, country=country)
+    changed = []
+    for key, names in filled.items():
+        amenity = by_key[key]
+        amenity.names = names
+        amenity.save(update_fields=["names", "updated_at"])
+        changed.append(amenity)
     return changed

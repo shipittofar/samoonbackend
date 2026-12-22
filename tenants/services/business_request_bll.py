@@ -11,6 +11,7 @@ from rest_framework.exceptions import ValidationError
 from access.authorization.platform import is_platform_superuser
 from core.exceptions import PermissionDeniedException
 from notifications import events as notification_events
+from tenants import categories
 from tenants.models import BusinessRequest, BusinessRequestStatus, Owner
 from tenants.models.tenant import OwnerStatus
 
@@ -22,10 +23,13 @@ def may_create_business_directly(user) -> bool:
     return is_platform_superuser(user)
 
 
+@transaction.atomic
 def file_request(*, user, **data) -> BusinessRequest:
     if BusinessRequest.objects.filter(user=user, status=BusinessRequestStatus.PENDING).exists():
         raise ValidationError({"detail": "You already have a request waiting for review."})
+    category_ids = data.pop("category_ids", [])
     item = BusinessRequest.objects.create(user=user, **data)
+    categories.set_links(item, category_ids)
     notification_events.business_request_created(item)
     return item
 
@@ -68,6 +72,9 @@ def approve(*, request_id, actor) -> BusinessRequest:
         description=item.description,
         business_types=[item.business_type],
     )
+    # Kept even when one was turned off since the applicant chose it.
+    chosen = categories.link_ids(item)
+    categories.set_links(tenant, categories.resolve(chosen, [item.business_type], keep=chosen))
     branch_data = {
         "name": item.name,
         "phone": item.phone,

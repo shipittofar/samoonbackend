@@ -27,6 +27,10 @@ urlpatterns = [
          TenantSettingsPatchAPIView.as_view(),
          name="tenant-settings-patch"
          ),
+    path("<uuid:tenant_id>/classification/",
+         TenantClassificationAPIView.as_view(),
+         name="tenant-classification"
+         ),
     path("<uuid:tenant_id>/qr/",
          TenantQrRetrieveAPIView.as_view(),
          name="tenant-qr"

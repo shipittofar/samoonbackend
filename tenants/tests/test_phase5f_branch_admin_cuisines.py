@@ -1,4 +1,5 @@
-"""Phase 5F: Branch Admin exposes Branch.cuisines and Branch.amenities."""
+"""Branch Admin: Branch.amenities can be edited; the old Branch.cuisines text
+is only shown (business categories replaced it, see test_business_categories)."""
 import json
 import uuid
 
@@ -63,7 +64,6 @@ def admin_form_data(tenant, **overrides):
         # Shown with their defaults on the admin page, so always submitted.
         "order_warn_minutes": "10",
         "order_auto_cancel_minutes": "30",
-        "cuisines": json.dumps(["Persian", "Italian"]),
         "amenities": json.dumps(["WiFi", "Parking"]),
         "settings": json.dumps({}),
         "metadata": json.dumps({}),
@@ -84,15 +84,15 @@ class BranchAdminCuisinesAmenitiesTests(TestCase):
         self.assertNotIn("cuisines", BranchInline.fields)
         self.assertNotIn("amenities", BranchInline.fields)
 
-    def test_admin_can_create_branch_with_cuisines_and_amenities(self):
+    def test_admin_can_create_branch_with_amenities(self):
         tenant = make_tenant()
         form = branch_form_class()(data=admin_form_data(tenant))
         self.assertTrue(form.is_valid(), form.errors)
         branch = form.save()
-        self.assertEqual(branch.cuisines, ["Persian", "Italian"])
+        self.assertEqual(branch.cuisines, [])
         self.assertEqual(branch.amenities, ["WiFi", "Parking"])
 
-    def test_admin_can_edit_cuisines_and_amenities(self):
+    def test_admin_edits_amenities_and_keeps_old_cuisines(self):
         tenant = make_tenant()
         branch = Branch.objects.create(
             tenant=tenant,
@@ -115,7 +115,7 @@ class BranchAdminCuisinesAmenitiesTests(TestCase):
         self.assertTrue(form.is_valid(), form.errors)
         form.save()
         branch.refresh_from_db()
-        self.assertEqual(branch.cuisines, ["Persian"])
+        self.assertEqual(branch.cuisines, ["Old"])
         self.assertEqual(branch.amenities, ["WiFi"])
         self.assertEqual(branch.city, "Rome")
         self.assertTrue(branch.ordering_enabled)
@@ -129,7 +129,7 @@ class BranchAdminCuisinesAmenitiesTests(TestCase):
             amenities=["WiFi", "Parking"],
         )
         form = branch_form_class()(instance=branch)
-        self.assertEqual(form.initial["cuisines"], ["Persian", "Italian"])
+        self.assertNotIn("cuisines", form.fields)
         self.assertEqual(form.initial["amenities"], ["WiFi", "Parking"])
 
     def test_admin_save_does_not_modify_tenant_settings(self):

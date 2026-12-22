@@ -109,7 +109,13 @@ class Tenant(WebPImageMixin, models.Model):
             self.business_types = validate_business_types(self.business_types)
         self.settings = strip_phase1_deprecated_tenant_settings(self.settings)
         assign_unique_slug(self, Tenant)
+        is_new = self._state.adding
         super().save(*args, **kwargs)
+        fields = kwargs.get("update_fields")
+        if not is_new and (fields is None or "business_types" in fields):
+            from tenants.categories import prune
+
+            prune(self)
         from tenants.services.qr_bll import QrCodeBusinessLogicLayer
 
         QrCodeBusinessLogicLayer.attach_after_save(self)
@@ -303,7 +309,9 @@ class Branch(WebPImageMixin, models.Model):
         default=10, validators=[MinValueValidator(1), MaxValueValidator(180)],
     )
 
-    cuisines = models.JSONField(default=list, blank=True)
+    # Free-text cuisines from before categories (copied to BranchCategory /
+    # TenantCategory in migration 0036). Kept as a record; nothing reads it.
+    cuisines = models.JSONField(default=list, blank=True, editable=False)
     amenities = models.JSONField(default=list, blank=True)
 
     # --- extension settings (non-operational JSON only) ---

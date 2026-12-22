@@ -93,6 +93,7 @@ class TenantDetailLookupTests(TestCase):
                 "discoverCover",
                 "heroImage",
                 "business_types",
+                "categories",
                 "is_active",
                 "status",
                 "settings",

@@ -26,6 +26,12 @@ def _qr_code_value(obj) -> str | None:
     return value or None
 
 
+def _category_ids(obj) -> list[int]:
+    from tenants.categories import link_ids
+
+    return link_ids(obj) if obj is not None else []
+
+
 def _image_url(file_field) -> str | None:
     if not file_field:
         return None
@@ -90,6 +96,8 @@ class TenantDTO:
     created_at: datetime
     updated_at: datetime
     qr_code: str | None = None
+    # Chosen BusinessCategory ids; names come at response time (tenants.categories).
+    category_ids: list = field(default_factory=list)
 
     @classmethod
     def from_model(cls, tenant) -> TenantDTO:
@@ -118,6 +126,7 @@ class TenantDTO:
             created_at=tenant.created_at,
             updated_at=tenant.updated_at,
             qr_code=_qr_code_value(tenant),
+            category_ids=_category_ids(tenant),
         )
 
     def to_cache_dict(self) -> dict[str, Any]:
@@ -199,7 +208,6 @@ class BranchDTO:
     max_capacity: int | None
     order_warn_minutes: int
     order_auto_cancel_minutes: int
-    cuisines: list
     amenities: list
     settings: dict
     metadata: dict
@@ -217,6 +225,9 @@ class BranchDTO:
     # The picked city (geo.City); responses show its name in the viewer's language.
     geo_city_id: int | None = None
     province: str = ""
+    # The branch's own BusinessCategory ids (empty = the business's), and the business's.
+    category_ids: list = field(default_factory=list)
+    tenant_category_ids: list = field(default_factory=list)
 
     @classmethod
     def from_model(cls, branch) -> BranchDTO:
@@ -282,7 +293,6 @@ class BranchDTO:
             max_capacity=branch.max_capacity,
             order_warn_minutes=branch.order_warn_minutes,
             order_auto_cancel_minutes=branch.order_auto_cancel_minutes,
-            cuisines=list(branch.cuisines or []),
             amenities=list(branch.amenities or []),
             settings=dict(branch.settings or {}),
             metadata=dict(branch.metadata or {}),
@@ -298,6 +308,8 @@ class BranchDTO:
             city_area_id=branch.city_area_id,
             geo_city_id=getattr(branch, "geo_city_id", None),
             province=getattr(branch, "province", "") or "",
+            category_ids=_category_ids(branch),
+            tenant_category_ids=_category_ids(tenant),
         )
 
     def to_cache_dict(self) -> dict[str, Any]:
@@ -316,7 +328,6 @@ class BranchDTO:
         payload.setdefault("tenant_slug", "")
         payload.setdefault("tenant_is_active", False)
         payload.setdefault("tenant_status", "inactive")
-        payload.setdefault("cuisines", [])
         payload.setdefault("amenities", [])
         payload.setdefault("hero_image", None)
         payload.setdefault("hero_image_url", None)
@@ -357,8 +368,9 @@ class BranchDiscoverDTO:
     cover_image_url: str | None = None
     hero_image: str | None = None
     hero_image_url: str | None = None
-    cuisines: list = field(default_factory=list)
     amenities: list = field(default_factory=list)
+    category_ids: list = field(default_factory=list)
+    tenant_category_ids: list = field(default_factory=list)
     working_hours: list[WorkingHourDTO] = field(default_factory=list)
     qr_code: str | None = None
     # Location / nearby search (defaults keep older cached entries loadable).
@@ -411,8 +423,9 @@ class BranchDiscoverDTO:
             cover_image_url=_image_url(branch.cover_image),
             hero_image=_image_name(branch.hero_image),
             hero_image_url=_image_url(branch.hero_image),
-            cuisines=list(branch.cuisines or []),
             amenities=list(branch.amenities or []),
+            category_ids=_category_ids(branch),
+            tenant_category_ids=_category_ids(branch.tenant),
             working_hours=[
                 WorkingHourDTO.from_model(wh) for wh in branch.working_hours.all()
             ],
@@ -445,7 +458,6 @@ class BranchDiscoverDTO:
         ]
         payload = dict(data)
         payload["working_hours"] = hours
-        payload.setdefault("cuisines", [])
         payload.setdefault("amenities", [])
         payload.setdefault("email", "")
         payload.setdefault("phone", "")
@@ -487,6 +499,7 @@ class TenantDiscoverDTO:
     hero_image: str | None = None
     hero_image_url: str | None = None
     qr_code: str | None = None
+    category_ids: list = field(default_factory=list)
     branches: list[BranchDiscoverDTO] = field(default_factory=list)
 
     @classmethod
@@ -510,6 +523,7 @@ class TenantDiscoverDTO:
             hero_image=_image_name(tenant.hero_image),
             hero_image_url=_image_url(tenant.hero_image),
             qr_code=_qr_code_value(tenant),
+            category_ids=_category_ids(tenant),
             branches=[
                 BranchDiscoverDTO.from_model(branch)
                 for branch in tenant.branches.all()

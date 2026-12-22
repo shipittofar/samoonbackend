@@ -3,7 +3,7 @@
 Nobody types these in. They come from the business's other data and from what
 all its public branches did together:
 
-- tags        the branches' specialities, then their biggest menu categories
+- tags        the categories the business chose, then its biggest menu categories
 - priceLevel  1-4: average menu price next to businesses of the same type
 - popular     among the busiest businesses of the last 30 days
               (orders + reservations + appointments)
@@ -27,7 +27,7 @@ from django.utils import timezone
 
 KEYS = ("tags", "priceLevel", "featured", "popular", "isNew")
 
-CACHE_KEY = "discover:facts:{tenant}"
+CACHE_KEY = "discover:facts:v2:{tenant}"
 # Longer than the hourly refresh, so a late run does not empty the cache.
 TTL = 3 * 60 * 60
 # Without a working cache one answer is reused this long inside the process.
@@ -116,7 +116,8 @@ def _activity(branches: dict) -> Counter:
     return done
 
 
-def _tags(cuisines: dict, branches: dict) -> dict:
+def _menu_names(branches: dict) -> dict:
+    """The biggest menu categories of each business, by number of items."""
     from menu.models import MenuItem
 
     categories = defaultdict(Counter)
@@ -126,19 +127,46 @@ def _tags(cuisines: dict, branches: dict) -> dict:
     ):
         categories[branches[row["branch_id"]][0]][row["category__name"]] += row["n"]
 
-    out = {}
-    for tenant_id in {owner for owner, _ in branches.values()}:
-        tags, seen = [], set()
-        for source, limit in ((cuisines[tenant_id], MAX_TAGS), (categories[tenant_id], FILL_TAGS_TO)):
-            for name, _ in source.most_common():
-                tag = str(name or "").strip()
-                if len(tags) >= limit:
-                    break
-                if tag and _fold(tag) not in seen:
-                    seen.add(_fold(tag))
-                    tags.append(tag)
-        out[tenant_id] = tags
-    return out
+    return {
+        # A few spare ones: some may repeat a chosen category.
+        tenant_id: [str(name) for name, _ in counts.most_common(FILL_TAGS_TO + MAX_TAGS) if name]
+        for tenant_id, counts in categories.items()
+    }
+
+
+def _chosen(branches: dict) -> dict:
+    """Category ids each business shows, the ones of most branches first."""
+    from tenants.models import BranchCategory, TenantCategory
+
+    of_tenant, of_branch = defaultdict(list), defaultdict(list)
+    for tenant_id, category_id in TenantCategory.objects.order_by("id").values_list("tenant_id", "category_id"):
+        of_tenant[tenant_id].append(category_id)
+    for branch_id, category_id in (
+        BranchCategory.objects.filter(branch_id__in=branches).order_by("id").values_list("branch_id", "category_id")
+    ):
+        of_branch[branch_id].append(category_id)
+    counts = {tenant_id: Counter(ids) for tenant_id, ids in of_tenant.items()}
+    for branch_id, (tenant_id, _) in branches.items():
+        counts.setdefault(tenant_id, Counter()).update(of_branch.get(branch_id) or of_tenant.get(tenant_id, []))
+    return {tenant_id: [i for i, _ in counter.most_common(MAX_TAGS)] for tenant_id, counter in counts.items()}
+
+
+def _tags(category_ids: list, menu_names: list) -> list[str]:
+    """Named in the request's language, so not kept in the cache."""
+    from tenants.categories import items
+
+    names = {item["id"]: item["name"] for item in items(category_ids)}
+    chosen = [names[i] for i in category_ids if i in names]
+    tags, seen = [], set()
+    for source, limit in ((chosen, MAX_TAGS), (menu_names, FILL_TAGS_TO)):
+        for name in source:
+            tag = name.strip()
+            if len(tags) >= limit:
+                break
+            if tag and _fold(tag) not in seen:
+                seen.add(_fold(tag))
+                tags.append(tag)
+    return tags
 
 
 def compute() -> dict:
@@ -154,18 +182,12 @@ def compute() -> dict:
     public = set(Tenant.objects.filter(**PUBLIC_TENANT_FILTER).values_list("id", flat=True))
 
     branches: dict = {}
-    cuisines: dict = defaultdict(Counter)
-    # "Coffee" at one branch and "coffee" at another are one speciality.
-    spellings: dict = defaultdict(dict)
     for row in Branch.objects.filter(
         status=BranchStatus.ACTIVE, is_active=True, marketplace_visible=True
-    ).order_by("-is_default", "name").values("id", "tenant_id", "currency", "cuisines"):
+    ).order_by("-is_default", "name").values("id", "tenant_id", "currency"):
         branches[row["id"]] = (row["tenant_id"], row["currency"])
-        for name in {_fold(c): c for c in row["cuisines"] or [] if isinstance(c, str)}.values():
-            spelling = spellings[row["tenant_id"]].setdefault(_fold(name), name.strip())
-            cuisines[row["tenant_id"]][spelling] += 1
 
-    tags = _tags(cuisines, branches)
+    chosen, menu_names = _chosen(branches), _menu_names(branches)
     kinds = {tenant_id: (row["business_types"] or [None])[0] for tenant_id, row in tenants.items()}
     levels = _price_levels(
         {tenant_id: price for tenant_id, price in _average_prices(branches).items() if tenant_id in public}, kinds
@@ -187,7 +209,8 @@ def compute() -> dict:
     facts = {}
     for tenant_id, row in tenants.items():
         entry = {
-            "tags": tags.get(tenant_id, []),
+            "category_ids": chosen.get(tenant_id, []),
+            "menu_names": menu_names.get(tenant_id, []),
             "featured": tenant_id in featured,
             "popular": str(tenant_id) in popular,
             "isNew": row["created_at"] >= new_since,
@@ -208,6 +231,13 @@ def refresh() -> dict:
 
 
 def facts_of(tenant_id) -> dict:
+    facts = dict(_stored(tenant_id))
+    if facts:
+        facts["tags"] = _tags(facts.pop("category_ids", []), facts.pop("menu_names", []))
+    return facts
+
+
+def _stored(tenant_id) -> dict:
     hit = cache.get(CACHE_KEY.format(tenant=tenant_id))
     if hit is not None:
         return hit

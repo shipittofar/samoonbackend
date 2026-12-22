@@ -14,6 +14,15 @@ from tenants.api.views.amenities import (
     AmenityReorderView,
     AmenityTranslateView,
 )
+from tenants.api.views.business_types import (
+    BusinessTypeDetailView,
+    BusinessTypeListView,
+    BusinessTypeReorderView,
+    BusinessTypeTranslateView,
+    CategoryCreateView,
+    CategoryDetailView,
+    CategoryReorderView,
+)
 from platform_settings.api.presets import PresetDetailView, PresetListCreateView
 
 from . import views
@@ -57,6 +66,18 @@ urlpatterns = [
     path("amenities/reorder/", AmenityReorderView.as_view(), name="amenity-reorder"),
     path("amenities/translate/", AmenityTranslateView.as_view(), name="amenity-translate"),
     path("amenities/<int:amenity_id>/", AmenityDetailView.as_view(), name="amenity-detail"),
+    # Business types and their categories
+    path("business-types/", BusinessTypeListView.as_view(), name="business-type-list"),
+    path("business-types/reorder/", BusinessTypeReorderView.as_view(), name="business-type-reorder"),
+    path("business-types/translate/", BusinessTypeTranslateView.as_view(), name="business-type-translate"),
+    path("business-types/<int:type_id>/", BusinessTypeDetailView.as_view(), name="business-type-detail"),
+    path("business-types/<int:type_id>/categories/", CategoryCreateView.as_view(), name="business-category-create"),
+    path(
+        "business-types/<int:type_id>/categories/reorder/",
+        CategoryReorderView.as_view(),
+        name="business-category-reorder",
+    ),
+    path("business-categories/<int:category_id>/", CategoryDetailView.as_view(), name="business-category-detail"),
     # Ready-made settings (kind: working_hours | reservation_rules | website_layout)
     path("presets/<str:kind>/", PresetListCreateView.as_view(), name="preset-list"),
     path("presets/<str:kind>/<uuid:preset_id>/", PresetDetailView.as_view(), name="preset-detail"),

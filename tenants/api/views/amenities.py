@@ -21,7 +21,7 @@ from rest_framework.views import APIView
 
 from superadmin.api.permissions import IsPlatformSuperuser
 from tenants import amenities as service
-from tenants.constants.business_type import BUSINESS_TYPE_VALUES
+from tenants.categories import is_known_type
 from tenants.models import Amenity
 
 
@@ -72,7 +72,7 @@ class AmenityInputSerializer(serializers.Serializer):
 
     def validate_business_types(self, value):
         types = list(dict.fromkeys(t.strip() for t in value if t.strip()))
-        bad = [t for t in types if t not in BUSINESS_TYPE_VALUES]
+        bad = [t for t in types if not is_known_type(t)]
         if bad:
             raise serializers.ValidationError(f"Unknown business type(s): {', '.join(bad)}.")
         return types

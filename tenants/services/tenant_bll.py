@@ -1,7 +1,8 @@
 from django.db import transaction, IntegrityError
 from django.utils import timezone
-from rest_framework.exceptions import NotAuthenticated
+from rest_framework.exceptions import NotAuthenticated, ValidationError
 
+from tenants import categories
 from tenants.models import Tenant, Branch, WorkingHour, TenantStatus
 from tenants.service_area import resolve_location_verified_at
 from tenants.services.tenant_activation import (
@@ -116,6 +117,21 @@ def _assert_owns_tenant(user, tenant) -> None:
         raise TenantPermissionDeniedException()
 
 
+def _save_categories(owner, ids, business_types) -> bool:
+    """Save the chosen categories of a business or branch, or answer 400."""
+    try:
+        return categories.choose(owner, ids, business_types)
+    except categories.CategoryError as exc:
+        raise ValidationError({"category_ids": [str(exc)]}) from exc
+
+
+def _check_new_types(business_types, current=()) -> None:
+    try:
+        categories.check_new_types(business_types, current)
+    except categories.CategoryError as exc:
+        raise ValidationError({"business_types": [str(exc)]}) from exc
+
+
 class TenantBusinessLogicLayer:
 
     @staticmethod
@@ -132,11 +148,15 @@ class TenantBusinessLogicLayer:
         # Branch lifecycle: new tenants start inactive until the first branch exists.
         data["status"] = initial_tenant_status()
         media = _extract_media(data, TENANT_MEDIA)
+        category_ids = data.pop("category_ids", None)
+        _check_new_types(data.get("business_types"))
 
         try:
             tenant = Tenant.objects.create(**data)
         except IntegrityError:
             raise DuplicateTenantException()
+        if category_ids:
+            _save_categories(tenant, category_ids, tenant.business_types)
 
         media_fields = _apply_extracted_media(
             tenant, user, tenant.id, media, ingest_legacy=True, entity_type="tenant",
@@ -157,7 +177,6 @@ class TenantBusinessLogicLayer:
             TenantSettingsContractError,
             merge_settings_patch,
         )
-        from rest_framework.exceptions import ValidationError
 
         tenant = tenant_dal.get_tenant_for_update(tenant_id)
         if not tenant:
@@ -172,6 +191,24 @@ class TenantBusinessLogicLayer:
         transaction.on_commit(
             lambda: tenant_dal.invalidate_tenant_cache(tenant.id, owner_user_id)
         )
+        return tenant
+
+    @staticmethod
+    @transaction.atomic
+    def classify_tenant(user, tenant_id, *, business_types=None, category_ids=None) -> Tenant:
+        """Set the type(s) and categories together. Categories the new type does
+        not have are dropped, on the business and its branches (Tenant.save)."""
+        tenant = tenant_dal.get_tenant_for_update(tenant_id, lock=True)
+        if not tenant:
+            raise TenantNotFoundException()
+        _assert_owns_tenant(user, tenant)
+        if business_types is not None and business_types != tenant.business_types:
+            _check_new_types(business_types, tenant.business_types)
+            tenant.business_types = business_types
+            tenant.save(update_fields=["business_types", "updated_at"])
+        if category_ids is not None:
+            _save_categories(tenant, category_ids, tenant.business_types)
+        categories.drop_business_caches([tenant.pk])
         return tenant
 
     @staticmethod
@@ -196,7 +233,9 @@ class TenantBusinessLogicLayer:
             "tax_percentage", tenant.tax_percentage)
         tenant.service_charge_percentage = data.get(
             "service_charge_percentage", tenant.service_charge_percentage)
-        tenant.business_types = data.get("business_types", tenant.business_types)
+        if "business_types" in data:
+            _check_new_types(data["business_types"], tenant.business_types)
+            tenant.business_types = data["business_types"]
         tenant.status = data["status"]
         tenant.settings = data.get("settings", tenant.settings)
 
@@ -217,6 +256,8 @@ class TenantBusinessLogicLayer:
             tenant.save(update_fields=list(dict.fromkeys(update_fields)))
         except IntegrityError:
             raise DuplicateTenantException()
+        if "category_ids" in data and _save_categories(tenant, data["category_ids"], tenant.business_types):
+            categories.drop_business_caches([tenant.pk])
 
         owner_user_id = tenant.owner_user_id
         transaction.on_commit(
@@ -418,9 +459,12 @@ class BranchBusinessLogicLayer:
                 now=timezone.now(),
             )
         media = _extract_media(data, BRANCH_MEDIA)
+        category_ids = data.pop("category_ids", None)
 
         had_lifecycle_branches = lifecycle_branches_exist(tenant.id)
         branch = Branch.objects.create(tenant_id=tenant.id, **data)
+        if category_ids:
+            _save_categories(branch, category_ids, tenant.business_types)
         media_fields = _apply_extracted_media(
             branch,
             user,
@@ -518,7 +562,6 @@ class BranchBusinessLogicLayer:
         branch.status = data.get("status", branch.status)
         branch.is_active = data.get("is_active", branch.is_active)
         branch.is_default = data.get("is_default", branch.is_default)
-        branch.cuisines = data.get("cuisines", branch.cuisines)
         branch.amenities = data.get("amenities", branch.amenities)
 
         update_fields = [
@@ -530,11 +573,14 @@ class BranchBusinessLogicLayer:
             "time_zone", "currency", "language",
             "settings", "metadata",
             "status", "is_active", "is_default",
-            "cuisines", "amenities",
+            "amenities",
             "updated_at",
         ] + checkout_updates + media_fields
 
         branch.save(update_fields=list(dict.fromkeys(update_fields)))
+
+        if "category_ids" in data:
+            _save_categories(branch, data["category_ids"], branch.tenant.business_types)
 
         if working_hours_data is not None:
             BranchBusinessLogicLayer._sync_working_hours(
@@ -594,7 +640,6 @@ class BranchBusinessLogicLayer:
             "status": "status",
             "is_active": "is_active",
             "is_default": "is_default",
-            "cuisines": "cuisines",
             "amenities": "amenities",
         }
         # Decide before the coordinates are overwritten below.
@@ -656,6 +701,9 @@ class BranchBusinessLogicLayer:
             update_fields.append("metadata")
 
         branch.save(update_fields=list(dict.fromkeys(update_fields)))
+
+        if "category_ids" in data:
+            _save_categories(branch, data["category_ids"], branch.tenant.business_types)
 
         if "working_hours" in data:
             BranchBusinessLogicLayer._sync_working_hours(

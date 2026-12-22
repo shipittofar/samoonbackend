@@ -96,6 +96,20 @@ class TenantSettingsPatchAPIView(APIView):
         return Response(TenantResponseSerializer(tenant, context={"request": request}).data)
 
 
+@extend_schema(
+    tags=["Tenant - Tenant"], summary="Set a business's type(s) and categories",
+    request=TenantClassificationSerializer, responses=TenantResponseSerializer,
+)
+class TenantClassificationAPIView(APIView):
+    permission_classes = (IsAuthenticated,)
+
+    def patch(self, request, tenant_id, *args, **kwargs):
+        body = TenantClassificationSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        tenant = tenant_bll.classify_tenant(request.user, tenant_id, **body.validated_data)
+        return Response(TenantResponseSerializer(tenant, context={"request": request}).data)
+
+
 @extend_schema(tags=["Tenant - Tenant"], summary="retrieve Tenant (public catalog)")
 class TenantRetrieveAPIView(RetrieveAPIView):
     """Public tenant detail — hidden/non-listable tenants return 404."""

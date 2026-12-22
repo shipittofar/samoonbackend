@@ -61,19 +61,16 @@ def _hero_asset(asset_id):
     return asset
 
 
-def _clean_image(raw, order: int, assets: dict):
-    if not isinstance(raw, dict):
-        return None
-    src = raw.get("src") if isinstance(raw.get("src"), str) else ""
-    src = src.strip()
-    asset_id = raw.get("assetId") or raw.get("asset_id")
+def _clean_src(src, asset_id, assets: dict) -> tuple[str, str | None]:
+    """(url, asset id) of one picture; an uploaded picture's own URL wins."""
+    src = src.strip() if isinstance(src, str) else ""
     if asset_id:
         asset = _hero_asset(asset_id)
         assets[str(asset.id)] = asset
         src = asset.public_url() or src
         asset_id = str(asset.id)
     if not src:
-        return None
+        return "", None
     lowered = src.lower()
     if lowered.startswith(("data:", "blob:")) or not (
         lowered.startswith(("https://", "http://")) or src.startswith("/")
@@ -81,6 +78,17 @@ def _clean_image(raw, order: int, assets: dict):
         raise ValidationError({"backgroundImages": "Image src must be an http(s) URL or a site path."})
     if len(src) > 2000:
         raise ValidationError({"backgroundImages": "Image src is too long."})
+    return src, asset_id or None
+
+
+def _clean_image(raw, order: int, assets: dict):
+    if not isinstance(raw, dict):
+        return None
+    src, asset_id = _clean_src(raw.get("src"), raw.get("assetId") or raw.get("asset_id"), assets)
+    if not src:
+        return None
+    # Optional upright picture for phones.
+    mobile_src, mobile_asset_id = _clean_src(raw.get("mobileSrc"), raw.get("mobileAssetId"), assets)
 
     image_id = raw.get("id") if isinstance(raw.get("id"), str) and raw.get("id").strip() else f"platform-hero-{order}"
     image = {
@@ -91,6 +99,10 @@ def _clean_image(raw, order: int, assets: dict):
     }
     if asset_id:
         image["assetId"] = asset_id
+    if mobile_src:
+        image["mobileSrc"] = mobile_src
+    if mobile_asset_id:
+        image["mobileAssetId"] = mobile_asset_id
     alt = raw.get("altText")
     if isinstance(alt, str) and alt.strip():
         image["altText"] = alt.strip()[:300]
@@ -125,7 +137,12 @@ def _normalize(raw) -> tuple[dict, dict]:
 
 
 def _asset_ids(hero: dict | None) -> set[str]:
-    return {img["assetId"] for img in (hero or {}).get("backgroundImages", []) if img.get("assetId")}
+    return {
+        img[key]
+        for img in (hero or {}).get("backgroundImages", [])
+        for key in ("assetId", "mobileAssetId")
+        if img.get(key)
+    }
 
 
 def get_hero() -> dict | None:
@@ -140,9 +157,13 @@ def get_hero() -> dict | None:
         from uploads.models import UploadAsset
 
         urls = {str(a.id): a.public_url() for a in UploadAsset.objects.filter(id__in=ids)}
-        hero["backgroundImages"] = [
-            {**img, "src": urls.get(img.get("assetId")) or img["src"]} for img in hero.get("backgroundImages", [])
-        ]
+        images = []
+        for img in hero.get("backgroundImages", []):
+            img = {**img, "src": urls.get(img.get("assetId")) or img["src"]}
+            if img.get("mobileSrc"):
+                img["mobileSrc"] = urls.get(img.get("mobileAssetId")) or img["mobileSrc"]
+            images.append(img)
+        hero["backgroundImages"] = images
     return hero
 
 

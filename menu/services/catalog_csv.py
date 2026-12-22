@@ -135,14 +135,22 @@ def _list(row: Row, key: str) -> list[str]:
     return [p.strip() for p in (row.values.get(key) or "").split(LIST_SEPARATOR) if p.strip()]
 
 
-BUSINESS_TYPES = {value: value for value, _ in BusinessType.choices}
-BUSINESS_TYPES.update({str(label).lower(): value for value, label in BusinessType.choices})
+def _type_words() -> dict[str, str]:
+    """What a CSV cell may call a business type: its slug or its name in any language."""
+    from tenants.categories import catalog
+
+    words = {str(label).lower(): value for value, label in BusinessType.choices}
+    for slug, row in catalog()["types"].items():
+        words.update({str(name).lower(): slug for name in row["names"].values()})
+    words.update({value: value for value in [*BusinessType.values, *catalog()["types"]]})
+    return words
 
 
 def _business_types(row: Row) -> list[str]:
     types = []
+    words = _type_words()
     for part in _list(row, "business_types"):
-        value = BUSINESS_TYPES.get(part.lower())
+        value = words.get(part.lower())
         if value is None:
             row.errors.append(f"business_types: unknown type \"{part}\".")
         elif value not in types:

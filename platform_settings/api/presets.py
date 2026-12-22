@@ -19,7 +19,7 @@ from rest_framework.views import APIView
 
 from platform_settings.presets import KINDS, TRANSLATION_LANGUAGES, PlatformPreset, clean_data
 from superadmin.api.permissions import IsPlatformSuperuser
-from tenants.constants.business_type import BusinessType
+from tenants.api.serializers.fields import BusinessTypeField
 
 LANGUAGES = ("fa", "en", "ar")
 
@@ -36,7 +36,7 @@ def _kind(kwargs) -> str:
 
 class PresetSerializer(serializers.ModelSerializer):
     business_types = serializers.ListField(
-        child=serializers.ChoiceField(choices=BusinessType.choices), required=False, allow_empty=True
+        child=BusinessTypeField(), required=False, allow_empty=True
     )
 
     class Meta:

@@ -12,7 +12,7 @@ from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
 from reservations.models import BranchReservationRules
-from tenants.constants.business_type import BusinessType
+from tenants.categories import type_slugs
 
 SETTINGS_KEY = "reservations.rules"
 
@@ -44,7 +44,6 @@ BUILT_IN_BY_TYPE = {
     "clinic": {"slot_minutes": 30, "duration_minutes": 30, "last_before_close_minutes": 30},
     "gym": {"slot_minutes": 60, "duration_minutes": 60, "last_before_close_minutes": 60},
 }
-TYPES = tuple(BusinessType.values)
 
 
 def _clean(data, where: str) -> dict:
@@ -76,7 +75,7 @@ def platform_rules() -> dict:
     row = PlatformSetting.objects.filter(key=SETTINGS_KEY).first()
     stored = row.value if row and isinstance(row.value, dict) else {}
     by_type = stored.get("by_type") if isinstance(stored.get("by_type"), dict) else {}
-    return {"default": stored.get("default") or {}, "by_type": {t: by_type.get(t) or {} for t in TYPES}}
+    return {"default": stored.get("default") or {}, "by_type": {t: by_type.get(t) or {} for t in type_slugs()}}
 
 
 def admin_view() -> dict:
@@ -86,7 +85,7 @@ def admin_view() -> dict:
         **own,
         "inherited": {
             "default": BUILT_IN,
-            "by_type": {t: _platform_effective(own, [t], include_own_type=False) for t in TYPES},
+            "by_type": {t: _platform_effective(own, [t], include_own_type=False) for t in type_slugs()},
         },
         "limits": {f: list(v) for f, v in LIMITS.items()},
     }
@@ -97,11 +96,11 @@ def save_platform_rules(data, *, actor) -> dict:
 
     data = data if isinstance(data, dict) else {}
     by_type = data.get("by_type") or {}
-    if not isinstance(by_type, dict) or set(by_type) - set(TYPES):
+    if not isinstance(by_type, dict) or set(by_type) - set(type_slugs()):
         raise ValidationError({"by_type": "Unknown business type."})
     value = {
         "default": _clean(data.get("default") or {}, "default"),
-        "by_type": {t: cleaned for t in TYPES if (cleaned := _clean(by_type.get(t) or {}, t))},
+        "by_type": {t: cleaned for t in type_slugs() if (cleaned := _clean(by_type.get(t) or {}, t))},
     }
     with transaction.atomic():
         row = PlatformSetting.objects.select_for_update().filter(key=SETTINGS_KEY).first()
@@ -115,7 +114,7 @@ def save_platform_rules(data, *, actor) -> dict:
 
 def _platform_effective(platform: dict, business_types, *, include_own_type: bool = True) -> dict:
     rules = dict(BUILT_IN)
-    kind = next((t for t in business_types or [] if t in TYPES), None)
+    kind = next((t for t in business_types or [] if t in type_slugs()), None)
     rules.update(BUILT_IN_BY_TYPE.get(kind, {}))
     rules.update(platform["default"])
     if kind and include_own_type:

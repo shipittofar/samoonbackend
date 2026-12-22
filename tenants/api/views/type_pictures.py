@@ -16,7 +16,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from superadmin.api.permissions import IsPlatformSuperuser
-from tenants.constants.business_type import BUSINESS_TYPE_VALUES, BusinessType
+from tenants.categories import catalog, is_known_type
+from tenants.constants.business_type import BusinessType
 from tenants.models import BusinessTypePicture
 
 CACHE_KEY = "type-pictures:v1"
@@ -40,7 +41,11 @@ def picture_urls() -> dict[str, str]:
 
 def _rows() -> list[dict]:
     urls = picture_urls()
-    return [{"business_type": t.value, "label": t.label, "image_url": urls.get(t.value)} for t in BusinessType]
+    labels = dict(BusinessType.choices)
+    return [
+        {"business_type": slug, "label": row["names"].get("en") or labels.get(slug, slug), "image_url": urls.get(slug)}
+        for slug, row in catalog()["types"].items()
+    ]
 
 
 @extend_schema(tags=["Tenant - Branches"], summary="Placeholder picture of each business type")
@@ -69,7 +74,7 @@ class TypePictureDetailView(APIView):
     permission_classes = [IsAuthenticated, IsPlatformSuperuser]
 
     def _check(self, business_type: str):
-        if business_type not in BUSINESS_TYPE_VALUES:
+        if not is_known_type(business_type):
             return Response({"detail": "Unknown business type."}, status=status.HTTP_404_NOT_FOUND)
         return None
 

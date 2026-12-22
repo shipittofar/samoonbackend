@@ -20,6 +20,7 @@ from menu.models import MenuCategory, MenuItem
 from orders.models import OrderType, PaymentMethod
 from orders.services.orders_bll import OrdersBusinessLogicLayer
 from tenants.api.serializers.response.tenant_response import BranchResponseSerializer
+from tenants.tests.category_helpers import give
 from tenants.models import Branch, BranchStatus, Owner, Tenant, TenantStatus, WorkingHour
 
 
@@ -316,7 +317,6 @@ class DiscoverComputedOwnershipTests(TestCase):
             slug="real-slug",
             is_default=True,
             time_zone="Africa/Abidjan",
-            cuisines=["Italian"],
             amenities=["WiFi"],
         )
         WorkingHour.objects.create(
@@ -327,6 +327,7 @@ class DiscoverComputedOwnershipTests(TestCase):
             is_closed=False,
         )
 
+        give(tenant, "restaurant", "italian")
         response = self.client.get("/api/public/discover/")
         item = response.data["results"][0]
         marketplace = item["marketplace"]
@@ -336,5 +337,5 @@ class DiscoverComputedOwnershipTests(TestCase):
         self.assertEqual(marketplace["primaryBranchSlug"], "real-slug")
         self.assertNotIn("cuisines", marketplace)
         self.assertNotIn("amenities", marketplace)
-        self.assertEqual(item["branches"][0]["cuisines"], ["Italian"])
+        self.assertEqual([c["slug"] for c in item["branches"][0]["categories"]], ["italian"])
         self.assertEqual(item["branches"][0]["amenities"], ["WiFi"])

@@ -9,7 +9,7 @@ from rest_framework import serializers
 from menu.models import CatalogCategory, CatalogExtraGroup, CatalogItem, CatalogTag, MenuPicture
 from menu.models.catalog import TRANSLATION_LANGUAGES
 from menu.models.extra_group import ExtraGroupSelectionType
-from tenants.constants.business_type import BusinessType
+from tenants.api.serializers.fields import BusinessTypeField
 
 HEX_COLOR = re.compile(r"^#[0-9A-Fa-f]{6}$")
 MAX_EXTRAS = 50
@@ -47,7 +47,7 @@ def _clean_translations(value, *, description: bool = True) -> dict:
 
 class CatalogEntrySerializer(serializers.ModelSerializer):
     business_types = serializers.ListField(
-        child=serializers.ChoiceField(choices=BusinessType.choices), required=False, allow_empty=True
+        child=BusinessTypeField(), required=False, allow_empty=True
     )
 
     def validate_name(self, value):

@@ -4,7 +4,8 @@ from geo.fields import LocalizedCityField
 from geo.models import City
 
 from menu.models import CatalogItem, MenuTemplate
-from tenants.constants.business_type import BusinessType
+from tenants import categories
+from tenants.api.serializers.fields import BusinessTypeField, CategoryIdsField
 from tenants.models import BusinessRequest
 
 
@@ -45,7 +46,7 @@ class PlatformTenantListSerializer(serializers.Serializer):
 class MenuTemplateSerializer(serializers.ModelSerializer):
     """A ready-made menu: a set of menu-library items (``item_ids``)."""
 
-    business_type = serializers.ChoiceField(choices=BusinessType.choices)
+    business_type = BusinessTypeField()
     item_ids = serializers.PrimaryKeyRelatedField(
         source="catalog_items", many=True, queryset=CatalogItem.objects.all(), required=False
     )
@@ -70,7 +71,9 @@ class MenuTemplateSerializer(serializers.ModelSerializer):
 class BusinessRequestSerializer(serializers.ModelSerializer):
     """What the applicant sends and sees."""
 
-    business_type = serializers.ChoiceField(choices=BusinessType.choices)
+    business_type = BusinessTypeField()
+    category_ids = CategoryIdsField(required=False, write_only=True)
+    categories = serializers.SerializerMethodField()
     tenant_id = serializers.UUIDField(read_only=True)
     # The picked city (geo.City id); `city` is shown in the viewer's language.
     city_id = serializers.PrimaryKeyRelatedField(
@@ -80,8 +83,8 @@ class BusinessRequestSerializer(serializers.ModelSerializer):
     class Meta:
         model = BusinessRequest
         fields = [
-            "id", "status", "name", "business_type", "description", "phone", "city", "city_id",
-            "address", "latitude", "longitude", "service_radius_km",
+            "id", "status", "name", "business_type", "category_ids", "categories", "description",
+            "phone", "city", "city_id", "address", "latitude", "longitude", "service_radius_km",
             "rejection_reason", "tenant_id", "created_at", "decided_at",
         ]
         read_only_fields = ["id", "status", "rejection_reason", "tenant_id", "created_at", "decided_at"]
@@ -95,7 +98,18 @@ class BusinessRequestSerializer(serializers.ModelSerializer):
         radius = attrs.get("service_radius_km")
         if radius is not None and radius > 200:
             raise serializers.ValidationError({"service_radius_km": "At most 200 km."})
+        try:
+            categories.check_new_types([attrs["business_type"]])
+        except categories.CategoryError as exc:
+            raise serializers.ValidationError({"business_type": str(exc)})
+        try:
+            attrs["category_ids"] = categories.resolve(attrs.get("category_ids"), [attrs["business_type"]])
+        except categories.CategoryError as exc:
+            raise serializers.ValidationError({"category_ids": str(exc)})
         return attrs
+
+    def get_categories(self, item):
+        return categories.items(categories.link_ids(item))
 
     def to_representation(self, instance):
         data = super().to_representation(instance)

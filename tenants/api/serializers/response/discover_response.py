@@ -10,6 +10,7 @@ from tenants.branding import (
     build_tenant_branding,
     resolve_tenant_image_url,
 )
+from tenants.categories import branch_view, tenant_items
 from tenants.services.branch_availability import get_branch_availability
 from tenants.services.discover_marketplace import (
     build_marketplace_metadata,
@@ -35,7 +36,9 @@ class DiscoverBranchResponseSerializer(serializers.Serializer):
     image = serializers.SerializerMethodField()
     coverImage = serializers.SerializerMethodField()
     heroImage = serializers.SerializerMethodField()
-    cuisines = serializers.ListField(child=serializers.CharField(), read_only=True)
+    # Chosen categories: [{"id", "slug", "name", "businessType", "label"}] in the
+    # request language; `label` titles their section ("Cuisine").
+    categories = serializers.SerializerMethodField()
     amenities = serializers.ListField(child=serializers.CharField(), read_only=True)
     # The amenities named in the request language: [{"key", "name", "icon"}].
     amenityItems = serializers.SerializerMethodField()
@@ -80,6 +83,9 @@ class DiscoverBranchResponseSerializer(serializers.Serializer):
             cache[key] = get_branch_availability(obj)
         return cache[key]
 
+    def get_categories(self, obj):
+        return branch_view(obj)["shown"]
+
     def get_amenityItems(self, obj):
         from tenants.amenities import items
 
@@ -108,6 +114,7 @@ class DiscoverTenantResponseSerializer(serializers.Serializer):
     discoverCover = serializers.SerializerMethodField()
     heroImage = serializers.SerializerMethodField()
     businessTypes = serializers.SerializerMethodField()
+    categories = serializers.SerializerMethodField()
     featureFlags = serializers.SerializerMethodField()
     branding = serializers.SerializerMethodField()
     theme = serializers.SerializerMethodField()
@@ -117,6 +124,9 @@ class DiscoverTenantResponseSerializer(serializers.Serializer):
 
     def get_businessTypes(self, obj) -> list[str]:
         return list(getattr(obj, "business_types", None) or [])
+
+    def get_categories(self, obj) -> list[dict]:
+        return tenant_items(obj)
 
     def get_featureFlags(self, obj) -> dict:
         """Public catalog overlay of tenant.settings.featureFlags.

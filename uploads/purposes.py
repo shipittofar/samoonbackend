@@ -205,7 +205,8 @@ PURPOSE_REGISTRY: dict[str, PurposePolicy] = {
         max_bytes=DEFAULT_MAX_BYTES,
         require_image=True,
         variant_profile="image",
-        max_dimension=DEFAULT_MAX_DIMENSION,
+        # Full-screen pictures: 1600 looked blurry on phones and wide screens.
+        max_dimension=2560,
         allow_multiple=True,
     ),
 }

@@ -8,6 +8,7 @@ from tenants.api.serializers.response.tenant_summary import (
     TenantSummarySerializer,
     build_tenant_summary,
 )
+from tenants.categories import branch_view, tenant_items
 from tenants.models import WorkingHour
 from tenants.settings_cleanup import (
     project_owner_tenant_settings,
@@ -177,7 +178,11 @@ class BranchResponseSerializer(BranchCheckoutResponseMixin, serializers.Serializ
     coverImage = serializers.SerializerMethodField()
     heroImage = serializers.SerializerMethodField()
     isDefault = serializers.BooleanField(source="is_default", read_only=True)
-    cuisines = serializers.ListField(child=serializers.CharField(), read_only=True)
+    # Chosen categories: [{"id", "slug", "name", "businessType", "label"}] in the
+    # request language; `label` titles their section ("Cuisine").
+    categories = serializers.SerializerMethodField()
+    # The branch's own choice; empty = `categories` are the business's.
+    ownCategoryIds = serializers.SerializerMethodField()
     amenities = serializers.ListField(child=serializers.CharField(), read_only=True)
     # The amenities named in the request language: [{"key", "name", "icon"}].
     amenityItems = serializers.SerializerMethodField()
@@ -188,6 +193,12 @@ class BranchResponseSerializer(BranchCheckoutResponseMixin, serializers.Serializ
     updated_at = serializers.DateTimeField(read_only=True)
     metadata = serializers.JSONField(read_only=True)
     qr = serializers.SerializerMethodField()
+
+    def get_categories(self, obj):
+        return branch_view(obj)["shown"]
+
+    def get_ownCategoryIds(self, obj):
+        return branch_view(obj)["own"]
 
     def get_amenityItems(self, obj):
         from tenants.amenities import items
@@ -263,12 +274,18 @@ class TenantResponseSerializer(serializers.Serializer):
     discoverCover = serializers.SerializerMethodField()
     heroImage = serializers.SerializerMethodField()
     business_types = BusinessTypesField(read_only=True)
+    # Chosen categories: [{"id", "slug", "name", "businessType", "label"}] in the
+    # request language; `label` titles their section ("Cuisine").
+    categories = serializers.SerializerMethodField()
     is_active = serializers.BooleanField(read_only=True)
     status = serializers.CharField(read_only=True)
     settings = serializers.SerializerMethodField()
     created_at = serializers.DateTimeField(read_only=True)
     updated_at = serializers.DateTimeField(read_only=True)
     qr = serializers.SerializerMethodField()
+
+    def get_categories(self, obj):
+        return tenant_items(obj)
 
     def get_settings(self, obj):
         raw = getattr(obj, "settings", None) or {}
@@ -315,6 +332,9 @@ class PublicTenantResponseSerializer(serializers.Serializer):
     discoverCover = serializers.SerializerMethodField()
     heroImage = serializers.SerializerMethodField()
     business_types = BusinessTypesField(read_only=True)
+    # Chosen categories: [{"id", "slug", "name", "businessType", "label"}] in the
+    # request language; `label` titles their section ("Cuisine").
+    categories = serializers.SerializerMethodField()
     is_active = serializers.BooleanField(read_only=True)
     status = serializers.CharField(read_only=True)
     tax_percentage = serializers.DecimalField(max_digits=4, decimal_places=2, read_only=True)
@@ -322,6 +342,9 @@ class PublicTenantResponseSerializer(serializers.Serializer):
     created_at = serializers.DateTimeField(read_only=True)
     updated_at = serializers.DateTimeField(read_only=True)
     qr = serializers.SerializerMethodField()
+
+    def get_categories(self, obj):
+        return tenant_items(obj)
 
     def get_settings(self, obj):
         return _public_settings(getattr(obj, "settings", None) or {}, obj.id)

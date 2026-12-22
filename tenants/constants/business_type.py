@@ -2,6 +2,9 @@ from django.db import models
 
 
 class BusinessType(models.TextChoices):
+    """The built-in types code refers to. The full list, with the ones superusers
+    add, is the BusinessTypeRecord table (tenants.categories)."""
+
     RESTAURANT = "restaurant", "Restaurant"
     CAFE = "cafe", "Cafe"
     BAR = "bar", "Bar"
@@ -34,9 +37,11 @@ def normalize_business_types(values: list[str] | None) -> list[str]:
 
 def validate_business_types(values: list[str] | None) -> list[str]:
     normalized = normalize_business_types(values)
-    invalid = [value for value in normalized if value not in BUSINESS_TYPE_VALUES]
+    from tenants.categories import is_known_type, type_slugs
+
+    invalid = [value for value in normalized if not is_known_type(value)]
     if invalid:
-        allowed = ", ".join(sorted(BUSINESS_TYPE_VALUES))
+        allowed = ", ".join(sorted(BUSINESS_TYPE_VALUES.union(type_slugs())))
         raise ValueError(
             f"Invalid business type(s): {', '.join(invalid)}. "
             f"Allowed values are: {allowed}."

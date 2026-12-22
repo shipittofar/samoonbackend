@@ -1,3 +1,8 @@
-from .business_types import BusinessTypesCamelCaseField, BusinessTypesField
+from .business_types import (
+    BusinessTypeField,
+    BusinessTypesCamelCaseField,
+    BusinessTypesField,
+    CategoryIdsField,
+)
 
-__all__ = ["BusinessTypesField", "BusinessTypesCamelCaseField"]
+__all__ = ["BusinessTypeField", "BusinessTypesField", "BusinessTypesCamelCaseField", "CategoryIdsField"]

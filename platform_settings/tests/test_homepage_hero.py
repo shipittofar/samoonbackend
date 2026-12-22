@@ -104,6 +104,27 @@ class HomepageHeroApiTests(TestCase):
         asset.refresh_from_db()
         self.assertEqual(asset.status, UploadAssetStatus.DETACHED)
 
+    def test_phone_picture_is_kept_attached_and_released(self):
+        wide, phone = hero_asset(self.root), hero_asset(self.root)
+        body = {"assetId": str(wide.id), "mobileSrc": "https://x/p.webp", "mobileAssetId": str(phone.id)}
+        res = self.put({"backgroundImages": [body]})
+        self.assertEqual(res.status_code, 200, res.content)
+        phone.refresh_from_db()
+        self.assertEqual(phone.status, UploadAssetStatus.ATTACHED)
+        got = APIClient().get(URL).json()["backgroundImages"][0]
+        self.assertEqual(got["mobileAssetId"], str(phone.id))
+        self.assertEqual(got["mobileSrc"], phone.public_url())
+        self.assertEqual(got["src"], wide.public_url())
+        self.put({"backgroundImages": [{"assetId": str(wide.id)}]})
+        phone.refresh_from_db()
+        wide.refresh_from_db()
+        self.assertEqual(phone.status, UploadAssetStatus.DETACHED)
+        self.assertEqual(wide.status, UploadAssetStatus.ATTACHED)
+
+    def test_phone_picture_url_is_checked(self):
+        bad = {"src": "https://x/a.jpg", "mobileSrc": "javascript:alert(1)"}
+        self.assertEqual(self.put({"backgroundImages": [bad]}).status_code, 400)
+
     def test_rejects_uploads_that_are_not_platform_hero_images(self):
         owner, tenant = make_tenant()
         tenant_asset = hero_asset(owner, entity=("", ""), tenant=tenant)

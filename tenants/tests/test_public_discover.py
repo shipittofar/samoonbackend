@@ -10,6 +10,7 @@ from django.test.utils import override_settings
 from rest_framework.test import APIClient
 
 from core.cache import CacheKeys
+from tenants.tests.category_helpers import give
 from tenants.models import Branch, BranchStatus, Owner, Tenant, TenantStatus, WorkingHour
 from tenants.selectors import TenantDataAccessLayer
 
@@ -134,6 +135,7 @@ class PublicDiscoverListTests(TestCase):
                 },
             },
         )
+        give(tenant, "restaurant", "italian")
         make_branch(
             tenant,
             name="Main",
@@ -143,7 +145,6 @@ class PublicDiscoverListTests(TestCase):
             email="branch@example.com",
             phone="+15551001001",
             description="Branch about text",
-            cuisines=["Italian"],
             amenities=["WiFi"],
         )
 
@@ -165,6 +166,7 @@ class PublicDiscoverListTests(TestCase):
                 "discoverCover",
                 "heroImage",
                 "businessTypes",
+                "categories",
                 "featureFlags",
                 "branding",
                 "theme",
@@ -205,7 +207,7 @@ class PublicDiscoverListTests(TestCase):
                 "image",
                 "coverImage",
                 "heroImage",
-                "cuisines",
+                "categories",
                 "amenities",
                 "amenityItems",
                 "openNow",
@@ -222,7 +224,8 @@ class PublicDiscoverListTests(TestCase):
                 "qr",
             },
         )
-        self.assertEqual(branch["cuisines"], ["Italian"])
+        self.assertEqual([c["slug"] for c in branch["categories"]], ["italian"])
+        self.assertEqual(branch["categories"], item["categories"])
         self.assertEqual(branch["amenities"], ["WiFi"])
         self.assertEqual(
             set(branch["location"].keys()),
@@ -283,7 +286,7 @@ class PublicDiscoverListTests(TestCase):
         self.assertEqual(item["description"], "")
         self.assertEqual(item["marketplace"]["description"], "Branch about text")
 
-    def test_cuisines_and_amenities_come_from_branch_not_tenant_settings(self):
+    def test_categories_and_amenities_come_from_branch_not_tenant_settings(self):
         tenant = make_tenant()
         plant_settings(
             tenant,
@@ -298,9 +301,10 @@ class PublicDiscoverListTests(TestCase):
         make_branch(
             tenant,
             name="Main",
-            cuisines=["Italian"],
             amenities=["WiFi"],
         )
+        give(tenant, "restaurant", "persian")
+        give(tenant.branches.get(), "restaurant", "italian", "brunch")
 
         response = self.client.get(DISCOVER_URL)
         item = response.data["results"][0]
@@ -308,7 +312,8 @@ class PublicDiscoverListTests(TestCase):
         self.assertEqual(item["marketplace"]["tagline"], "Keep this")
         self.assertNotIn("cuisines", item["marketplace"])
         self.assertNotIn("amenities", item["marketplace"])
-        self.assertEqual(item["branches"][0]["cuisines"], ["Italian"])
+        self.assertEqual([c["slug"] for c in item["branches"][0]["categories"]], ["italian", "brunch"])
+        self.assertEqual([c["slug"] for c in item["categories"]], ["persian"])
         self.assertEqual(item["branches"][0]["amenities"], ["WiFi"])
 
     def test_inactive_tenants_are_excluded(self):
@@ -460,8 +465,9 @@ class PublicDiscoverListTests(TestCase):
 
         # 1 tenants + 1 batched branches + 1 batched working_hours, plus one
         # batched query each for menu items and menu categories (the public menu
-        # text used for item search). Constant — never per branch (no N+1).
-        with self.assertNumQueries(5):
+        # text used for item search) and for the categories of the businesses and
+        # of the branches. Constant — never per branch (no N+1).
+        with self.assertNumQueries(7):
             list(TenantDataAccessLayer.get_discover_tenants())
 
         response = self.client.get(DISCOVER_URL)

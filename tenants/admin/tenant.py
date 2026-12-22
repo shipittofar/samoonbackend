@@ -4,7 +4,16 @@ from django.contrib import admin, messages
 from django.utils.translation import gettext_lazy as _
 
 from core.exceptions import TenantNotFoundException
-from tenants.models import Owner, Tenant, Branch, WorkingHour
+from tenants.models import (
+    Branch,
+    BranchCategory,
+    BusinessCategory,
+    BusinessTypeRecord,
+    Owner,
+    Tenant,
+    TenantCategory,
+    WorkingHour,
+)
 from tenants.services.tenant_bll import TenantBusinessLogicLayer
 from tenants.settings_cleanup import (
     TenantSettingsContractError,
@@ -90,6 +99,21 @@ class WorkingHourForm(forms.ModelForm):
         return cleaned_data
 
 
+class _CategoryInline(admin.TabularInline):
+    extra = 0
+    autocomplete_fields = ("category",)
+
+
+class TenantCategoryInline(_CategoryInline):
+    model = TenantCategory
+
+
+class BranchCategoryInline(_CategoryInline):
+    """The branch's own categories; none = it shows the business's."""
+
+    model = BranchCategory
+
+
 class BranchInline(admin.TabularInline):
     model = Branch
     extra = 0
@@ -149,7 +173,7 @@ class TenantAdmin(admin.ModelAdmin):
         "name", "slug", "owner__user__phone_number", "owner__user__email")
     autocomplete_fields = ("owner",)
     readonly_fields = ("slug", "created_at", "updated_at")
-    inlines = (BranchInline,)
+    inlines = (TenantCategoryInline, BranchInline)
     fieldsets = (
         (None, {"fields": ("owner", "name", "slug", "description", "business_types", "status", "is_active")}),
         (_("Business settings"), {
@@ -268,8 +292,9 @@ class BranchAdmin(admin.ModelAdmin):
         "manager__email",
     )
     autocomplete_fields = ("tenant", "manager")
-    readonly_fields = ("slug", "created_at", "updated_at", "location_verified_at")
-    inlines = (WorkingHourInline,)
+    # cuisines: the old text, kept as a record (now: categories).
+    readonly_fields = ("slug", "created_at", "updated_at", "location_verified_at", "cuisines")
+    inlines = (BranchCategoryInline, WorkingHourInline)
     fieldsets = (
         (None, {
             "fields": (
@@ -332,6 +357,26 @@ class BranchAdmin(admin.ModelAdmin):
                 tenant_id=branch.tenant_id,
                 branch_id=branch.id,
             )
+
+
+@admin.register(BusinessTypeRecord)
+class BusinessTypeRecordAdmin(admin.ModelAdmin):
+    list_display = ("slug", "names", "category_labels", "is_active", "sort_order")
+    list_filter = ("is_active",)
+
+    def get_readonly_fields(self, request, obj=None):
+        # The slug is stored on businesses: it never changes.
+        return ("slug",) if obj else ()
+
+
+@admin.register(BusinessCategory)
+class BusinessCategoryAdmin(admin.ModelAdmin):
+    list_display = ("slug", "business_type", "names", "is_active", "sort_order")
+    list_filter = ("business_type", "is_active")
+    search_fields = ("slug", "names")
+
+    def get_readonly_fields(self, request, obj=None):
+        return ("business_type",) if obj else ()
 
 
 @admin.register(WorkingHour)
