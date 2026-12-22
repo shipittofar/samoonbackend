@@ -4,3 +4,9 @@ docker/django/wheels
 *.pyc
 __pycache__
 .env
+.env.*
+.venv
+.codegraph
+staticfiles
+geoip
+celerybeat-schedule*

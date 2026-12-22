@@ -1,0 +1,20 @@
+# Local development: live code from this folder, auto-restart on change.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build web celery celery-heavy celery-beat
+# One web instance is enough here; add web2 to try two.
+services:
+  migrate:
+    volumes:
+      - .:/app
+  web:
+    command: watchmedo auto-restart --directory=./ --pattern=*.py --recursive -- daphne -b 0.0.0.0 -p 8000 SmartRestaurant.asgi:application
+    volumes:
+      - .:/app
+  celery:
+    volumes:
+      - .:/app
+  celery-heavy:
+    volumes:
+      - .:/app
+  celery-beat:
+    volumes:
+      - .:/app

@@ -68,6 +68,11 @@ ALLOWED_HOSTS = _csv_setting(
         "77.221.156.197",
     ],
 )
+# The name both web instances share on the docker network (docker-compose.yml).
+# The Next.js server calls Django by it, so it is always accepted.
+INTERNAL_API_HOST = "samoon-api"
+if INTERNAL_API_HOST not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(INTERNAL_API_HOST)
 
 # Next.js is served by samoon-nginx on :80 (and optionally :443), so the browser
 # Origin is http://78.157.60.7 / https://78.157.60.7 — not the API host/port.
@@ -453,6 +458,24 @@ DATABASES = {
     }
 }
 
+# Connection pool, only where DB_POOL_MAX_SIZE is set: the web instances
+# (docker-compose.yml). Under ASGI every request runs in its own thread, so
+# without a limit a burst could use up PostgreSQL's 100 connections; with one,
+# requests wait up to DB_POOL_TIMEOUT seconds for a free connection.
+# Not for Celery: its worker processes are forked, and a pool cannot be shared
+# across a fork.
+DB_POOL_MAX_SIZE = int(os.getenv("DB_POOL_MAX_SIZE") or 0)
+if DB_POOL_MAX_SIZE > 0:
+    DATABASES["default"]["OPTIONS"] = {
+        "pool": {
+            "min_size": min(2, DB_POOL_MAX_SIZE),
+            "max_size": DB_POOL_MAX_SIZE,
+            "timeout": float(os.getenv("DB_POOL_TIMEOUT") or 10),
+        },
+    }
+    # Check a pooled connection before use (PostgreSQL may have restarted).
+    DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
+
 # -- Local (direct values) --
 # DATABASES = {
 #     "default": {
@@ -641,6 +664,8 @@ CELERY_BEAT_SCHEDULE = {
 # -------------------------------------------------------------------
 # LOGGING
 # -------------------------------------------------------------------
+# INFO in production: DEBUG logs every storage and HTTP library call.
+LOG_LEVEL = os.getenv("DJANGO_LOG_LEVEL", "").strip().upper() or ("DEBUG" if DEBUG else "INFO")
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -658,7 +683,7 @@ LOGGING = {
     },
     "root": {
         "handlers": ["console"],
-        "level": "DEBUG",
+        "level": LOG_LEVEL,
     },
 }
 

@@ -52,7 +52,8 @@ class SettingsFileTests(TestCase):
         self.assertEqual(s["CSRF_COOKIE_SAMESITE"], "Lax")
         self.assertFalse(s["CSRF_COOKIE_HTTPONLY"])  # the frontend reads it
         self.assertEqual(s["CSRF_TRUSTED_ORIGINS"], ["https://shop.example.com"])
-        self.assertEqual(s["ALLOWED_HOSTS"], ["shop.example.com"])
+        # plus the internal docker name the Next.js server calls Django by
+        self.assertEqual(s["ALLOWED_HOSTS"], ["shop.example.com", "samoon-api"])
 
     def test_switches(self):
         self.assertIsNone(production_settings(DJANGO_TRUST_PROXY_HTTPS="False")["SECURE_PROXY_SSL_HEADER"])

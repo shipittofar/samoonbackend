@@ -123,16 +123,58 @@
 #    external: true
 
 
+# Django containers run the code baked into their image, not this folder: a
+# `git pull` therefore never changes the code under a running container. For
+# local development with live code: docker compose -f docker-compose.yml
+# -f docker-compose.dev.yml up
+x-build: &django-build
+  context: .
+  dockerfile: docker/django/Dockerfile
+
+x-depends: &django-depends
+  postgres:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+  migrate:
+    condition: service_completed_successfully
+
+# Two identical web instances behind the frontend's nginx, which finds both
+# under the shared network name "samoon-api" and splits requests between them.
+# deploy/backend-rollout.sh (frontend repo) replaces them one at a time.
+x-web: &web
+  build: *django-build
+  command: daphne -b 0.0.0.0 -p 8000 SmartRestaurant.asgi:application
+  env_file:
+    - .env
+  environment:
+    # Database connections per instance (PostgreSQL allows 100 in total).
+    DB_POOL_MAX_SIZE: "${WEB_DB_POOL_MAX_SIZE:-25}"
+  depends_on: *django-depends
+  volumes:
+    - ./geoip:/app/geoip:ro
+    - static_volume:/app/staticfiles
+  networks:
+    backend: {}
+    shared-net:
+      aliases:
+        - samoon-api
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/api/core/ready/', timeout=4).status==200 else 1)"]
+    interval: 10s
+    timeout: 5s
+    retries: 5
+    start_period: 20s
+
 services:
 
-  web:
-    build:
-      context: .
-      dockerfile: docker/django/Dockerfile
-    container_name: smartrestaurant-web
-    command: sh -c "python manage.py migrate --noinput && python manage.py collectstatic --noinput && daphne -b 0.0.0.0 -p 8000 SmartRestaurant.asgi:application"
-    # Port 8000 is reached by the frontend's nginx over shared-net; the host
-    # only gets a loopback binding (see the ports below).
+  # Runs once per deploy and exits; the web instances never migrate themselves,
+  # so two of them starting together cannot collide.
+  migrate:
+    build: *django-build
+    image: samoon-backend-migrate
+    command: sh -c "python manage.py migrate --noinput && python manage.py collectstatic --noinput"
     env_file:
       - .env
     depends_on:
@@ -141,20 +183,24 @@ services:
       redis:
         condition: service_healthy
     volumes:
-      - .:/app
       - static_volume:/app/staticfiles
-    ports:
-      - "127.0.0.1:8000:8000"
     networks:
       - backend
-      - shared-net
-    restart: on-failure
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/api/core/health/').status==200 else 1)"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
+    restart: "no"
+
+  web:
+    <<: *web
+    image: samoon-backend-web
+    container_name: smartrestaurant-web
+    # The host only gets a loopback binding, on this instance alone; the
+    # frontend's nginx reaches both over shared-net.
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  web2:
+    <<: *web
+    image: samoon-backend-web2
+    container_name: smartrestaurant-web2
 
   nginx:
     image: nginx:1.26.2-alpine
@@ -229,25 +275,18 @@ services:
       start_period: 10s
 
   celery:
-    build:
-      context: .
-      dockerfile: docker/django/Dockerfile
+    build: *django-build
+    image: samoon-backend-celery
     container_name: smartrestaurant-celery
     # Quick jobs only (login codes, notifications, order/reservation timers).
     # Slow ones go to the "heavy" queue, served by celery-heavy below.
     command: celery -A SmartRestaurant worker -Q celery -l info
     env_file:
       - .env
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    volumes:
-      - .:/app
+    depends_on: *django-depends
     networks:
       - backend
-    restart: on-failure
+    restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "celery -A SmartRestaurant inspect ping -d celery@$$HOSTNAME || exit 1"]
       interval: 15s
@@ -256,9 +295,8 @@ services:
       start_period: 15s
 
   celery-heavy:
-    build:
-      context: .
-      dockerfile: docker/django/Dockerfile
+    build: *django-build
+    image: samoon-backend-celery-heavy
     container_name: smartrestaurant-celery-heavy
     # Image processing, clean-ups, settlement, ledger checks, analytics
     # roll-up (CELERY_TASK_ROUTES in settings.py). Two at a time is enough
@@ -266,16 +304,10 @@ services:
     command: celery -A SmartRestaurant worker -Q heavy -c 2 -l info
     env_file:
       - .env
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    volumes:
-      - .:/app
+    depends_on: *django-depends
     networks:
       - backend
-    restart: on-failure
+    restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "celery -A SmartRestaurant inspect ping -d celery@$$HOSTNAME || exit 1"]
       interval: 15s
@@ -284,29 +316,27 @@ services:
       start_period: 15s
 
   celery-beat:
-    build:
-      context: .
-      dockerfile: docker/django/Dockerfile
+    build: *django-build
+    image: samoon-backend-celery-beat
     container_name: smartrestaurant-celery-beat
-    command: celery -A SmartRestaurant beat -l info
+    # Exactly one of these, always: two would send every reminder twice.
+    command: celery -A SmartRestaurant beat -l info -s /data/celerybeat-schedule
     env_file:
       - .env
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+    depends_on: *django-depends
     volumes:
-      - .:/app
+      - celerybeat_data:/data
     networks:
       - backend
-    restart: on-failure
+    restart: unless-stopped
 
 volumes:
   postgres_data:
   static_volume:
     name: backend_static_volume
   redisinsight_data:
+  # When each scheduled job last ran.
+  celerybeat_data:
 
 networks:
   backend:
