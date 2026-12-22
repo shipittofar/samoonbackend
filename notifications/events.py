@@ -441,6 +441,42 @@ def loyalty_points_expired(account, points: int) -> None:
     )
 
 
+# ── Referrals ────────────────────────────────────────────────────────────────
+
+
+@_safe
+def referral_joined(referral) -> None:
+    """Tell the inviter that a friend joined with their code."""
+    notify(
+        recipients=[referral.referrer],
+        type_="referral_joined",
+        data={"friend": (referral.referee.first_name or "").strip() or "—"},
+        link_id=referral.id,
+        link_href="/dashboard/referrals",
+    )
+
+
+@_safe
+def referral_rewarded(referral) -> None:
+    for user, amount, type_ in (
+        (referral.referrer, referral.referrer_amount, "referral_rewarded"),
+        (referral.referee, referral.referee_amount, "referral_welcome_rewarded"),
+    ):
+        if not amount or amount <= 0:
+            continue
+        notify(
+            recipients=[user],
+            type_=type_,
+            data={
+                "amount": _money(amount),
+                "currency": referral.currency,
+                "friend": (referral.referee.first_name or "").strip() or "—",
+            },
+            link_id=referral.id,
+            link_href="/dashboard/referrals",
+        )
+
+
 # ── Day route (only while the customer is on it) ─────────────────────────────
 
 

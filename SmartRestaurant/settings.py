@@ -177,6 +177,7 @@ INSTALLED_APPS = [
     'appointments.apps.AppointmentsConfig',
     'floorplans.apps.FloorplansConfig',
     'loyalty.apps.LoyaltyConfig',
+    'referrals.apps.ReferralsConfig',
     'promotions.apps.PromotionsConfig',
     'day_route.apps.DayRouteConfig',
     'access.apps.AccessConfig',
@@ -321,6 +322,8 @@ REST_FRAMEWORK = {
         'notifications_device': '60/hour',
         'auth_otp_verify': '30/hour',
         'auth_register': '10/hour',
+        'referral_preview': '120/hour',
+        'referral_claim': '10/hour',
         'auth_password_login': '20/hour',
         'auth_password_reset': '10/hour',
         'address_create': '60/hour',
@@ -530,6 +533,7 @@ CELERY_TASK_ROUTES = {
     "analytics.tasks.refresh_recent_stats": {"queue": HEAVY_QUEUE},
     "analytics.tasks.refresh_month_stats": {"queue": HEAVY_QUEUE},
     "loyalty.tasks.expire_idle_points": {"queue": HEAVY_QUEUE},
+    "referrals.tasks.release_referrals": {"queue": HEAVY_QUEUE},
     "tenants.tasks.refresh_discover_facts": {"queue": HEAVY_QUEUE},
     "tenants.tasks.fetch_city_area_task": {"queue": HEAVY_QUEUE},
     "tenants.tasks.retry_city_areas": {"queue": HEAVY_QUEUE},
@@ -612,6 +616,11 @@ CELERY_BEAT_SCHEDULE = {
     "loyalty-expire": {
         "task": "loyalty.tasks.expire_idle_points",
         "schedule": crontab(hour=1, minute=15),
+    },
+    # Referrals: pay those whose hold is over; expire the ones out of time.
+    "referrals-release": {
+        "task": "referrals.tasks.release_referrals",
+        "schedule": crontab(minute=35),
     },
     # Menu scans whose worker died mid-read fail (refunded, can be retried).
     "menu-imports-recover": {

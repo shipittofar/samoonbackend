@@ -167,6 +167,10 @@ class RegisterInputSerializer(serializers.Serializer):
     phone_number = serializers.CharField(max_length=20, required=False)
     first_name = serializers.CharField(max_length=64)
     last_name = serializers.CharField(max_length=64, required=False, allow_blank=True)
+    # Optional invite: typed by hand, or remembered from an invite link.
+    referral_code = serializers.CharField(max_length=40, required=False, allow_blank=True)
+    referral_from_link = serializers.BooleanField(required=False, default=False)
+    device_id = serializers.CharField(max_length=64, required=False, allow_blank=True)
 
     def validate(self, attrs):
         return _validate_identifier(attrs)

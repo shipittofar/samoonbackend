@@ -150,6 +150,13 @@ class RegisterUserView(CreateAPIView):
             last_name=data.get("last_name", ""),
             country_code=data.get("country_code"),
         )
+        if data.get("referral_code"):
+            from referrals.services import attach_at_signup, client_ip
+
+            attach_at_signup(
+                user, data["referral_code"], from_link=data.get("referral_from_link", False),
+                ip=client_ip(request), device_id=data.get("device_id", ""),
+            )
         tokens = auth_bll.issue_tokens(user)
         return Response(
             VerifyOTPOutputSerializer({"is_new_user": True, "tokens": tokens, "user": user}).data,

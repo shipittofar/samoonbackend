@@ -202,6 +202,34 @@ TYPES: dict[str, NotificationType] = {
             "ar": "انتهت صلاحية {points} من نقاطك في {business} بسبب عدم الاستخدام",
         },
     ),
+    # ── Referrals ─────────────────────────────────────────────────────────
+    "referral_joined": NotificationType(
+        category="promotion", priority="low", link_type="referral",
+        title={"fa": "دوستتان عضو شد", "en": "Your friend joined", "ar": "انضمّ صديقك"},
+        message={
+            "fa": "{friend} با کد دعوت شما عضو سامون شد. با اولین سفارشش پاداش می‌گیرید.",
+            "en": "{friend} joined Samoon with your invite. You get your reward after their first order.",
+            "ar": "انضمّ {friend} إلى سامون بدعوتك. ستحصل على مكافأتك بعد أول طلب له.",
+        },
+    ),
+    "referral_rewarded": NotificationType(
+        category="promotion", priority="normal", link_type="referral",
+        title={"fa": "پاداش دعوت واریز شد", "en": "Invite reward paid", "ar": "تم دفع مكافأة الدعوة"},
+        message={
+            "fa": "{amount} {currency} بابت دعوت {friend} به کیف پول شما واریز شد.",
+            "en": "{amount} {currency} for inviting {friend} was added to your wallet.",
+            "ar": "أُضيف {amount} {currency} إلى محفظتك مقابل دعوة {friend}.",
+        },
+    ),
+    "referral_welcome_rewarded": NotificationType(
+        category="promotion", priority="normal", link_type="referral",
+        title={"fa": "هدیهٔ خوش‌آمد واریز شد", "en": "Welcome gift paid", "ar": "تم دفع هدية الترحيب"},
+        message={
+            "fa": "{amount} {currency} هدیهٔ دعوت به کیف پول شما واریز شد.",
+            "en": "Your {amount} {currency} invite gift was added to your wallet.",
+            "ar": "أُضيفت هدية الدعوة {amount} {currency} إلى محفظتك.",
+        },
+    ),
     # ── Day route (only while the customer is on it) ─────────────────────
     "route_time_to_go": NotificationType(
         category="route", priority="high", link_type="route",

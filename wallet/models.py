@@ -34,9 +34,10 @@ class AccountKind(models.TextChoices):
     SYSTEM_ADJUSTMENT = "system_adjustment", "System: manual adjustments"
     SYSTEM_REVENUE = "system_revenue", "System: platform commission"
     SYSTEM_PAYOUT = "system_payout", "System: paid out to businesses"
+    SYSTEM_REFERRAL = "system_referral", "System: referral rewards"
 
 
-SYSTEM_KINDS = ("system_topup", "system_adjustment", "system_revenue", "system_payout")
+SYSTEM_KINDS = ("system_topup", "system_adjustment", "system_revenue", "system_payout", "system_referral")
 BUSINESS_SUB_KINDS = ("business_pending", "business_reserved", "business_credit")
 
 
@@ -97,6 +98,7 @@ class TransactionKind(models.TextChoices):
     PAYOUT_RETURN = "payout_return", "Payout rejected or cancelled"
     SERVICE_FEE = "service_fee", "Platform service fee"
     CREDIT_TRANSFER = "credit_transfer", "Moved from income to service credit"
+    REFERRAL_REWARD = "referral_reward", "Referral reward"
 
 
 class LedgerTransaction(models.Model):
