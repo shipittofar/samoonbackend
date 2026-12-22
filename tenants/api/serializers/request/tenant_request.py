@@ -310,6 +310,11 @@ class BranchConsoleCreateSerializer(serializers.Serializer):
             )
         return value
 
+    def validate_amenities(self, value):
+        from tenants.amenities import normalize
+
+        return normalize(value)
+
     def validate(self, attrs):
         location = attrs.pop("location", None) or {}
         contact = attrs.pop("contact", None) or {}
@@ -512,6 +517,11 @@ class BranchCreateSerializer(serializers.Serializer):
                 "Duplicate day found in working_hours."
             )
         return value
+
+    def validate_amenities(self, value):
+        from tenants.amenities import normalize
+
+        return normalize(value)
 
     def validate(self, attrs):
         if attrs.get("settings") is not None:

@@ -207,6 +207,7 @@ class PublicDiscoverListTests(TestCase):
                 "heroImage",
                 "cuisines",
                 "amenities",
+                "amenityItems",
                 "openNow",
                 "todayHours",
                 "location",

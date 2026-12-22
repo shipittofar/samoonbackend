@@ -3,6 +3,7 @@ from django.urls import path
 from tenants.api.views.branch_metrics import BranchMetricsAPIView
 from tenants.api.views.city_boundary import CityBoundarySearchAPIView
 from tenants.api.views.type_pictures import TypePicturesPublicView
+from tenants.api.views.amenities import AmenitiesPublicView
 from tenants.api.views import (
     BranchCreateAPIView,
     BranchConsoleUpdateAPIView,
@@ -18,6 +19,7 @@ app_name = "branches"
 
 urlpatterns = [
     path("type-pictures/", TypePicturesPublicView.as_view(), name="type-pictures"),
+    path("amenities/", AmenitiesPublicView.as_view(), name="amenities"),
     path(
         "city-boundaries/",
         CityBoundarySearchAPIView.as_view(),

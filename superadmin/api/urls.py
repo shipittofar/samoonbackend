@@ -8,6 +8,12 @@ from menu.api.views.catalog import (
 )
 from menu.api.views.pictures import MenuPictureDetailView, MenuPictureListCreateView
 from tenants.api.views.type_pictures import TypePictureDetailView, TypePictureListView
+from tenants.api.views.amenities import (
+    AmenityDetailView,
+    AmenityListView,
+    AmenityReorderView,
+    AmenityTranslateView,
+)
 from platform_settings.api.presets import PresetDetailView, PresetListCreateView
 
 from . import views
@@ -46,6 +52,11 @@ urlpatterns = [
     path("menu-pictures/<uuid:picture_id>/", MenuPictureDetailView.as_view(), name="menu-picture-detail"),
     path("type-pictures/", TypePictureListView.as_view(), name="type-picture-list"),
     path("type-pictures/<str:business_type>/", TypePictureDetailView.as_view(), name="type-picture-detail"),
+    # Branch amenities per business type
+    path("amenities/", AmenityListView.as_view(), name="amenity-list"),
+    path("amenities/reorder/", AmenityReorderView.as_view(), name="amenity-reorder"),
+    path("amenities/translate/", AmenityTranslateView.as_view(), name="amenity-translate"),
+    path("amenities/<int:amenity_id>/", AmenityDetailView.as_view(), name="amenity-detail"),
     # Ready-made settings (kind: working_hours | reservation_rules | website_layout)
     path("presets/<str:kind>/", PresetListCreateView.as_view(), name="preset-list"),
     path("presets/<str:kind>/<uuid:preset_id>/", PresetDetailView.as_view(), name="preset-detail"),

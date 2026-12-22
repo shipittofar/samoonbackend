@@ -179,6 +179,8 @@ class BranchResponseSerializer(BranchCheckoutResponseMixin, serializers.Serializ
     isDefault = serializers.BooleanField(source="is_default", read_only=True)
     cuisines = serializers.ListField(child=serializers.CharField(), read_only=True)
     amenities = serializers.ListField(child=serializers.CharField(), read_only=True)
+    # The amenities named in the request language: [{"key", "name", "icon"}].
+    amenityItems = serializers.SerializerMethodField()
     timeZone = serializers.CharField(source="time_zone", read_only=True)
     currency = serializers.CharField(read_only=True)
     language = serializers.CharField(read_only=True)
@@ -186,6 +188,11 @@ class BranchResponseSerializer(BranchCheckoutResponseMixin, serializers.Serializ
     updated_at = serializers.DateTimeField(read_only=True)
     metadata = serializers.JSONField(read_only=True)
     qr = serializers.SerializerMethodField()
+
+    def get_amenityItems(self, obj):
+        from tenants.amenities import items
+
+        return items(getattr(obj, "amenities", None))
 
     def get_qr(self, obj):
         return serialize_qr(obj, self.context.get("request"))

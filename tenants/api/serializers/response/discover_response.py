@@ -37,6 +37,8 @@ class DiscoverBranchResponseSerializer(serializers.Serializer):
     heroImage = serializers.SerializerMethodField()
     cuisines = serializers.ListField(child=serializers.CharField(), read_only=True)
     amenities = serializers.ListField(child=serializers.CharField(), read_only=True)
+    # The amenities named in the request language: [{"key", "name", "icon"}].
+    amenityItems = serializers.SerializerMethodField()
     openNow = serializers.SerializerMethodField()
     todayHours = serializers.SerializerMethodField()
     location = DiscoverBranchLocationResponseSerializer(source="*", read_only=True)
@@ -77,6 +79,11 @@ class DiscoverBranchResponseSerializer(serializers.Serializer):
         if key not in cache:
             cache[key] = get_branch_availability(obj)
         return cache[key]
+
+    def get_amenityItems(self, obj):
+        from tenants.amenities import items
+
+        return items(getattr(obj, "amenities", None))
 
     def get_openNow(self, obj) -> bool:
         return self._get_availability(obj)["openNow"]
