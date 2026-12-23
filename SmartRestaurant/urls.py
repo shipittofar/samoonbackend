@@ -100,6 +100,10 @@ urlpatterns = [
     path('api/promotions/', include('promotions.api.urls', namespace='promotions')),
     path('api/day-route/', include('day_route.api.urls', namespace='day_route')),
 
+    path('api/modules/', include('bizcore.api.urls_modules', namespace='modules')),
+    path('api/approvals/', include('bizcore.api.urls_approvals', namespace='approvals')),
+    path('api/inventory/', include('inventory.api.urls', namespace='inventory')),
+
     path('api/auth/', include('accounts.api.urls', namespace='accounts')),
     path('api/users/', include('accounts.api.urls_users', namespace='users')),
     path('api/permissions/', include('access.api.urls_permissions', namespace='access-permissions')),

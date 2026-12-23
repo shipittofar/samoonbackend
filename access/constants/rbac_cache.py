@@ -8,7 +8,7 @@ shape or contents change so both catalogs are invalidated together.
 """
 from __future__ import annotations
 
-CATALOG_CACHE_VERSION = "v2"
+CATALOG_CACHE_VERSION = "v3"
 
 PERMISSIONS_CATALOG_CACHE_KEY = (
     f"rbac:permissions:catalog:{CATALOG_CACHE_VERSION}"

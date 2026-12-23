@@ -14,6 +14,8 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+from core.models.append_only import AppendOnlyError, AppendOnlyModel, AppendOnlyQuerySet  # noqa: F401 — used from here too
+
 
 class RefundReason(models.TextChoices):
     CANCELLED = "cancelled", "Order cancelled"
@@ -24,36 +26,6 @@ class RefundReason(models.TextChoices):
     # No money goes back: the payment never happened as recorded.
     ENTRY_MISTAKE = "entry_mistake", "Payment recorded by mistake"
     OTHER = "other", "Other"
-
-
-class AppendOnlyError(TypeError):
-    """Someone tried to change or delete a financial record."""
-
-
-class AppendOnlyQuerySet(models.QuerySet):
-    def update(self, **kwargs):
-        raise AppendOnlyError(f"{self.model.__name__} rows are never changed.")
-
-    def bulk_update(self, objs, fields, batch_size=None):
-        raise AppendOnlyError(f"{self.model.__name__} rows are never changed.")
-
-    def delete(self):
-        raise AppendOnlyError(f"{self.model.__name__} rows are never deleted.")
-
-
-class AppendOnlyModel(models.Model):
-    objects = AppendOnlyQuerySet.as_manager()
-
-    class Meta:
-        abstract = True
-
-    def save(self, *args, **kwargs):
-        if not self._state.adding:
-            raise AppendOnlyError(f"{type(self).__name__} rows are never changed.")
-        super().save(*args, **kwargs)
-
-    def delete(self, *args, **kwargs):
-        raise AppendOnlyError(f"{type(self).__name__} rows are never deleted.")
 
 
 class OrderPayment(AppendOnlyModel):

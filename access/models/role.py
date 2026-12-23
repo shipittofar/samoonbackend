@@ -16,6 +16,8 @@ class RoleSlug(models.TextChoices):
     KITCHEN = "kitchen", "Kitchen"
     MARKETING = "marketing", "Marketing"
     SUPPORT = "support", "Support"
+    INVENTORY_MANAGER = "inventory_manager", "Inventory manager"
+    STOREKEEPER = "storekeeper", "Storekeeper"
 
 
 class Role(models.Model):
@@ -26,7 +28,7 @@ class Role(models.Model):
     description = models.TextField(blank=True)
     system_role = models.BooleanField(
         default=True,
-        help_text="True for the 8 seeded, code-owned roles. Custom (non-system) "
+        help_text="True for the seeded, code-owned roles. Custom (non-system) "
                    "roles are not implemented in this epic.",
     )
 

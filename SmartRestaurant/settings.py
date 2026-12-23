@@ -201,6 +201,8 @@ INSTALLED_APPS = [
     'analytics.apps.AnalyticsConfig',
     'ai.apps.AiConfig',
     'monitoring.apps.MonitoringConfig',
+    'bizcore.apps.BizcoreConfig',
+    'inventory.apps.InventoryConfig',
 ]
 
 # Server status page (monitoring app). Set per web container in

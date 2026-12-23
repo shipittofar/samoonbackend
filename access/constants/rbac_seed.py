@@ -108,6 +108,26 @@ _ALL_PERMISSION_SLUGS: tuple[str, ...] = (
     "reviews.manage",
     # Service credit (paying for AI menu scans and other platform services)
     "billing.manage",
+    # Stock (section 1.1 of the inventory design; enforced per stock site)
+    "inventory.view",
+    "inventory.view_cost",
+    "inventory.receive",
+    "inventory.issue",
+    "inventory.consume",
+    "inventory.waste",
+    "inventory.transfer",
+    "inventory.convert",
+    "inventory.count",
+    "inventory.adjust",
+    "inventory.correct_cost",
+    "inventory.manage",
+    "inventory.override_negative",
+    "inventory.backdate",
+    "inventory.sale_control",
+    "inventory.export",
+    "suppliers.view",
+    "suppliers.manage",
+    "approvals.decide",
 )
 
 PERMISSION_SLUGS: frozenset[str] = frozenset(_ALL_PERMISSION_SLUGS)
@@ -115,6 +135,25 @@ PERMISSION_SLUGS: frozenset[str] = frozenset(_ALL_PERMISSION_SLUGS)
 # ── Permission descriptions (contract Phase 4 + extensions) ───────────────────
 
 _PERMISSION_DESCRIPTIONS: dict[str, str] = {
+    "inventory.view": "See stock quantities and movements",
+    "inventory.view_cost": "See purchase prices and the value of stock",
+    "inventory.receive": "Record goods received and returned to suppliers",
+    "inventory.issue": "Issue goods to a section",
+    "inventory.consume": "Record goods really used",
+    "inventory.waste": "Record waste",
+    "inventory.transfer": "Move goods between locations and sites",
+    "inventory.convert": "Turn goods into other goods",
+    "inventory.count": "Count stock",
+    "inventory.adjust": "Apply the result of a count",
+    "inventory.correct_cost": "Correct the value of stock",
+    "inventory.manage": "Manage stock items, locations and settings",
+    "inventory.override_negative": "Allow stock to go below zero in one case",
+    "inventory.backdate": "Record stock documents older than the usual limit",
+    "inventory.sale_control": "Stop and resume the sale of an item",
+    "inventory.export": "Export stock data",
+    "suppliers.view": "View suppliers",
+    "suppliers.manage": "Create and edit suppliers",
+    "approvals.decide": "Approve or reject sensitive operations",
     "reviews.view": "See customer reviews and their numbers",
     "billing.manage": "Top up the business's service credit and move income into it",
     "reviews.manage": "Reply to, hide and pin reviews; manage links to reviews on other sites",
@@ -255,6 +294,18 @@ ROLES: tuple[dict[str, str | bool], ...] = (
         "description": "Read-only customer assistance — customers, reservations, and notifications.",
         "system_role": True,
     },
+    {
+        "slug": "inventory_manager",
+        "name": "Inventory manager",
+        "description": "Stock: items, movements, counts, costs and approvals within the owner's limits.",
+        "system_role": True,
+    },
+    {
+        "slug": "storekeeper",
+        "name": "Storekeeper",
+        "description": "Receives, moves and counts goods. Sees no prices or values.",
+        "system_role": True,
+    },
 )
 
 # ── Role → permission slugs (ROLE_PERMISSION_MAP minus dashboard:access) ───────
@@ -313,6 +364,20 @@ ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
                 "kitchen.manage",
                 "reviews.view",
                 "reviews.manage",
+                "inventory.view",
+                "inventory.view_cost",
+                "inventory.receive",
+                "inventory.issue",
+                "inventory.consume",
+                "inventory.waste",
+                "inventory.transfer",
+                "inventory.convert",
+                "inventory.count",
+                "inventory.adjust",
+                "inventory.sale_control",
+                "inventory.export",
+                "suppliers.view",
+                "approvals.decide",
             }
         )
     ),
@@ -394,7 +459,53 @@ ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
             }
         )
     ),
+    # The kitchen gets nothing here yet: its stock rights are for the kitchen's
+    # own locations only, and rights per location come with section 1.3.
+    "inventory_manager": _without_dashboard(
+        frozenset(
+            {
+                "inventory.view",
+                "inventory.view_cost",
+                "inventory.receive",
+                "inventory.issue",
+                "inventory.consume",
+                "inventory.waste",
+                "inventory.transfer",
+                "inventory.convert",
+                "inventory.count",
+                "inventory.adjust",
+                "inventory.correct_cost",
+                "inventory.manage",
+                "inventory.sale_control",
+                "inventory.export",
+                "suppliers.view",
+                "suppliers.manage",
+                "approvals.decide",
+                "notifications.view",
+            }
+        )
+    ),
+    "storekeeper": _without_dashboard(
+        frozenset(
+            {
+                "inventory.view",
+                "inventory.receive",
+                "inventory.issue",
+                "inventory.consume",
+                "inventory.waste",
+                "inventory.transfer",
+                "inventory.convert",
+                "inventory.count",
+                "suppliers.view",
+                "notifications.view",
+            }
+        )
+    ),
 }
+
+# Known to the server but not offered when choosing a staff role yet: they would
+# promise screens that do not exist. Remove with the first stock screens.
+NOT_OFFERED_ROLES: frozenset[str] = frozenset({"inventory_manager", "storekeeper"})
 
 # Validate seed integrity at import time.
 assert set(ROLE_PERMISSIONS) == {role["slug"] for role in ROLES}

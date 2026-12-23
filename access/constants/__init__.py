@@ -14,6 +14,8 @@ class SystemRoleSlug:
     KITCHEN = "kitchen"
     MARKETING = "marketing"
     SUPPORT = "support"
+    INVENTORY_MANAGER = "inventory_manager"
+    STOREKEEPER = "storekeeper"
 
 
 from access.constants.rbac_seed import (

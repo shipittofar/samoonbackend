@@ -8,6 +8,7 @@ from access.authorization.admin_role_protection import (
 )
 from access.authorization.platform import is_platform_superuser
 from access.constants import MembershipStatus, SystemRoleSlug
+from access.constants.rbac_seed import NOT_OFFERED_ROLES
 from access.constants.rbac_cache import (
     PERMISSIONS_CATALOG_CACHE_KEY,
     ROLES_CATALOG_CACHE_KEY,
@@ -354,6 +355,7 @@ class RbacBusinessLogicLayer:
             roles = list(
                 Role.objects.filter(system_role=True)
                 .exclude(slug=PROTECTED_ADMIN_SLUG)
+                .exclude(slug__in=NOT_OFFERED_ROLES)
                 .order_by("slug")
             )
             role_ids = [role.id for role in roles]
