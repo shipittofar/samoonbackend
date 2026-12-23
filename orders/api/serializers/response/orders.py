@@ -1,7 +1,7 @@
 # orders/api/serializers/response.py
 from rest_framework import serializers
 
-from geo.fields import LocalizedCityField, LocalizedProvinceField
+from geo.fields import FormattedAddressField, LocalizedCityField, LocalizedProvinceField
 
 from core.utils.timezones import branch_zone_field
 from orders.models import Order, OrderDeliveryAddress, OrderItem, OrderItemExtra
@@ -50,7 +50,7 @@ class DeliveryAddressResponseSerializer(serializers.ModelSerializer):
     zip = serializers.CharField(source="postal_code")
     lat = serializers.FloatField(source="latitude", allow_null=True)
     lng = serializers.FloatField(source="longitude", allow_null=True)
-    formatted_address = serializers.CharField(read_only=True)
+    formatted_address = FormattedAddressField()
 
     class Meta:
         model = OrderDeliveryAddress

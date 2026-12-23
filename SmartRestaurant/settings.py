@@ -570,6 +570,8 @@ CELERY_TASK_ROUTES = {
     "tenants.tasks.refresh_discover_facts": {"queue": HEAVY_QUEUE},
     "tenants.tasks.fetch_city_area_task": {"queue": HEAVY_QUEUE},
     "tenants.tasks.retry_city_areas": {"queue": HEAVY_QUEUE},
+    "tenants.tasks.fill_branch_address_task": {"queue": HEAVY_QUEUE},
+    "tenants.tasks.fill_branch_addresses": {"queue": HEAVY_QUEUE},
     "menu.tasks.read_menu_import": {"queue": HEAVY_QUEUE},
     "menu.tasks.translate_menu": {"queue": HEAVY_QUEUE},
     "menu.tasks.recover_stuck_menu_imports": {"queue": HEAVY_QUEUE},
@@ -656,6 +658,11 @@ CELERY_BEAT_SCHEDULE = {
     "city-areas": {
         "task": "tenants.tasks.retry_city_areas",
         "schedule": crontab(hour=3, minute=40),
+    },
+    # Branch street lines in the other language still missing.
+    "branch-addresses": {
+        "task": "tenants.tasks.fill_branch_addresses",
+        "schedule": crontab(hour=3, minute=55),
     },
     "loyalty-expire": {
         "task": "loyalty.tasks.expire_idle_points",
@@ -788,3 +795,5 @@ SEED_ADMIN_EMAIL = os.getenv("SEED_ADMIN_EMAIL", default="admin@example.com")
 NOMINATIM_URL = os.getenv("NOMINATIM_URL", "")
 # Look city borders up when a branch gets a city (off: borders stay pending).
 CITY_AREA_LOOKUPS = os.getenv("CITY_AREA_LOOKUPS", "1") not in ("0", "false", "False")
+# Look a branch's street line up in the other language from its pin (GEOCODER_REVERSE_URL).
+BRANCH_ADDRESS_LOOKUPS = os.getenv("BRANCH_ADDRESS_LOOKUPS", "1") not in ("0", "false", "False")

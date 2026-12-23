@@ -34,3 +34,26 @@ def retry_city_areas() -> dict:
         if not mine:
             return {"skipped": True}
         return {"fetched": retry_due_city_areas()}
+
+
+@shared_task
+def fill_branch_address_task(branch_id: str) -> dict:
+    """One branch's street line in the other language (queued when its address or pin changes)."""
+    from tenants.models import Branch
+    from tenants.services.branch_address import fill_line, needs_line
+
+    branch = Branch.objects.filter(pk=branch_id).first()
+    if branch is None or not needs_line(branch):
+        return {"skipped": True}
+    return {"filled": fill_line(branch)}
+
+
+@shared_task
+def fill_branch_addresses() -> dict:
+    """Daily: street lines still missing."""
+    from tenants.services.branch_address import fill_due_lines
+
+    with single_run("branch-addresses", ttl=30 * 60) as mine:
+        if not mine:
+            return {"skipped": True}
+        return {"filled": fill_due_lines()}

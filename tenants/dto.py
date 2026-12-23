@@ -225,6 +225,8 @@ class BranchDTO:
     # The picked city (geo.City); responses show its name in the viewer's language.
     geo_city_id: int | None = None
     province: str = ""
+    # The street line in the other language (tenants.services.branch_address).
+    address_lines: dict = field(default_factory=dict)
     # The branch's own BusinessCategory ids (empty = the business's), and the business's.
     category_ids: list = field(default_factory=list)
     tenant_category_ids: list = field(default_factory=list)
@@ -308,6 +310,7 @@ class BranchDTO:
             city_area_id=branch.city_area_id,
             geo_city_id=getattr(branch, "geo_city_id", None),
             province=getattr(branch, "province", "") or "",
+            address_lines=dict(getattr(branch, "address_lines", None) or {}),
             category_ids=_category_ids(branch),
             tenant_category_ids=_category_ids(tenant),
         )
@@ -382,6 +385,8 @@ class BranchDiscoverDTO:
     # The picked city (geo.City); responses show its name in the viewer's language.
     geo_city_id: int | None = None
     province: str = ""
+    # The street line in the other language (tenants.services.branch_address).
+    address_lines: dict = field(default_factory=dict)
     # Public menu text for item search ("pizza near me"). Bounded, see
     # tenants.service_area.MAX_MENU_NAMES_PER_BRANCH.
     menu_item_names: list = field(default_factory=list)
@@ -437,6 +442,7 @@ class BranchDiscoverDTO:
             city_area_id=branch.city_area_id,
             geo_city_id=getattr(branch, "geo_city_id", None),
             province=getattr(branch, "province", "") or "",
+            address_lines=dict(getattr(branch, "address_lines", None) or {}),
             # Prefetched by TenantDataAccessLayer._refresh_discover_list_cache
             # (published, orderable items; popular first). Absent → empty.
             menu_item_names=_names(

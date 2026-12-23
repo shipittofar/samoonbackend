@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from geo.fields import LocalizedCityField, LocalizedProvinceField
+from geo.fields import BranchDisplayAddressField, LocalizedCityField, LocalizedProvinceField
 
 from tenants.api.serializers.response.branding import TenantBrandingSerializer
 from tenants.api.serializers.response.qr import serialize_qr
@@ -20,6 +20,8 @@ from tenants.services.discover_marketplace import (
 
 class DiscoverBranchLocationResponseSerializer(serializers.Serializer):
     address = serializers.CharField(read_only=True)
+    # For showing: street and city in the viewer's language and order.
+    displayAddress = BranchDisplayAddressField()
     city = LocalizedCityField()
     cityId = serializers.IntegerField(source="geo_city_id", read_only=True, allow_null=True, default=None)
     province = LocalizedProvinceField()

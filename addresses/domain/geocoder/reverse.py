@@ -18,6 +18,8 @@ import urllib.request
 from django.conf import settings
 from django.core.cache import cache
 
+from geo.address_format import plain, street_line
+
 logger = logging.getLogger(__name__)
 
 CACHE_SECONDS = 7 * 24 * 3600
@@ -116,7 +118,11 @@ def match_city(result: dict, language: str) -> dict:
 
 def reverse_geocode(lat: float, lng: float, language: str = "fa") -> dict:
     language = (language or "fa").split(",")[0].split("-")[0].strip().lower()[:5] or "fa"
-    return match_city(_reverse_geocode(lat, lng, language), language)
+    result = match_city(_reverse_geocode(lat, lng, language), language)
+    # The map server's own line lists every administrative level; show the
+    # street line as the language writes it (the city has its own field).
+    result["formatted_address"] = plain(street_line(result, language))
+    return result
 
 
 def _reverse_geocode(lat: float, lng: float, language: str) -> dict:

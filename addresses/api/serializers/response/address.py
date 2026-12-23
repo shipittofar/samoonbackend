@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from addresses.domain.address_type import display_label
-from geo.fields import LocalizedCityField, LocalizedProvinceField
+from geo.fields import FormattedAddressField, LocalizedCityField, LocalizedProvinceField
 from addresses.models import Address
 
 
@@ -23,6 +23,7 @@ class AddressResponseSerializer(serializers.ModelSerializer):
     # Names in the request's language; city_id is what the form sends back.
     city = LocalizedCityField()
     province = LocalizedProvinceField()
+    formatted_address = FormattedAddressField()
     city_id = serializers.IntegerField(source="geo_city_id", read_only=True, allow_null=True)
 
     class Meta:
@@ -91,6 +92,7 @@ class LegacyAddressResponseSerializer(serializers.ModelSerializer):
     zip = serializers.CharField(source="postal_code")
     lat = serializers.FloatField(source="latitude", allow_null=True)
     lng = serializers.FloatField(source="longitude", allow_null=True)
+    formatted_address = FormattedAddressField()
 
     class Meta:
         model = Address

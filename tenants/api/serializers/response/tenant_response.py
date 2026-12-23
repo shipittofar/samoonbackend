@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from geo.fields import LocalizedCityField, LocalizedProvinceField
+from geo.fields import BranchDisplayAddressField, LocalizedCityField, LocalizedProvinceField
 
 from tenants.api.serializers.fields import BusinessTypesField
 from tenants.api.serializers.response.qr import serialize_qr
@@ -63,6 +63,8 @@ class BranchBusinessHoursResponseSerializer(serializers.Serializer):
 
 class BranchLocationResponseSerializer(serializers.Serializer):
     address = serializers.CharField(read_only=True)
+    # For showing: street and city in the viewer's language and order.
+    displayAddress = BranchDisplayAddressField()
     # Name in the request's language (geo.fields); cityId is what forms send back.
     city = LocalizedCityField()
     cityId = serializers.IntegerField(source="geo_city_id", read_only=True, allow_null=True, default=None)

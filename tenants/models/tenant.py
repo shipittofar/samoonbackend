@@ -192,6 +192,8 @@ class Branch(WebPImageMixin, models.Model):
 
     # --- location ---
     address = models.TextField(blank=True)
+    # The street line in the other language, from the pin (tenants.services.branch_address).
+    address_lines = models.JSONField(default=dict, blank=True, editable=False)
     # City and province text are the canonical (Persian) names of `geo_city`,
     # kept in step on save (geo.services.normalize_location); APIs show the
     # name in the viewer's language from the id.
@@ -350,6 +352,9 @@ class Branch(WebPImageMixin, models.Model):
 
         sync_branch_city_area(self, kwargs)
         super().save(*args, **kwargs)
+        from tenants.services.branch_address import queue_line
+
+        queue_line(self, kwargs.get("update_fields"))
         from tenants.services.qr_bll import QrCodeBusinessLogicLayer
 
         QrCodeBusinessLogicLayer.attach_after_save(self)
