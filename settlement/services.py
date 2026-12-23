@@ -215,9 +215,10 @@ def set_terms(tenant, *, data: dict, actor) -> dict:
 
 def _payment_tx(order) -> LedgerTransaction | None:
     tx = LedgerTransaction.objects.filter(order=order, kind=TransactionKind.ORDER_PAYMENT).first()
-    if tx is None or hasattr(tx, "reversed_by"):
+    if tx is None:
         return None
-    return tx
+    paid = sum(e.amount for e in tx.entries.all() if e.amount > 0)
+    return tx if wallet.order_money_back(tx) < paid else None
 
 
 def on_order_done(order) -> OrderSettlement | None:
@@ -231,7 +232,8 @@ def on_order_done(order) -> OrderSettlement | None:
         return existing
     tenant = order.branch.tenant
     currency = (order.currency or "IRT").upper()
-    gross = wallet._amount(order.total)
+    # Money given back before the order was done was never income.
+    gross = wallet._amount(order.total - order.refunded_amount)
     if gross <= 0:
         return None
     terms = terms_for(tenant)
@@ -272,6 +274,42 @@ def on_order_done(order) -> OrderSettlement | None:
     if row.status == SettlementStatus.HELD and terms["holdDays"] == 0:
         _release(row)
     return row
+
+
+def on_order_refunded(order, *, amount: Decimal, refund_id, actor=None) -> str | None:
+    """``amount`` of a finished order is given back: return the commission on
+    it (the same share) to the business. Call before the wallet refund, inside
+    the refund's transaction. Returns the kind of business account that holds
+    this order's money, or None when the order was not settled yet."""
+    row = OrderSettlement.objects.select_for_update().filter(order=order).first()
+    if row is None:
+        return None
+    after = min(row.refunded + wallet._amount(amount), row.gross)
+    if after >= row.gross:
+        commission_back = row.commission
+    else:
+        commission_back = min(_round(row.commission * after / row.gross, row.currency), row.commission)
+    step = commission_back - row.commission_refunded
+    holder = AccountKind.BUSINESS_PENDING if row.status == SettlementStatus.HELD else AccountKind.BUSINESS
+    if step > 0:
+        wallet.post(
+            kind=TransactionKind.COMMISSION_REFUND,
+            currency=row.currency,
+            legs=[
+                wallet.Leg(wallet.system_account(AccountKind.SYSTEM_REVENUE, row.currency), -step),
+                wallet.Leg(wallet.business_account(row.tenant, row.currency, holder), step),
+            ],
+            idempotency_key=f"commission-refund:{refund_id}",
+            order=order,
+            description=f"Commission returned for a refund on order {order.order_number}",
+            created_by=actor,
+        )
+    step = max(step, Decimal("0"))
+    row.net -= (after - row.refunded) - step
+    row.refunded = after
+    row.commission_refunded += step
+    row.save(update_fields=["net", "refunded", "commission_refunded"])
+    return holder
 
 
 def on_appointment_done(appointment):
@@ -386,6 +424,7 @@ KIND_LABEL = {
     "order_payment": "order_payment",
     "order_refund": "order_refund",
     "commission": "commission",
+    "commission_refund": "commission_refund",
     "settlement_release": "release",
     "payout_hold": "payout_hold",
     "payout": "payout",
@@ -466,6 +505,7 @@ def order_settlements(tenant, params) -> dict:
             {
                 "orderId": str(r.order_id), "orderNumber": r.order.order_number, "currency": r.currency,
                 "gross": _num(r.gross), "commissionPercent": _num(r.commission_percent), "commission": _num(r.commission),
+                "refunded": _num(r.refunded), "commissionRefunded": _num(r.commission_refunded),
                 "net": _num(r.net), "viaWallet": r.via_wallet, "status": r.status,
                 "completedAt": r.completed_at.isoformat(),
                 "releaseAfter": r.release_after.isoformat() if r.release_after else None,

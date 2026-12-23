@@ -71,7 +71,7 @@ class ConvertBranchCurrencyTests(TestCase):
 
     def test_too_large_amount_skips_the_whole_branch(self):
         MenuItem.objects.filter(pk=self.latte.pk).update(prices={})
-        MenuItem.objects.filter(pk=self.espresso.pk).update(price=Decimal("5000"))
+        MenuItem.objects.filter(pk=self.espresso.pk).update(price=Decimal("500000000000"))
         out = run("--rate", "100000", "--apply")
         self.refresh()
         self.assertIn("SKIPPED", out)

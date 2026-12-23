@@ -13,8 +13,8 @@ class MenuItemSearchQuerySerializer(TagFilterQuerySerializer):
 
 
 class ItemPriceQuerySerializer(TagFilterQuerySerializer):
-    min_price = serializers.DecimalField(max_digits=10, decimal_places=2, required=False)
-    max_price = serializers.DecimalField(max_digits=10, decimal_places=2, required=False)
+    min_price = serializers.DecimalField(max_digits=18, decimal_places=2, required=False)
+    max_price = serializers.DecimalField(max_digits=18, decimal_places=2, required=False)
     order = serializers.ChoiceField(choices=["asc", "desc"], required=False, default="asc")
 
 

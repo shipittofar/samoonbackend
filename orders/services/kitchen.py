@@ -208,7 +208,7 @@ def _queue_for(branch) -> dict:
                 "name": item.name,
                 "quantity": item.quantity,
                 "notes": item.notes,
-                "extras": [link.extra.name for link in item.extras.all() if link.extra_id],
+                "extras": [link.shown_name for link in item.extras.all()],
                 "prep_minutes": minutes,
                 "prep_known": known,
                 "added_at": item.added_at,

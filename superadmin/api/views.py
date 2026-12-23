@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-from django.db.models import Count, OuterRef, Q, Subquery, Sum
+from django.db.models import Count, F, OuterRef, Q, Subquery, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import generics, status
@@ -75,9 +75,11 @@ class PlatformStatsView(APIView):
 
         orders_today = Order.objects.filter(created_at__gte=day_start).exclude(status="cancelled")
         revenue: dict[str, Decimal] = {}
-        for currency, branch_currency, total in orders_today.values_list("currency", "branch__currency", "total"):
+        for currency, branch_currency, total, refunded in orders_today.values_list(
+            "currency", "branch__currency", "total", "refunded_amount"
+        ):
             code = (currency or branch_currency or "").upper() or "—"
-            revenue[code] = revenue.get(code, Decimal("0")) + (total or Decimal("0"))
+            revenue[code] = revenue.get(code, Decimal("0")) + (total or Decimal("0")) - refunded
 
         top = (
             Order.objects.filter(created_at__gte=week_ago)
@@ -205,7 +207,9 @@ class TenantDetailView(APIView):
                 "orders": orders.count(),
                 "orders_last_30_days": orders.filter(created_at__gte=month_ago).count(),
                 "revenue_last_30_days": str(
-                    orders.filter(created_at__gte=month_ago).aggregate(s=Sum("total"))["s"] or 0
+                    orders.filter(created_at__gte=month_ago).aggregate(
+                        s=Sum(F("total") - F("refunded_amount"))
+                    )["s"] or 0
                 ),
                 "reservations": Reservation.objects.filter(branch__tenant=tenant).count(),
             },

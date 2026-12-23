@@ -114,3 +114,27 @@ class MinimumOrderNotMetException(BaseAppException):
     status_code = 400
     code = "minimum_order_not_met"
     message = "Order subtotal does not meet the minimum order amount."
+
+
+class ExtraSelectionException(BaseAppException):
+    status_code = 400
+    code = "extra_selection_invalid"
+    message = "The chosen options do not match what this item needs."
+
+
+class IdempotencyKeyReusedException(BaseAppException):
+    status_code = 409
+    code = "idempotency_key_reused"
+    message = "This key was already used for a different request."
+
+
+class PaymentNotAllowedException(BaseAppException):
+    status_code = 400
+    code = "payment_not_allowed"
+    message = "This payment cannot be recorded."
+
+
+class RefundNotAllowedException(BaseAppException):
+    status_code = 400
+    code = "refund_not_allowed"
+    message = "This refund cannot be made."

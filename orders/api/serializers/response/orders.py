@@ -10,11 +10,14 @@ from tenants.api.serializers.response.tenant_summary import TenantSummarySeriali
 
 class OrderItemExtraResponseSerializer(serializers.ModelSerializer):
     extra_id = serializers.UUIDField(source="extra.id", read_only=True)
-    name = serializers.CharField(source="extra.name", read_only=True)
+    name = serializers.SerializerMethodField()
+
+    def get_name(self, obj) -> str:
+        return obj.name or obj.extra.name
 
     class Meta:
         model = OrderItemExtra
-        fields = ["extra_id", "name", "price"]
+        fields = ["extra_id", "name", "price", "quantity"]
 
 
 class OrderItemResponseSerializer(serializers.ModelSerializer):
@@ -31,6 +34,7 @@ class OrderItemResponseSerializer(serializers.ModelSerializer):
             "image",
             "quantity",
             "unit_price",
+            "list_unit_price",
             "notes",
             "extras",
             "total_price",
@@ -91,6 +95,8 @@ class OrderResponseSerializer(serializers.ModelSerializer):
     items = OrderItemResponseSerializer(many=True, read_only=True)
     delivery_address = DeliveryAddressResponseSerializer(read_only=True)
     taken_by_name = serializers.SerializerMethodField()
+    due_amount = serializers.DecimalField(max_digits=18, decimal_places=2, read_only=True)
+    refund_due_amount = serializers.DecimalField(max_digits=18, decimal_places=2, read_only=True)
 
     def get_taken_by_name(self, obj):
         return _person_name(obj.taken_by)
@@ -137,6 +143,10 @@ class OrderResponseSerializer(serializers.ModelSerializer):
             "tax",
             "service_charge",
             "total",
+            "paid_amount",
+            "refunded_amount",
+            "due_amount",
+            "refund_due_amount",
             "currency",
             "display_currency",
             "display_total",
@@ -189,6 +199,8 @@ class OrderListItemResponseSerializer(serializers.ModelSerializer):
     tenant = serializers.SerializerMethodField()
     items = OrderItemResponseSerializer(many=True, read_only=True)
     taken_by_name = serializers.SerializerMethodField()
+    due_amount = serializers.DecimalField(max_digits=18, decimal_places=2, read_only=True)
+    refund_due_amount = serializers.DecimalField(max_digits=18, decimal_places=2, read_only=True)
 
     def get_taken_by_name(self, obj):
         return _person_name(obj.taken_by)
@@ -231,6 +243,10 @@ class OrderListItemResponseSerializer(serializers.ModelSerializer):
             "table_code",
             "table_id",
             "payment_method",
+            "paid_amount",
+            "refunded_amount",
+            "due_amount",
+            "refund_due_amount",
             "guest_name",
             "ready_at",
             "taken_by_name",
@@ -241,7 +257,7 @@ class OrderListItemResponseSerializer(serializers.ModelSerializer):
 class ValidateDiscountResponseSerializer(serializers.Serializer):
     valid = serializers.BooleanField()
     discount_code = serializers.CharField()
-    discount_amount = serializers.DecimalField(max_digits=10, decimal_places=2)
+    discount_amount = serializers.DecimalField(max_digits=18, decimal_places=2)
 
 
 class PendingCountResponseSerializer(serializers.Serializer):

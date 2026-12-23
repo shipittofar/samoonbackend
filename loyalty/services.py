@@ -162,7 +162,7 @@ def _safely(fn, *args, **kwargs):
 
 def on_order_done(order) -> LoyaltyTransaction | None:
     return _safely(
-        _earn, tenant=order.branch.tenant, user=order.customer, amount=order.total, currency=order.currency or "IRT",
+        _earn, tenant=order.branch.tenant, user=order.customer, amount=order.total - order.refunded_amount, currency=order.currency or "IRT",
         key=f"earn:order:{order.id}", description=f"Order {order.order_number}", order=order,
     )
 
@@ -190,6 +190,35 @@ def _reverse(key: str, *, reason: str) -> LoyaltyTransaction | None:
         account.lifetime_points = max(0, account.lifetime_points - earned.points)
         account.save(update_fields=["lifetime_points", "updated_at"])
     return tx
+
+
+def _reverse_share(key: str, *, before: Decimal, after: Decimal, step_key: str, reason: str) -> LoyaltyTransaction | None:
+    """Take back the points for the share of the money refunded (0..1): from
+    ``before`` this refund to ``after`` it."""
+    earned = LoyaltyTransaction.objects.filter(key=key).select_related("account").first()
+    if earned is None:
+        return None
+    lost = int(earned.points * after) - int(earned.points * before)
+    if lost <= 0:
+        return None
+    account = LoyaltyAccount.objects.select_for_update().get(pk=earned.account_id)
+    tx = _post(
+        account, type_=TransactionType.REVERSAL, points=-min(lost, max(account.points, 0)), key=f"reverse:{step_key}",
+        description=reason, order_id=earned.order_id,
+    )
+    if tx is not None:
+        account.lifetime_points = max(0, account.lifetime_points - lost)
+        account.save(update_fields=["lifetime_points", "updated_at"])
+    return tx
+
+
+def on_order_partly_refunded(order, *, before: Decimal, after: Decimal, refund_id) -> LoyaltyTransaction | None:
+    """Part of a finished order was given back; ``before`` / ``after``: the
+    share of the order refunded until now and with this refund."""
+    return _safely(
+        _reverse_share, f"earn:order:{order.id}", before=before, after=after,
+        step_key=f"refund:{refund_id}", reason=f"Order {order.order_number} partly refunded",
+    )
 
 
 def on_order_refunded(order) -> LoyaltyTransaction | None:

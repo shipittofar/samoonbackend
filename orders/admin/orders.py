@@ -7,31 +7,53 @@ from orders.models import (
     OrderDeliveryAddress,
     OrderItem,
     OrderItemExtra,
+    OrderPayment,
+    OrderRefund,
     OrderStatusHistory,
 )
 
 
-class OrderItemExtraInline(admin.TabularInline):
+class ReadOnlyInline(admin.TabularInline):
+    """Lines and money are changed in the console (which keeps the totals,
+    payments, settlement and points right), never here."""
+
+    extra = 0
+    can_delete = False
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+class OrderPaymentInline(ReadOnlyInline):
+    model = OrderPayment
+    fields = ("method", "amount", "currency", "paid_at", "estimated", "reference", "recorded_by")
+
+
+class OrderRefundInline(ReadOnlyInline):
+    model = OrderRefund
+    fields = ("amount", "currency", "reason", "note", "refunded_at", "estimated", "refunded_by")
+
+
+class OrderItemExtraInline(ReadOnlyInline):
     model = OrderItemExtra
     extra = 0
-    fields = ("extra", "price")
-    autocomplete_fields = ("extra",)
+    fields = ("extra", "name", "quantity", "price")
 
 
-class OrderItemInline(admin.TabularInline):
+class OrderItemInline(ReadOnlyInline):
     model = OrderItem
     extra = 0
     fields = ("menu_item", "name", "image", "quantity", "unit_price", "total_price", "notes")
-    readonly_fields = ("total_price",)
-    autocomplete_fields = ("menu_item",)
     show_change_link = True
 
 
-class OrderStatusHistoryInline(admin.TabularInline):
+class OrderStatusHistoryInline(ReadOnlyInline):
     model = OrderStatusHistory
     extra = 0
     fields = ("status", "timestamp", "note")
-    readonly_fields = ("timestamp",)
     ordering = ("-timestamp",)
 
 
@@ -56,10 +78,15 @@ class OrderAdmin(admin.ModelAdmin):
         "customer__email",
         "branch__name",
     )
-    autocomplete_fields = ("customer", "branch", "delivery_address")
-    readonly_fields = ("id", "order_number", "created_at", "updated_at")
+    # Money, payment and status move together (refunds, wallet, commission,
+    # points): the console does that; editing one here would break the books.
+    readonly_fields = (
+        "id", "order_number", "customer", "branch", "order_type", "status", "payment_method", "payment_status",
+        "delivery_address", "subtotal", "discount_amount", "discount_code", "tax", "service_charge", "total",
+        "paid_amount", "refunded_amount", "created_at", "updated_at",
+    )
     list_select_related = ("customer", "branch")
-    inlines = (OrderItemInline, OrderStatusHistoryInline)
+    inlines = (OrderItemInline, OrderPaymentInline, OrderRefundInline, OrderStatusHistoryInline)
     actions = ["cancel_selected_orders"]
     fieldsets = (
         (None, {"fields": ("id", "order_number", "customer", "branch")}),
@@ -69,7 +96,7 @@ class OrderAdmin(admin.ModelAdmin):
         ),
         (
             _("Payment"),
-            {"fields": ("payment_method", "payment_status")},
+            {"fields": ("payment_method", "payment_status", "paid_amount", "refunded_amount")},
         ),
         (
             _("Delivery"),
@@ -94,6 +121,9 @@ class OrderAdmin(admin.ModelAdmin):
     @admin.display(description=_("Items"))
     def item_count(self, obj):
         return obj.items.count()
+
+    def has_add_permission(self, request):
+        return False
 
     def has_delete_permission(self, request, obj=None):
         return False
@@ -130,8 +160,9 @@ class OrderItemAdmin(admin.ModelAdmin):
     list_display = ("order", "name", "menu_item", "quantity", "unit_price", "total_price")
     list_filter = ("order__status",)
     search_fields = ("name", "order__order_number", "menu_item__name")
-    autocomplete_fields = ("order", "menu_item")
-    readonly_fields = ("total_price",)
+    readonly_fields = (
+        "order", "menu_item", "name", "image", "quantity", "unit_price", "list_unit_price", "total_price",
+    )
     list_select_related = ("order", "menu_item")
     inlines = (OrderItemExtraInline,)
 
@@ -143,7 +174,7 @@ class OrderItemAdmin(admin.ModelAdmin):
 class OrderItemExtraAdmin(admin.ModelAdmin):
     list_display = ("order_item", "extra", "price")
     search_fields = ("order_item__name", "extra__name")
-    autocomplete_fields = ("order_item", "extra")
+    readonly_fields = ("order_item", "extra", "name", "quantity", "price")
     list_select_related = ("order_item", "extra")
 
     def has_delete_permission(self, request, obj=None):

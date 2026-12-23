@@ -141,7 +141,7 @@ class MenuItem(WebPImageMixin, models.Model):
     )
 
     price = models.DecimalField(
-        max_digits=10,
+        max_digits=18,
         decimal_places=2,
     )
     # The owner's own prices in other currencies, e.g. {"USD": "3.00"}.
@@ -260,7 +260,7 @@ class Extra(models.Model):
     # (menu.i18n). The public menu shows them for ?lang=; blank falls back to name.
     translations = models.JSONField(default=dict, blank=True)
     price = models.DecimalField(
-        max_digits=10, decimal_places=2,
+        max_digits=18, decimal_places=2,
         help_text="Default price. Can be overridden per item.",
     )
     available = models.BooleanField(default=True)
@@ -292,7 +292,7 @@ class MenuItemExtra(models.Model):
         related_name="item_links",
     )
     price_override = models.DecimalField(
-        max_digits=10, decimal_places=2,
+        max_digits=18, decimal_places=2,
         null=True, blank=True,
         help_text="If left empty, the Extra's default price is used",
     )

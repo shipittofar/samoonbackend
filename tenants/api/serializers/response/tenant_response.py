@@ -103,7 +103,7 @@ class CheckoutDeliverySerializer(serializers.Serializer):
     radius = serializers.IntegerField(source="delivery_radius_km", read_only=True, allow_null=True)
     minimumOrder = serializers.DecimalField(
         source="minimum_order_amount",
-        max_digits=10,
+        max_digits=18,
         decimal_places=2,
         read_only=True,
         allow_null=True,
@@ -153,7 +153,7 @@ class BranchCheckoutResponseMixin(serializers.Serializer):
     orderingEnabled = serializers.BooleanField(source="ordering_enabled", read_only=True)
     deliveryRadius = serializers.IntegerField(source="delivery_radius_km", read_only=True, allow_null=True)
     minimumOrder = serializers.DecimalField(
-        source="minimum_order_amount", max_digits=10, decimal_places=2,
+        source="minimum_order_amount", max_digits=18, decimal_places=2,
         read_only=True, allow_null=True,
     )
     defaultOrderType = serializers.CharField(source="default_order_type", read_only=True, allow_null=True)

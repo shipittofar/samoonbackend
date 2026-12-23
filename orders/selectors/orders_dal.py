@@ -200,6 +200,23 @@ class OrdersDataAccessLayer:
         ).select_related("extra")
 
     @staticmethod
+    def get_extra_groups_for_item(menu_item_id):
+        from menu.models import ExtraGroup
+
+        return list(ExtraGroup.objects.filter(is_active=True, item_links__item_id=menu_item_id).distinct())
+
+    @staticmethod
+    def count_available_extras_by_group(menu_item_id) -> dict:
+        from collections import Counter
+
+        from menu.models import MenuItemExtra
+
+        return Counter(
+            MenuItemExtra.objects.filter(item_id=menu_item_id, extra__available=True, extra__group__isnull=False)
+            .values_list("extra__group_id", flat=True)
+        )
+
+    @staticmethod
     def get_active_branch(branch_id: int):
         from tenants.models import Branch
         return (

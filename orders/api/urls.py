@@ -27,6 +27,8 @@ from orders.api.views.staff_orders import (
     StaffFindCustomerView,
     StaffOrderItemsView,
     StaffOrderPaidView,
+    StaffOrderPaymentsView,
+    StaffOrderRefundsView,
     StaffTakeOrderView,
 )
 
@@ -144,5 +146,15 @@ urlpatterns = [
         "console-orders/<uuid:order_id>/paid/",
         StaffOrderPaidView.as_view(),
         name="console-staff-order-paid",
+    ),
+    path(
+        "console-orders/<uuid:order_id>/payments/",
+        StaffOrderPaymentsView.as_view(),
+        name="console-order-payments",
+    ),
+    path(
+        "console-orders/<uuid:order_id>/refunds/",
+        StaffOrderRefundsView.as_view(),
+        name="console-order-refunds",
     ),
 ]

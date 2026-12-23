@@ -27,7 +27,7 @@ class MenuItemInputSerializer(_KindFields):
     category_id = serializers.UUIDField()
     name = serializers.CharField(max_length=255)
     description = serializers.CharField(default="", allow_blank=True)
-    price = serializers.DecimalField(max_digits=10, decimal_places=2)
+    price = serializers.DecimalField(max_digits=18, decimal_places=2)
     # Optional prices in other currencies, e.g. {"USD": "3.00"} (see currencies.services).
     # JSONField, not DictField: in a multipart form DictField returns {} when
     # the field is absent, which would erase the owner's prices on any update.
@@ -53,7 +53,7 @@ class MenuItemInputSerializer(_KindFields):
 class MenuItemUpdateSerializer(_KindFields):
     name = serializers.CharField(max_length=255, required=False)
     description = serializers.CharField(allow_blank=True, required=False)
-    price = serializers.DecimalField(max_digits=10, decimal_places=2, required=False)
+    price = serializers.DecimalField(max_digits=18, decimal_places=2, required=False)
     # JSONField, not DictField: in a multipart form DictField returns {} when
     # the field is absent, which would erase the owner's prices on any update.
     prices = serializers.JSONField(required=False)
@@ -91,7 +91,7 @@ class ExtraInputSerializer(serializers.Serializer):
     description = serializers.CharField(
         max_length=2000, required=False, allow_blank=True, default=""
     )
-    price = serializers.DecimalField(max_digits=10, decimal_places=2)
+    price = serializers.DecimalField(max_digits=18, decimal_places=2)
     available = serializers.BooleanField(default=True)
     order = serializers.IntegerField(default=0, min_value=0)
 
@@ -102,7 +102,7 @@ class ExtraUpdateSerializer(serializers.Serializer):
     description = serializers.CharField(
         max_length=2000, required=False, allow_blank=True
     )
-    price = serializers.DecimalField(max_digits=10, decimal_places=2, required=False)
+    price = serializers.DecimalField(max_digits=18, decimal_places=2, required=False)
     available = serializers.BooleanField(required=False)
     order = serializers.IntegerField(min_value=0, required=False)
 
@@ -110,13 +110,13 @@ class ExtraUpdateSerializer(serializers.Serializer):
 class MenuItemExtraInputSerializer(serializers.Serializer):
     extra_id = serializers.UUIDField()
     price_override = serializers.DecimalField(
-        max_digits=10, decimal_places=2, required=False, allow_null=True
+        max_digits=18, decimal_places=2, required=False, allow_null=True
     )
 
 
 class MenuItemExtraUpdateSerializer(serializers.Serializer):
     price_override = serializers.DecimalField(
-        max_digits=10, decimal_places=2, required=False, allow_null=True
+        max_digits=18, decimal_places=2, required=False, allow_null=True
     )
 
 

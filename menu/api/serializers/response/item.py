@@ -185,10 +185,10 @@ class MenuItemExtraOutputSerializer(serializers.Serializer):
     item_id = serializers.UUIDField()
     extra_id = serializers.UUIDField()
     name = serializers.CharField()
-    price = serializers.DecimalField(max_digits=10, decimal_places=2)
+    price = serializers.DecimalField(max_digits=18, decimal_places=2)
     available = serializers.BooleanField()
     price_override = serializers.DecimalField(
-        max_digits=10, decimal_places=2, allow_null=True
+        max_digits=18, decimal_places=2, allow_null=True
     )
 
     def to_representation(self, instance):

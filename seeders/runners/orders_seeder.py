@@ -17,6 +17,7 @@ from orders.models import (
     OrderStatusHistory,
 )
 from orders.services.orders_bll import OrdersBusinessLogicLayer
+from orders.services.payments import ensure_recorded
 from seeders.base import BaseSeeder
 from seeders.registry import SeedRegistry
 
@@ -206,6 +207,7 @@ class OrderSeeder(BaseSeeder):
         order.save(update_fields=[
             "subtotal", "discount_amount", "tax", "service_charge", "total"
         ])
+        ensure_recorded(order)
 
         OrderStatusHistory.objects.create(
             order=order,

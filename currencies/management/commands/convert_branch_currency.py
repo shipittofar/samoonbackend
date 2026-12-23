@@ -29,8 +29,8 @@ from menu.models import Extra, MenuItem, MenuItemExtra
 from tenants.models import Branch
 
 # MenuItem.price / Extra.price / MenuItemExtra.price_override / minimum_order_amount:
-# max_digits=10, decimal_places=2.
-LARGEST = Decimal("99999999.99")
+# max_digits=18, decimal_places=2.
+LARGEST = Decimal("9999999999999999.99")
 
 
 class Skip(Exception):

@@ -1,11 +1,13 @@
 # orders/services/orders_bll.py
 import uuid
+from collections import Counter
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Optional
 from uuid import UUID
 
 from django.db import transaction
+from django.utils import timezone
 
 from addresses.services.address_domain_service import AddressDomainService
 from orders.selectors import OrdersDataAccessLayer
@@ -16,6 +18,7 @@ from core.exceptions import (
     CashOnDeliveryNotEnabledException,
     DeliveryAddressRequiredException,
     ExtraNotAvailableException,
+    ExtraSelectionException,
     InvalidDiscountCodeException,
     InvalidOrderStatusTransitionException,
     MenuItemNotFoundException,
@@ -35,6 +38,7 @@ from core.exceptions import (
 )
 from menu.utils.item_compat import compute_discounted_price
 from notifications import events as notification_events
+from orders.services import payments
 from orders.ws.notifications import (
     notify_order_status_change,
     schedule_console_order_changed,
@@ -60,6 +64,8 @@ STATUS_TRANSITIONS = {
         OrderStatus.DELIVERED,
         OrderStatus.PICKED_UP,
         OrderStatus.COMPLETED,
+        # Cooked but never collected (staff only: see CANCELLABLE_STATUSES).
+        OrderStatus.CANCELLED,
     },
     OrderStatus.DELIVERED: {OrderStatus.COMPLETED},
     OrderStatus.SERVED: set(),
@@ -143,6 +149,7 @@ class OrdersBusinessLogicLayer:
                 from wallet.services import pay_order
 
                 pay_order(order, customer=customer)
+                payments.record_wallet_payment(order)
 
             self.dal.create_status_history(order, OrderStatus.PENDING)
             schedule_console_order_changed(order)
@@ -198,6 +205,7 @@ class OrdersBusinessLogicLayer:
             # and an edit takes no payment: cancel (refunded) and order again.
             if (
                 order.payment_status != PaymentStatus.PENDING
+                or order.paid_amount > 0
                 or PaymentMethod.WALLET in (order.payment_method, validated_data["payment_method"])
             ):
                 raise OrderNotEditableException(
@@ -257,24 +265,12 @@ class OrdersBusinessLogicLayer:
             self.dal.create_status_history(
                 order, OrderStatus.CANCELLED, note="Cancelled by customer"
             )
-            self._refund_wallet(order, actor=customer)
+            payments.refund_cancelled(order, actor=customer)
             schedule_console_order_changed(order)
             transaction.on_commit(lambda: notify_order_status_change(order))
             notification_events.order_status_changed(order, actor=customer)
 
         return self.dal.get_order_by_id(order.id)
-
-    @staticmethod
-    def _refund_wallet(order, *, actor=None) -> None:
-        """A cancelled order that was paid from the wallet gets its money back
-        (same database transaction as the cancellation; idempotent)."""
-        from loyalty.services import on_order_refunded
-        from referrals.services import on_order_refunded as referral_order_refunded
-        from wallet.services import refund_order
-
-        refund_order(order, actor=actor)
-        on_order_refunded(order)
-        referral_order_refunded(order)
 
     def admin_cancel_order(self, *, order: Order) -> Order:
         """Cancel an order from Django Admin without requiring the customer actor."""
@@ -291,7 +287,7 @@ class OrdersBusinessLogicLayer:
             self.dal.create_status_history(
                 locked, OrderStatus.CANCELLED, note="Cancelled in Django Admin"
             )
-            self._refund_wallet(locked)
+            payments.refund_cancelled(locked)
             schedule_console_order_changed(locked)
             transaction.on_commit(lambda: notify_order_status_change(locked))
             notification_events.order_status_changed(locked)
@@ -309,7 +305,7 @@ class OrdersBusinessLogicLayer:
             self.dal.create_status_history(
                 order, OrderStatus.CANCELLED, note=f"Cancelled automatically: not accepted within {minutes} minutes"
             )
-            self._refund_wallet(order)
+            payments.refund_cancelled(order)
             schedule_console_order_changed(order)
             transaction.on_commit(lambda: notify_order_status_change(order))
             notification_events.order_auto_cancelled(order, minutes=minutes)
@@ -382,8 +378,13 @@ class OrdersBusinessLogicLayer:
 
             self.dal.update_order_fields(order, status=new_status)
             self.dal.create_status_history(order, new_status)
+            if new_status == OrderStatus.READY:
+                # Marked ready as a whole: dishes added later are the only open ones.
+                order.items.filter(kitchen_ready_at__isnull=True).update(kitchen_ready_at=timezone.now())
             if new_status == OrderStatus.CANCELLED:
-                self._refund_wallet(order, actor=user)
+                payments.refund_cancelled(
+                    order, actor=user, in_person=payments.may_refund(user, order.branch)
+                )
             else:
                 # Done (served / delivered / picked up / completed): commission
                 # and hold period for the business (once per order).
@@ -738,9 +739,30 @@ class OrdersBusinessLogicLayer:
                 f"Extras {sorted(missing)} are not available for this item."
             )
 
+        # The same extra twice = two of it.
         return [
-            (extra_id, links_by_extra_id[extra_id].price) for extra_id in extra_ids
+            (links_by_extra_id[extra_id], quantity) for extra_id, quantity in Counter(extra_ids).items()
         ]
+
+    def _validate_extra_groups(self, menu_item, extras) -> None:
+        """The rules the item page applies (required, one only, at least, at
+        most), so no other way of ordering can skip the size."""
+        groups = self.dal.get_extra_groups_for_item(menu_item.id)
+        if not groups:
+            return
+        available = self.dal.count_available_extras_by_group(menu_item.id)
+        for group in groups:
+            options = available.get(group.id, 0)
+            if not options:
+                continue  # nothing left to choose from: it cannot be a must
+            count = sum(quantity for link, quantity in extras if link.extra.group_id == group.id)
+            least = max(group.min_selection, 1 if group.required else 0)
+            least = min(least, options)
+            most = 1 if group.selection_type == "single" else group.max_selection
+            if count < least:
+                raise ExtraSelectionException(f"'{menu_item.name}': choose at least {least} from '{group.name}'.")
+            if most and count > most:
+                raise ExtraSelectionException(f"'{menu_item.name}': choose at most {most} from '{group.name}'.")
 
     def _create_items_and_extras(self, order, items_data, menu_items_by_id) -> Decimal:
         subtotal = Decimal("0")
@@ -752,7 +774,8 @@ class OrdersBusinessLogicLayer:
             extras = self._validate_item_extras(
                 menu_item.id, item_data.get("extras", [])
             )
-            extras_total = sum((price for _, price in extras), Decimal("0"))
+            self._validate_extra_groups(menu_item, extras)
+            extras_total = sum((link.price * quantity for link, quantity in extras), Decimal("0"))
             # What the menu shows: the discounted price, extras on every unit.
             unit_price = compute_discounted_price(menu_item.price, menu_item.discount)
             if unit_price is None:
@@ -766,17 +789,20 @@ class OrdersBusinessLogicLayer:
                 image=getattr(menu_item, "image", "") or "",
                 quantity=item_data["quantity"],
                 unit_price=unit_price,
+                list_unit_price=menu_item.price,
                 total_price=item_total,
                 notes=item_data.get("notes", ""),
                 prep_minutes=menu_item.preparation_time,
             )
 
-            for extra_id, extra_price in extras:
+            for link, quantity in extras:
                 pending_extras.append(
                     OrderItemExtra(
                         order_item=order_item,
-                        extra_id=extra_id,
-                        price=extra_price,
+                        extra_id=link.extra_id,
+                        name=link.extra.name,
+                        price=link.price,
+                        quantity=quantity,
                     )
                 )
 

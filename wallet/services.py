@@ -227,26 +227,61 @@ def pay_order(order, *, customer) -> LedgerTransaction:
     return tx
 
 
-def refund_order(order, *, actor=None) -> LedgerTransaction | None:
-    """Return a wallet-paid order's money to the customer (once)."""
+def order_money_back(payment: LedgerTransaction) -> Decimal:
+    """How much of an order's wallet payment already went back to the customer."""
+    return (
+        LedgerEntry.objects.filter(
+            transaction__order_id=payment.order_id, transaction__kind=TransactionKind.ORDER_REFUND, amount__gt=0
+        ).aggregate(total=Sum("amount"))["total"]
+        or Decimal("0")
+    )
+
+
+def refund_order(order, *, actor=None, amount=None, refund_id=None, holder: str | None = None) -> LedgerTransaction | None:
+    """Return a wallet-paid order's money to the customer.
+
+    Without ``amount``: all of it, once. With ``amount``: that much, once per
+    ``refund_id``. ``holder`` is the business account the money is in now when
+    it is not the one the payment went to (released after the hold period: the
+    business then owes it if it was already paid out)."""
     payment = LedgerTransaction.objects.filter(order=order, kind=TransactionKind.ORDER_PAYMENT).first()
-    if payment is None or hasattr(payment, "reversed_by"):
+    if payment is None:
         return None
-    legs = [Leg(entry.account, -entry.amount) for entry in payment.entries.select_related("account")]
+    entries = list(payment.entries.select_related("account"))
+    payer = next(e for e in entries if e.amount < 0)
+    payee = next(e for e in entries if e.amount > 0)
+    paid = payee.amount
+    value = paid if amount is None else _amount(amount)
+    back = order_money_back(payment)
+    if back >= paid:
+        return None
+    if amount is None:
+        value = paid - back
+    if value <= 0 or value > paid - back:
+        raise ValidationError({"amount": "More than what is left of this payment."})
+    source = payee.account
+    if holder and source.kind != holder:
+        source = business_account(order.branch.tenant, payment.currency, holder)
+    whole = value == paid
+    from orders.models import PaymentStatus
+
     tx = post(
         kind=TransactionKind.ORDER_REFUND,
         currency=payment.currency,
-        legs=legs,
-        idempotency_key=f"order-refund:{order.id}",
+        legs=[Leg(payer.account, value), Leg(source, -value)],
+        idempotency_key=f"order-refund:{order.id}" if whole else f"order-refund:{order.id}:{refund_id or 'rest'}",
         order=order,
-        reverses=payment,
+        # The first refund takes the link, also when it is only a part (what
+        # went back is the sum of the refunds, never this link). The version
+        # before partial refunds returns the whole payment unless it is linked:
+        # after going back to it, the money cannot be returned twice.
+        reverses=None if back else payment,
         description=f"Refund of order {order.order_number}",
         created_by=actor,
     )
-    from orders.models import PaymentStatus
-
-    order.payment_status = PaymentStatus.REFUNDED
-    order.save(update_fields=["payment_status", "updated_at"])
+    if value == paid - back and order.payment_status != PaymentStatus.REFUNDED:
+        order.payment_status = PaymentStatus.REFUNDED
+        order.save(update_fields=["payment_status", "updated_at"])
     return tx
 
 

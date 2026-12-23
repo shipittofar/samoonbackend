@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, F, Q, Sum
 from django.db.models.functions import Coalesce
 
 from access.models import StaffAssignment, StaffMembershipStatus
@@ -64,7 +64,7 @@ class BranchMetricsDataAccessLayer:
 
         revenue_stats = revenue_qs.aggregate(
             total_orders=Count("id"),
-            total_revenue=Coalesce(Sum("total"), Decimal("0")),
+            total_revenue=Coalesce(Sum(F("total") - F("refunded_amount")), Decimal("0")),
             total_customers=Count(
                 "customer_id",
                 distinct=True,

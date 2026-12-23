@@ -21,3 +21,17 @@ def refresh_month_stats() -> dict:
         if not mine:
             return {"skipped": True}
         return {"branches": stats.refresh_all(days_back=35)}
+
+
+@shared_task
+def refresh_order_day(order_id: str) -> dict:
+    """An older order was refunded: count its day again."""
+    from zoneinfo import ZoneInfo
+
+    from orders.models import Order
+
+    order = Order.objects.select_related("branch").filter(pk=order_id).first()
+    if order is None:
+        return {"days": 0}
+    day = order.created_at.astimezone(ZoneInfo(stats.zone_name(order.branch))).date()
+    return {"days": stats.refresh(order.branch, day, day)}

@@ -51,6 +51,13 @@ class OrderSettlement(models.Model):
     commission_percent = models.DecimalField(max_digits=5, decimal_places=2)
     commission = models.DecimalField(max_digits=20, decimal_places=4)
     net = models.DecimalField(max_digits=20, decimal_places=4)
+    # Given back to the customer after the order was done, and the commission
+    # returned for it. gross and commission stay as they were charged; net is
+    # what the business keeps now (its first value: net + refunded -
+    # commission_refunded). So a version of the code that does not know these
+    # two columns still releases the right amount.
+    refunded = models.DecimalField(max_digits=20, decimal_places=4, default=0, db_default=0)
+    commission_refunded = models.DecimalField(max_digits=20, decimal_places=4, default=0, db_default=0)
     via_wallet = models.BooleanField()
     status = models.CharField(max_length=10, choices=SettlementStatus.choices, db_index=True)
     completed_at = models.DateTimeField()

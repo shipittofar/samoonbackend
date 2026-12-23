@@ -6,6 +6,7 @@ from rest_framework.views import APIView
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 
 from orders.services import OrdersBusinessLogicLayer
+from orders.services.idempotency import once
 from orders.api.serializers.request import (
     CreateOrderRequestSerializer,
     UpdateOrderRequestSerializer,
@@ -58,9 +59,13 @@ class OrderListCreateView(generics.ListCreateAPIView):
         serializer = CreateOrderRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        order = self.get_bll().create_order(
-            customer=request.user,
-            validated_data=dict(serializer.validated_data),
+        order = once(
+            action="order", actor=request.user, key=serializer.validated_data["idempotency_key"],
+            payload=dict(request.data),
+            run=lambda: self.get_bll().create_order(
+                customer=request.user,
+                validated_data=dict(serializer.validated_data),
+            ),
         )
 
         return Response(OrderResponseSerializer(order).data, status=201)

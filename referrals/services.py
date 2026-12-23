@@ -400,7 +400,7 @@ def _qualify(user, *, amount, currency: str, order=None, appointment=None) -> Re
 
 
 def on_order_done(order) -> Referral | None:
-    return _safely(_qualify, order.customer, amount=order.total, currency=order.currency or "IRT", order=order)
+    return _safely(_qualify, order.customer, amount=order.total - order.refunded_amount, currency=order.currency or "IRT", order=order)
 
 
 def on_appointment_done(appointment) -> Referral | None:
@@ -432,6 +432,23 @@ def on_order_refunded(order) -> Referral | None:
     def run():
         referral = Referral.objects.select_for_update().filter(order=order).first()
         return _undo(referral, reason=f"Order {order.order_number} cancelled") if referral else None
+
+    return _safely(run)
+
+
+def on_order_partly_refunded(order, *, remaining: Decimal) -> Referral | None:
+    """Part of the qualifying order was given back: it still counts while what
+    is left reaches the program's smallest order."""
+    def run():
+        from currencies.services import convert
+
+        referral = Referral.objects.select_for_update().filter(order=order).first()
+        if referral is None:
+            return None
+        value = convert(_dec(remaining), (order.currency or "IRT").upper(), referral.currency, use_step=False)
+        if value is not None and value > 0 and value >= _dec(referral.rules.get("min_order_amount")):
+            return referral
+        return _undo(referral, reason=f"Order {order.order_number} partly refunded")
 
     return _safely(run)
 

@@ -99,6 +99,7 @@ class TransactionKind(models.TextChoices):
     SERVICE_FEE = "service_fee", "Platform service fee"
     CREDIT_TRANSFER = "credit_transfer", "Moved from income to service credit"
     REFERRAL_REWARD = "referral_reward", "Referral reward"
+    COMMISSION_REFUND = "commission_refund", "Commission returned (order refunded)"
 
 
 class LedgerTransaction(models.Model):

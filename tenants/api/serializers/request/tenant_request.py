@@ -134,7 +134,7 @@ class BranchCheckoutConfigSerializer(serializers.Serializer):
     orderingEnabled = serializers.BooleanField(required=False)
     deliveryRadius = serializers.IntegerField(required=False, allow_null=True, min_value=0)
     minimumOrder = serializers.DecimalField(
-        max_digits=10, decimal_places=2, required=False, allow_null=True, min_value=0,
+        max_digits=18, decimal_places=2, required=False, allow_null=True, min_value=0,
     )
     defaultOrderType = serializers.ChoiceField(
         choices=BranchOrderType.choices, required=False, allow_null=True,
@@ -245,7 +245,7 @@ class BranchConsoleCreateSerializer(serializers.Serializer):
     orderingEnabled = serializers.BooleanField(required=False)
     deliveryRadius = serializers.IntegerField(required=False, allow_null=True, min_value=0)
     minimumOrder = serializers.DecimalField(
-        max_digits=10, decimal_places=2, required=False, allow_null=True, min_value=0,
+        max_digits=18, decimal_places=2, required=False, allow_null=True, min_value=0,
     )
     defaultOrderType = serializers.ChoiceField(
         choices=BranchOrderType.choices, required=False, allow_null=True,
@@ -480,7 +480,7 @@ class BranchCreateSerializer(serializers.Serializer):
     )
     delivery_radius_km = serializers.IntegerField(required=False, allow_null=True, min_value=0)
     minimum_order_amount = serializers.DecimalField(
-        max_digits=10, decimal_places=2, required=False, allow_null=True, min_value=0,
+        max_digits=18, decimal_places=2, required=False, allow_null=True, min_value=0,
     )
     same_day_delivery_enabled = serializers.BooleanField(required=False)
     scheduled_delivery_enabled = serializers.BooleanField(required=False)

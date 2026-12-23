@@ -119,7 +119,7 @@ class UnacceptedOrderTests(TestCase):
         self.assertEqual(kinds(self.owner), ["order_pending_warning"])
 
         Order.objects.filter(pk=o.pk).update(created_at=timezone.now() - timedelta(minutes=31))
-        with mock.patch("wallet.services.refund_order") as refund:
+        with mock.patch("orders.services.payments.refund_cancelled") as refund:
             self.assertEqual(self.run_job(), {"warned": 0, "cancelled": 1})
         refund.assert_called_once()
         o.refresh_from_db()

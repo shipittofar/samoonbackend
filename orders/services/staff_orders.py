@@ -20,11 +20,13 @@ from __future__ import annotations
 from decimal import Decimal
 
 from django.db import transaction
+from django.utils import timezone
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
 from access.authorization.console_workspace import get_console_branch, user_has_console_permissions
 from notifications import events as notification_events
 from orders.models import Order, OrderStatus, OrderType, PaymentMethod, PaymentStatus
+from orders.services import payments
 from orders.services.orders_bll import OrdersBusinessLogicLayer
 from orders.ws.notifications import notify_order_status_change, schedule_console_order_changed
 
@@ -122,7 +124,7 @@ def take_order(*, user, tenant_id, branch_id, data: dict) -> Order:
             branch=branch,
             order_type=order_type,
             payment_method=payment_method,
-            payment_status=PaymentStatus.PAID if paid else PaymentStatus.PENDING,
+            payment_status=PaymentStatus.PENDING,
             status=OrderStatus.CONFIRMED,
             **_staff_table_fields(branch, order_type, data),
             notes=data.get("notes", ""),
@@ -135,6 +137,8 @@ def take_order(*, user, tenant_id, branch_id, data: dict) -> Order:
         from currencies.services import snapshot_order
 
         snapshot_order(order, None)
+        if paid:
+            payments.record_rest(order, method=payment_method, actor=user)
         bll.dal.create_status_history(order, OrderStatus.CONFIRMED, note="Taken by staff")
         schedule_console_order_changed(order)
         notification_events.order_created(order)
@@ -169,6 +173,11 @@ def add_items(*, user, order_id, items_data) -> Order:
         if order.payment_status != PaymentStatus.PENDING or order.payment_method not in IN_PERSON_PAYMENTS:
             raise ValidationError({"order": "Only open orders paid in person can get more items."})
         items = _branch_items(bll, order.branch, items_data)
+        was_ready = order.status == OrderStatus.READY
+        if was_ready:
+            # Everything so far is cooked (orders marked ready before dishes were
+            # stamped too); only the new dishes are for the kitchen.
+            order.items.filter(kitchen_ready_at__isnull=True).update(kitchen_ready_at=timezone.now())
         bll._create_items_and_extras(order, items_data, items)
         subtotal = sum((i.total_price for i in order.items.all()), Decimal("0"))
         bll._apply_totals(order, order.branch.tenant, order.order_type, subtotal, order.discount_amount or Decimal("0"))
@@ -176,8 +185,12 @@ def add_items(*, user, order_id, items_data) -> Order:
         from currencies.services import snapshot_order
 
         snapshot_order(order, order.display_currency or None)
+        if was_ready:
+            bll.dal.update_order_fields(order, status=OrderStatus.PREPARING)
         bll.dal.create_status_history(order, order.status, note="Items added by staff")
         schedule_console_order_changed(order)
+        if was_ready:
+            transaction.on_commit(lambda: notify_order_status_change(order))
     return bll.dal.get_order_by_id(order.id)
 
 
@@ -194,7 +207,7 @@ def mark_paid(*, user, order_id, payment_method: str | None = None) -> Order:
         method = payment_method or order.payment_method
         if method not in IN_PERSON_PAYMENTS or order.payment_method not in IN_PERSON_PAYMENTS:
             raise ValidationError({"payment_method": "Only cash or card orders are paid in person."})
-        bll.dal.update_order_fields(order, payment_status=PaymentStatus.PAID, payment_method=method)
+        payments.record_rest(order, method=method, actor=user)
         schedule_console_order_changed(order)
         transaction.on_commit(lambda: notify_order_status_change(order))
     return bll.dal.get_order_by_id(order.id)

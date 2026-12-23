@@ -147,12 +147,12 @@ class Order(models.Model):
     )
     table_code = models.CharField(max_length=16, blank=True, default="")
 
-    subtotal = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    subtotal = models.DecimalField(max_digits=18, decimal_places=2, default=0)
     discount_amount = models.DecimalField(
-        max_digits=10, decimal_places=2, default=0)
+        max_digits=18, decimal_places=2, default=0)
 
     tax = models.DecimalField(
-        max_digits=10,
+        max_digits=18,
         decimal_places=2,
         default=0,
         help_text=(
@@ -162,7 +162,7 @@ class Order(models.Model):
     )
 
     service_charge = models.DecimalField(
-        max_digits=10,
+        max_digits=18,
         decimal_places=2,
         default=0,
         help_text=(
@@ -170,7 +170,12 @@ class Order(models.Model):
         ),
     )
 
-    total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    total = models.DecimalField(max_digits=18, decimal_places=2, default=0)
+
+    # Received (payments recorded by mistake left out) and given back. Worked
+    # out from OrderPayment / OrderRefund by orders.services.payments only.
+    paid_amount = models.DecimalField(max_digits=18, decimal_places=2, default=0, db_default=0, editable=False)
+    refunded_amount = models.DecimalField(max_digits=18, decimal_places=2, default=0, db_default=0, editable=False)
 
     discount_code = models.CharField(max_length=50, blank=True)
 
@@ -216,6 +221,23 @@ class Order(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def due_amount(self) -> Decimal:
+        """Still to be paid."""
+        if self.status == OrderStatus.CANCELLED or self.payment_status in (PaymentStatus.PAID, PaymentStatus.REFUNDED):
+            return Decimal("0")
+        return max(self.total - self.paid_amount, Decimal("0"))
+
+    @property
+    def refund_due_amount(self) -> Decimal:
+        """Still to be given back: money kept from an order that was cancelled."""
+        if self.status != OrderStatus.CANCELLED or self.payment_status == PaymentStatus.REFUNDED:
+            return Decimal("0")
+        paid = self.paid_amount
+        if self.payment_status == PaymentStatus.PAID and not paid:
+            paid = self.total  # marked paid before payments were recorded
+        return max(paid - self.refunded_amount, Decimal("0"))
 
     def __str__(self):
         return f"Order {self.order_number} - {self.branch}"
@@ -269,13 +291,16 @@ class OrderItem(models.Model):
     quantity = models.PositiveIntegerField(default=1)
 
     unit_price = models.DecimalField(
-        max_digits=10,
+        max_digits=18,
         decimal_places=2,
         help_text="Snapshot of the menu item's price at order time",
     )
 
+    # The menu price before the item's discount; null = ordered before it was kept.
+    list_unit_price = models.DecimalField(max_digits=18, decimal_places=2, null=True, blank=True)
+
     total_price = models.DecimalField(
-        max_digits=10,
+        max_digits=18,
         decimal_places=2,
         help_text=(
             "quantity * unit_price + sum of extras' prices; computed and set "
@@ -335,10 +360,19 @@ class OrderItemExtra(models.Model):
     )
 
     price = models.DecimalField(
-        max_digits=10,
+        max_digits=18,
         decimal_places=2,
         help_text="Snapshot of the extra's price at order time",
     )
+    # Name at order time; empty on orders placed before it was kept.
+    name = models.CharField(max_length=255, blank=True, default="", db_default="")
+    # Per unit of the dish ("double cheese" = 2). ``price`` is for one.
+    quantity = models.PositiveIntegerField(default=1, db_default=1)
+
+    @property
+    def shown_name(self) -> str:
+        name = self.name or self.extra.name
+        return f"{name} ×{self.quantity}" if self.quantity > 1 else name
 
     def __str__(self):
         return f"{self.extra.name} (+{self.price})"
@@ -436,7 +470,7 @@ class OrderDeliveryAddress(models.Model):
     delivery_zone = models.CharField(max_length=128, blank=True, default="")
     verification_status = models.CharField(max_length=20, blank=True, default="pending")
     distance_km = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
-    delivery_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    delivery_fee = models.DecimalField(max_digits=18, decimal_places=2, default=0)
     estimated_delivery_time = models.PositiveIntegerField(null=True, blank=True)
     calculated_at = models.DateTimeField(null=True, blank=True)
 

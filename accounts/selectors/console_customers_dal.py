@@ -3,6 +3,7 @@ from __future__ import annotations
 from decimal import Decimal
 
 from django.db.models import (
+    F,
     CharField,
     Count,
     DateTimeField,
@@ -138,7 +139,7 @@ class ConsoleCustomersDataAccessLayer:
 
         # Cancelled orders are not revenue (same rule as analytics).
         kept = all_orders.exclude(status=OrderStatus.CANCELLED)
-        money = kept.aggregate(total=Sum("total"), n=Count("id"))
+        money = kept.aggregate(total=Sum(F("total") - F("refunded_amount")), n=Count("id"))
         customer.total_spent = money["total"] or Decimal("0")
         customer.avg_order_value = (
             (customer.total_spent / money["n"]).quantize(Decimal("0.01"))

@@ -203,6 +203,14 @@ class QualifyingTests(Base):
         referral = Referral.objects.get()
         self.assertEqual((referral.status, referral.order_id), (ReferralStatus.PENDING, None))
 
+    def test_partial_refund_counts_while_enough_is_left(self):
+        self.join()
+        order = self.done_order("300000")
+        services.on_order_partly_refunded(order, remaining=Decimal("200000"))
+        self.assertEqual(Referral.objects.get().status, ReferralStatus.QUALIFIED)
+        services.on_order_partly_refunded(order, remaining=Decimal("199999"))
+        self.assertEqual(Referral.objects.get().status, ReferralStatus.PENDING)
+
     def test_refund_after_reward_takes_back_what_is_left(self):
         self.program.hold_days = 0
         self.program.save()

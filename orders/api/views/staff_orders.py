@@ -5,6 +5,8 @@ GET  /orders/console-orders/tenants/<t>/branches/<b>/find-customer/?phone=  acco
 GET  /orders/console-orders/<order>/                                one order (orders.view)
 POST /orders/console-orders/<order>/items/                          add items (orders.edit)
 POST /orders/console-orders/<order>/paid/                           paid in person (payments.process)
+POST /orders/console-orders/<order>/payments/                       part or split payments (payments.process)
+POST /orders/console-orders/<order>/refunds/                        money back: all, dishes or an amount (payments.refund)
 """
 from drf_spectacular.utils import extend_schema
 from rest_framework import permissions, serializers, status
@@ -12,12 +14,16 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from orders.api.serializers.request.orders import (
+    OrderPaymentsRequestSerializer,
+    OrderRefundRequestSerializer,
     StaffOrderItemsRequestSerializer,
     StaffOrderPaidRequestSerializer,
     StaffOrderRequestSerializer,
 )
 from orders.api.serializers.response import OrderResponseSerializer
-from orders.services import staff_orders
+from orders.api.serializers.response.orders import _person_name
+from orders.services import payments, staff_orders
+from orders.services.idempotency import once
 
 TAGS = ["Orders - Console"]
 
@@ -30,8 +36,12 @@ class StaffTakeOrderView(APIView):
     def post(self, request, tenant_id, branch_id):
         body = StaffOrderRequestSerializer(data=request.data)
         body.is_valid(raise_exception=True)
-        order = staff_orders.take_order(user=request.user, tenant_id=tenant_id, branch_id=branch_id,
-                                        data=dict(body.validated_data))
+        order = once(
+            action="take", actor=request.user, key=body.validated_data["idempotency_key"],
+            payload={"branch": str(branch_id), **request.data},
+            run=lambda: staff_orders.take_order(user=request.user, tenant_id=tenant_id, branch_id=branch_id,
+                                                data=dict(body.validated_data)),
+        )
         return Response(OrderResponseSerializer(order).data, status=status.HTTP_201_CREATED)
 
 
@@ -47,12 +57,61 @@ class StaffFindCustomerView(APIView):
 
 class ConsoleOrderDetailResponseSerializer(OrderResponseSerializer):
     status_history = serializers.SerializerMethodField()
+    payments = serializers.SerializerMethodField()
+    refunds = serializers.SerializerMethodField()
+
+    def get_payments(self, obj):
+        back: dict = {}
+        for refund in obj.refunds.all():
+            for part in refund.parts.all():
+                back[part.payment_id] = back.get(part.payment_id, 0) + part.amount
+        return [
+            {
+                "id": str(p.id), "method": p.method, "amount": str(p.amount),
+                "refunded_amount": str(back.get(p.id, 0)), "paid_at": p.paid_at, "estimated": p.estimated,
+                "reference": p.reference, "recorded_by_name": _person_name(p.recorded_by),
+            }
+            for p in obj.payments.all()
+        ]
+
+    def get_refunds(self, obj):
+        return [
+            {
+                "id": str(r.id), "amount": str(r.amount), "reason": r.reason, "note": r.note,
+                "refunded_at": r.refunded_at, "estimated": r.estimated, "refunded_by_name": _person_name(r.refunded_by),
+                "lines": [
+                    {"item_id": line.order_item_id, "name": line.order_item.name, "quantity": line.quantity,
+                     "amount": str(line.amount)}
+                    for line in r.lines.all()
+                ],
+                # moved: the system itself returned this money (to the Samoon
+                # wallet). Otherwise it is a record only: there is no link to
+                # a card terminal or bank, staff give the money back by hand.
+                "parts": [
+                    {"method": p.method, "amount": str(p.amount), "moved": p.wallet_transaction_id is not None}
+                    for p in r.parts.all()
+                ],
+            }
+            for r in obj.refunds.all()
+        ]
+
+    def to_representation(self, obj):
+        data = super().to_representation(obj)
+        refunded: dict = {}
+        for refund in obj.refunds.all():
+            for line in refund.lines.all():
+                refunded[line.order_item_id] = refunded.get(line.order_item_id, 0) + line.quantity
+        # Refunds name the line; customers' answers never carry this number.
+        for line, item in zip(obj.items.all(), data["items"]):
+            item["line_id"] = line.id
+            item["refunded_quantity"] = refunded.get(line.id, 0)
+        return data
 
     def get_status_history(self, obj):
         return [{"status": h.status, "timestamp": h.timestamp, "note": h.note} for h in obj.status_history.all()]
 
     class Meta(OrderResponseSerializer.Meta):
-        fields = [*OrderResponseSerializer.Meta.fields, "status_history"]
+        fields = [*OrderResponseSerializer.Meta.fields, "status_history", "payments", "refunds"]
 
 
 @extend_schema(tags=TAGS, summary="One order (console)", responses={200: ConsoleOrderDetailResponseSerializer})
@@ -72,7 +131,12 @@ class StaffOrderItemsView(APIView):
     def post(self, request, order_id):
         body = StaffOrderItemsRequestSerializer(data=request.data)
         body.is_valid(raise_exception=True)
-        order = staff_orders.add_items(user=request.user, order_id=order_id, items_data=body.validated_data["items"])
+        order = once(
+            action="items", actor=request.user, key=body.validated_data["idempotency_key"],
+            payload={"order": str(order_id), **request.data},
+            run=lambda: staff_orders.add_items(user=request.user, order_id=order_id,
+                                               items_data=body.validated_data["items"]),
+        )
         return Response(OrderResponseSerializer(order).data)
 
 
@@ -87,6 +151,45 @@ class StaffOrderPaidView(APIView):
         order = staff_orders.mark_paid(user=request.user, order_id=order_id,
                                        payment_method=body.validated_data.get("payment_method"))
         return Response(OrderResponseSerializer(order).data)
+
+
+@extend_schema(tags=TAGS, summary="Take one or more payments (cash, card)", request=OrderPaymentsRequestSerializer,
+               responses={200: ConsoleOrderDetailResponseSerializer})
+class StaffOrderPaymentsView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, order_id):
+        body = OrderPaymentsRequestSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        order = once(
+            action="pay", actor=request.user, key=body.validated_data["idempotency_key"],
+            payload={"order": str(order_id), **request.data},
+            run=lambda: payments.take_payments(user=request.user, order_id=order_id,
+                                               rows=body.validated_data["payments"]),
+        )
+        return Response(ConsoleOrderDetailResponseSerializer(order).data)
+
+
+@extend_schema(tags=TAGS, summary="Give money back", request=OrderRefundRequestSerializer,
+               responses={200: ConsoleOrderDetailResponseSerializer})
+class StaffOrderRefundsView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, order_id):
+        body = OrderRefundRequestSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        data = body.validated_data
+        what = {"reason": data["reason"], "items": data.get("items"), "amount": data.get("amount")}
+        if data["preview"]:
+            amount = payments.preview_refund(user=request.user, order_id=order_id, **what)
+            return Response({"amount": str(amount)})
+        order = once(
+            action="refund", actor=request.user, key=data["idempotency_key"],
+            payload={"order": str(order_id), **request.data},
+            run=lambda: payments.refund(user=request.user, order_id=order_id, note=data["note"],
+                                        method=data.get("method"), **what),
+        )
+        return Response(ConsoleOrderDetailResponseSerializer(order).data)
 
 
 @extend_schema(tags=TAGS, summary="Kitchen display queue (accepted, preparing, ready)")

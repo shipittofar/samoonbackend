@@ -1,10 +1,11 @@
 # orders/api/serializers/request.py
 from datetime import timedelta
+from decimal import Decimal
 
 from django.utils import timezone
 from rest_framework import serializers
 
-from orders.models import OrderStatus, OrderType, PaymentMethod
+from orders.models import OrderStatus, OrderType, PaymentMethod, RefundReason
 
 
 class OrderItemRequestSerializer(serializers.Serializer):
@@ -132,6 +133,8 @@ READY_AT_PAST_SLACK = timedelta(minutes=5)
 
 
 class CreateOrderRequestSerializer(OrderRequestSerializerBase):
+    # Made by the client for this submission: sent again, the order is not made twice.
+    idempotency_key = serializers.CharField(max_length=80, required=False, allow_blank=True, default="")
     # Pickup only: have it ready at this moment (e.g. when the customer arrives).
     ready_at = serializers.DateTimeField(required=False, allow_null=True)
 
@@ -158,7 +161,7 @@ class ValidateDiscountRequestSerializer(serializers.Serializer):
     branch_id = serializers.UUIDField()
     discount_code = serializers.CharField(max_length=50)
     subtotal = serializers.DecimalField(
-        max_digits=10, decimal_places=2, required=False, allow_null=True
+        max_digits=18, decimal_places=2, required=False, allow_null=True
     )
 
 
@@ -178,11 +181,58 @@ class StaffOrderRequestSerializer(serializers.Serializer):
     guest_name = serializers.CharField(max_length=120, required=False, allow_blank=True, default="")
     notes = serializers.CharField(required=False, allow_blank=True, default="")
     items = OrderItemRequestSerializer(many=True, allow_empty=False)
+    # Made by the client for this submission: sent again, the order is not made twice.
+    idempotency_key = serializers.CharField(max_length=80, required=False, allow_blank=True, default="")
 
 
 class StaffOrderItemsRequestSerializer(serializers.Serializer):
     items = OrderItemRequestSerializer(many=True, allow_empty=False)
+    # Made by the client for this submission: sent again, the order is not made twice.
+    idempotency_key = serializers.CharField(max_length=80, required=False, allow_blank=True, default="")
 
 
 class StaffOrderPaidRequestSerializer(serializers.Serializer):
     payment_method = serializers.ChoiceField(choices=["cash", "card"], required=False)
+
+
+class OrderPaymentRowSerializer(serializers.Serializer):
+    method = serializers.ChoiceField(choices=["cash", "card"])
+    amount = serializers.DecimalField(max_digits=18, decimal_places=2, min_value=Decimal("0.01"))
+    reference = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
+
+
+class OrderPaymentsRequestSerializer(serializers.Serializer):
+    """Money taken in person; the key is a must, so a double tap is one payment."""
+
+    payments = OrderPaymentRowSerializer(many=True, allow_empty=False, max_length=10)
+    idempotency_key = serializers.CharField(min_length=8, max_length=80)
+
+
+class RefundItemSerializer(serializers.Serializer):
+    item_id = serializers.IntegerField(min_value=1)
+    quantity = serializers.IntegerField(min_value=1)
+
+
+class OrderRefundRequestSerializer(serializers.Serializer):
+    """``items`` or ``amount``, or neither for everything left. ``preview``
+    only answers what would be given back."""
+
+    reason = serializers.ChoiceField(choices=RefundReason.choices)
+    note = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
+    items = RefundItemSerializer(many=True, required=False)
+    amount = serializers.DecimalField(max_digits=18, decimal_places=2, required=False, min_value=Decimal("0.01"))
+    method = serializers.ChoiceField(choices=["cash", "card"], required=False)
+    preview = serializers.BooleanField(default=False)
+    idempotency_key = serializers.CharField(min_length=8, max_length=80, required=False)
+
+    def validate(self, attrs):
+        if attrs.get("items") and attrs.get("amount") is not None:
+            raise serializers.ValidationError({"amount": "Choose items or an amount, not both."})
+        if "items" in attrs and not attrs["items"]:
+            raise serializers.ValidationError({"items": "Choose at least one item."})
+        if not attrs["preview"]:
+            if not attrs.get("idempotency_key"):
+                raise serializers.ValidationError({"idempotency_key": "This field is required."})
+            if attrs["reason"] == RefundReason.OTHER and not attrs["note"].strip():
+                raise serializers.ValidationError({"note": "Write the reason."})
+        return attrs

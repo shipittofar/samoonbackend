@@ -5,7 +5,9 @@ Period: ``date_from``..``date_to`` (default: the last 30 days); every figure is
 compared with the period of the same length just before it.
 
 Money is in the branches' menu currency (``currency`` in every answer), from
-orders that were not cancelled. Days are counted in the branch's time zone.
+orders that were not cancelled, less what was refunded. It adds up orders,
+paid or not; ``summary``'s ``money`` is what was really received and given
+back, by when that happened. Days are counted in the branch's time zone.
 
 Order numbers for whole days at least two days old come from the daily totals
 Celery keeps (``analytics.stats``); the rest of the period is counted from
@@ -20,7 +22,7 @@ from decimal import Decimal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db.models import Count, Min, Sum
+from django.db.models import Count, F, Min, Sum
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
@@ -31,7 +33,16 @@ from analytics import stats
 from analytics.models import BranchDayStats, ItemDayStats
 from core.utils.timezones import branch_zone_name, business_zone
 from menu.models import MenuItem
-from orders.models import Order, OrderItem, OrderStatus
+from orders.models import (
+    Order,
+    OrderItem,
+    OrderPayment,
+    OrderRefund,
+    OrderRefundPart,
+    OrderStatus,
+    PaymentStatus,
+    RefundReason,
+)
 from reservations.models import Reservation
 from reservations.models.reservation import ReservationStatus
 from tenants.models import Branch, Tenant
@@ -172,7 +183,7 @@ def _totals(scope: Scope, start, end) -> tuple[Decimal, int]:
         agg = scope.day_rows(days).aggregate(revenue=Sum("revenue"), count=Sum("orders"))
         revenue, count = agg["revenue"] or Decimal("0"), agg["count"] or 0
     for a, b in live:
-        agg = scope.orders(a, b).aggregate(revenue=Sum("total"), count=Count("id"))
+        agg = scope.orders(a, b).aggregate(revenue=Sum(F("total") - F("refunded_amount")), count=Count("id"))
         revenue += agg["revenue"] or Decimal("0")
         count += agg["count"] or 0
     return revenue, count
@@ -187,7 +198,7 @@ def _daily_revenue(scope: Scope) -> dict:
     for a, b in live:
         for row in (
             scope.orders(a, b).annotate(day=TruncDate("created_at", tzinfo=scope.tz))
-            .values("day").annotate(value=Sum("total")).order_by()
+            .values("day").annotate(value=Sum(F("total") - F("refunded_amount"))).order_by()
         ):
             by_day[row["day"]] += row["value"] or Decimal("0")
     return by_day
@@ -257,6 +268,40 @@ def _item_rows(scope: Scope, start, end) -> dict:
 
 # ── answers ───────────────────────────────────────────────────────────────────
 
+HANDED_OVER = (OrderStatus.SERVED, OrderStatus.DELIVERED, OrderStatus.PICKED_UP, OrderStatus.COMPLETED)
+
+
+def money_received(scope: Scope) -> dict:
+    """Received and given back in the period, by the moment of each; and what
+    was handed over in the period but is not paid."""
+    payments = OrderPayment.objects.filter(
+        order__branch__in=scope.branches, paid_at__gte=scope.start, paid_at__lt=scope.end
+    ).exclude(refund_parts__refund__reason=RefundReason.ENTRY_MISTAKE)
+    refunds = OrderRefund.objects.filter(
+        order__branch__in=scope.branches, refunded_at__gte=scope.start, refunded_at__lt=scope.end
+    ).exclude(reason=RefundReason.ENTRY_MISTAKE)
+    by_method: dict = defaultdict(lambda: {"collected": Decimal("0"), "refunded": Decimal("0")})
+    for row in payments.order_by().values("method").annotate(value=Sum("amount")):
+        by_method[row["method"]]["collected"] += row["value"]
+    parts = OrderRefundPart.objects.filter(refund__in=refunds)
+    for row in parts.order_by().values("method").annotate(value=Sum("amount")):
+        by_method[row["method"]]["refunded"] += row["value"]
+    unpaid = scope.orders().filter(status__in=HANDED_OVER, payment_status=PaymentStatus.PENDING, total__gt=0).aggregate(
+        value=Sum(F("total") - F("paid_amount")), count=Count("id")
+    )
+    return {
+        "collected": _money(sum((m["collected"] for m in by_method.values()), Decimal("0"))),
+        "refunded": _money(sum((m["refunded"] for m in by_method.values()), Decimal("0"))),
+        "byMethod": [
+            {"method": method, "collected": _money(m["collected"]), "refunded": _money(m["refunded"])}
+            for method, m in sorted(by_method.items())
+        ],
+        "outstanding": _money(unpaid["value"]),
+        "outstandingOrders": unpaid["count"],
+        "hasEstimated": payments.filter(estimated=True).exists() or refunds.filter(estimated=True).exists(),
+    }
+
+
 def summary(scope: Scope) -> dict:
     revenue, count = _totals(scope, scope.start, scope.end)
     prev_revenue, prev_count = _totals(scope, scope.prev_start, scope.start)
@@ -275,6 +320,7 @@ def summary(scope: Scope) -> dict:
         "reservationsChangePct": _change(reservations, prev_reservations),
         "newCustomers": customers,
         "customersChangePct": _change(customers, prev_customers),
+        "money": money_received(scope),
         # Parked features (no backend yet).
         "activeVendors": 0,
         "loyaltyMembersActive": 0,

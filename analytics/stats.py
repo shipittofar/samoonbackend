@@ -13,7 +13,7 @@ from decimal import Decimal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.db import transaction
-from django.db.models import Count, Sum
+from django.db.models import Count, F, Sum
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
@@ -53,7 +53,7 @@ def refresh(branch: Branch, first: date, last: date) -> int:
     by_day: dict[date, dict] = defaultdict(lambda: {"revenue": Decimal("0"), "orders": 0, "status": {}})
     for row in (
         orders.annotate(day=TruncDate("created_at", tzinfo=tz))
-        .values("day", "status").annotate(n=Count("id"), money=Sum("total")).order_by()
+        .values("day", "status").annotate(n=Count("id"), money=Sum(F("total") - F("refunded_amount"))).order_by()
     ):
         entry = by_day[row["day"]]
         entry["status"][row["status"]] = row["n"]
