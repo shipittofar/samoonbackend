@@ -9,7 +9,7 @@ from django.db import transaction
 
 from addresses.services.address_domain_service import AddressDomainService
 from orders.selectors import OrdersDataAccessLayer
-from orders.models import Order, OrderItemExtra, OrderStatus, OrderType, PaymentMethod
+from orders.models import Order, OrderItemExtra, OrderStatus, OrderType, PaymentMethod, PaymentStatus
 from core.exceptions import (
     AddressNotFoundException,
     BranchNotFoundException,
@@ -33,12 +33,18 @@ from core.exceptions import (
     TenantNotFoundException,
     UserNotFoundException,
 )
+from menu.utils.item_compat import compute_discounted_price
 from notifications import events as notification_events
 from orders.ws.notifications import (
     notify_order_status_change,
     schedule_console_order_changed,
 )
 
+
+# Paid through a payment provider. None is connected yet, so an order placed by
+# a customer with these would never be paid: refused until there is one. (Staff
+# taking a card payment in person go through staff_orders, not here.)
+METHODS_WITHOUT_GATEWAY = frozenset({PaymentMethod.CARD, PaymentMethod.ONLINE})
 
 CANCELLABLE_STATUSES = {OrderStatus.PENDING, OrderStatus.CONFIRMED}
 
@@ -96,6 +102,7 @@ class OrdersBusinessLogicLayer:
         items_data = validated_data["items"]
         menu_items_by_id = self._load_and_validate_menu_items(
             tenant, items_data)
+        self._validate_items_on_branch(branch, menu_items_by_id)
 
         discount_amount = self._resolve_discount(
             tenant, validated_data.get("discount_code", "")
@@ -174,6 +181,7 @@ class OrdersBusinessLogicLayer:
         items_data = validated_data["items"]
         menu_items_by_id = self._load_and_validate_menu_items(
             tenant, items_data)
+        self._validate_items_on_branch(branch, menu_items_by_id)
 
         discount_amount = self._resolve_discount(
             tenant, validated_data.get("discount_code", "")
@@ -186,6 +194,17 @@ class OrdersBusinessLogicLayer:
 
             if order.status != OrderStatus.PENDING:
                 raise OrderNotEditableException()
+            # Money already taken from the wallet is not adjusted by an edit,
+            # and an edit takes no payment: cancel (refunded) and order again.
+            if (
+                order.payment_status != PaymentStatus.PENDING
+                or PaymentMethod.WALLET in (order.payment_method, validated_data["payment_method"])
+            ):
+                raise OrderNotEditableException(
+                    "Orders paid from the wallet cannot be edited; cancel the order and place a new one."
+                )
+            if order.branch_id != branch.id:
+                raise OrderNotEditableException("An order cannot be moved to another branch.")
 
             self.dal.delete_order_items(order)
 
@@ -211,6 +230,11 @@ class OrdersBusinessLogicLayer:
             self._validate_minimum_order(branch, subtotal)
             self._apply_totals(order, tenant, order_type,
                                subtotal, discount_amount)
+            order.refresh_from_db()
+            from currencies.services import snapshot_order
+
+            snapshot_order(order, validated_data.get("display_currency") or order.display_currency or None)
+            schedule_console_order_changed(order)
 
         return self.dal.get_order_by_id(order.id)
 
@@ -639,7 +663,7 @@ class OrdersBusinessLogicLayer:
             PaymentMethod.ONLINE: branch.online_payment_enabled,
             PaymentMethod.WALLET: branch.wallet_payment_enabled,
         }
-        if not payment_rules.get(payment_method, False):
+        if payment_method in METHODS_WITHOUT_GATEWAY or not payment_rules.get(payment_method, False):
             raise PaymentMethodNotEnabledException(
                 f"Payment method '{payment_method}' is not enabled for this branch."
             )
@@ -692,6 +716,15 @@ class OrdersBusinessLogicLayer:
 
         return menu_items_by_id
 
+    @staticmethod
+    def _validate_items_on_branch(branch, menu_items_by_id) -> None:
+        """Each branch has its own menu and prices."""
+        for item_id, menu_item in menu_items_by_id.items():
+            if menu_item.branch_id != branch.id:
+                raise MenuItemNotFoundException(
+                    f"Menu item {item_id} is not on this branch's menu."
+                )
+
     def _validate_item_extras(self, menu_item_id: int, extra_ids: list):
         if not extra_ids:
             return []
@@ -720,8 +753,11 @@ class OrdersBusinessLogicLayer:
                 menu_item.id, item_data.get("extras", [])
             )
             extras_total = sum((price for _, price in extras), Decimal("0"))
-            item_total = (menu_item.price *
-                          item_data["quantity"]) + extras_total
+            # What the menu shows: the discounted price, extras on every unit.
+            unit_price = compute_discounted_price(menu_item.price, menu_item.discount)
+            if unit_price is None:
+                unit_price = menu_item.price
+            item_total = (unit_price + extras_total) * item_data["quantity"]
 
             order_item = self.dal.create_order_item(
                 order,
@@ -729,7 +765,7 @@ class OrdersBusinessLogicLayer:
                 name=menu_item.name,
                 image=getattr(menu_item, "image", "") or "",
                 quantity=item_data["quantity"],
-                unit_price=menu_item.price,
+                unit_price=unit_price,
                 total_price=item_total,
                 notes=item_data.get("notes", ""),
                 prep_minutes=menu_item.preparation_time,

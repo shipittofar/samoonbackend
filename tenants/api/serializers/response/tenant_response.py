@@ -118,6 +118,30 @@ class CheckoutConfigurationSerializer(serializers.Serializer):
     orderTypes = CheckoutOrderTypesSerializer(source="*", read_only=True)
     payments = CheckoutPaymentsSerializer(source="*", read_only=True)
     delivery = CheckoutDeliverySerializer(source="*", read_only=True)
+    # What orders_bll adds to the subtotal, so a cart shows what will be charged.
+    # The service charge is for dine-in orders only.
+    charges = serializers.SerializerMethodField()
+
+    def get_charges(self, obj) -> dict:
+        tenant = self._tenant_of(obj)
+        return {
+            "taxPercentage": str(getattr(tenant, "tax_percentage", None) or 0),
+            "serviceChargePercentage": str(getattr(tenant, "service_charge_percentage", None) or 0),
+        }
+
+    def _tenant_of(self, obj):
+        tenant = getattr(obj, "tenant", None)
+        tenant_id = getattr(obj, "tenant_id", None)
+        if tenant is not None or tenant_id is None:
+            return tenant
+        # A cached branch: the business's own cache entry, which is refreshed
+        # when its percentages change (the branch's entry is not).
+        from tenants.selectors.tenant_dal import TenantDataAccessLayer
+
+        seen = self.context.setdefault("_checkout_tenants", {})
+        if tenant_id not in seen:
+            seen[tenant_id] = TenantDataAccessLayer.get_tenant_by_id(tenant_id)
+        return seen[tenant_id]
 
 
 class BranchCheckoutResponseMixin(serializers.Serializer):

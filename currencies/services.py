@@ -145,6 +145,8 @@ def snapshot_order(order, display_currency: str | None) -> None:
     like the menu showed them; extras and adjustments are converted."""
     source = (getattr(order.branch, "currency", "") or base_code()).upper()
     fields = {"currency": source, "display_currency": "", "display_total": None, "exchange_rates": {}}
+    from menu.utils.item_compat import compute_discounted_price
+
     target = (display_currency or "").upper()
     info = table().get(target)
     if target and target != source and info is not None and info.enabled:
@@ -152,10 +154,17 @@ def snapshot_order(order, display_currency: str | None) -> None:
         ok = True
         for item in order.items.select_related("menu_item"):
             menu_item = item.menu_item
+            # unit_price already has the item's discount; the owner's own price
+            # in the other currency gets the same one, like on the menu.
+            explicit = getattr(menu_item, "prices", None) if menu_item else None
+            if explicit and explicit.get(target) not in (None, "") and item.unit_price != menu_item.price:
+                discounted = compute_discounted_price(explicit[target], menu_item.discount)
+                if discounted is not None:
+                    explicit = {target: round_to(discounted, info, use_step=False)}
             unit = price_in(
                 base_price=item.unit_price,
                 source=source,
-                explicit=getattr(menu_item, "prices", None) if menu_item else None,
+                explicit=explicit,
                 target=target,
             )
             extras = item.total_price - item.unit_price * item.quantity

@@ -60,8 +60,8 @@ class StaffOrderTests(TestCase):
         self.assertEqual(res["guest_name"], "Table 4 — Sara")
         self.assertEqual(res["taken_by_name"], "Ali R.")
         self.assertEqual(res["payment_status"], PaymentStatus.PENDING)
-        # 2×100 + 5 bread + 20 tea = 225; tax 10% = 22.50; dine-in service 5% = 11.25
-        self.assertEqual((res["subtotal"], res["tax"], res["service_charge"], res["total"]), ("225.00", "22.50", "11.25", "258.75"))
+        # 2×(100 + 5 bread) + 20 tea = 230; tax 10% = 23; dine-in service 5% = 11.50
+        self.assertEqual((res["subtotal"], res["tax"], res["service_charge"], res["total"]), ("230.00", "23.00", "11.50", "264.50"))
         order = Order.objects.get(pk=res["id"])
         self.assertIsNone(order.customer)
         self.assertEqual(order.taken_by, self.waiter)
