@@ -103,18 +103,29 @@ run, changing nothing, while anyone can refund through a role or an old extra
 permission without a decision by name**: neither keeping nor removing is assumed.
 
 1. Backup.
-2. `python manage.py refund_access` (reads only): one line per person and branch:
-   whether they can refund, business, person, branch, source (owner, superuser,
-   role, by name), who gave it, reason, notes. `INDIRECT`: not given by the owner
-   or a superuser, or unknown. `UNDECIDED`: waits for a decision.
-3. Decide: `--allow MEMBER/BRANCH ...`, `--refuse MEMBER[/BRANCH] ...`,
+2. `python manage.py migrate access 0023`, and nothing further. The next step reads
+   its table and fails without it. It brings what it depends on: `access 0022`,
+   `tenants 0037` and `0038`. Refund and cancel rights stay as they are; 0022 adds
+   the stock permissions to the roles, which the old version does not use.
+3. `python manage.py refund_access` (reads only): one line per person and branch:
+   whether they can refund and cancel orders, business, person, branch, source
+   (owner, superuser, role, by name, refused, cancel only), role and its status,
+   status of the membership, who gave it and when, when it ends, reason, notes.
+   `INDIRECT`: not given by the owner or a superuser, or unknown. `UNDECIDED`: waits
+   for a decision. `cancel_only`: may cancel orders, has no refunds; the version
+   before this one gives wallet money back with every cancellation, so these
+   people can do that today and will not after 0024. Nothing waits for them: tell
+   the owner, who gives refunds by name where they are wanted.
+4. Decide: `--allow MEMBER/BRANCH ...`, `--refuse MEMBER[/BRANCH] ...`,
    `--rest refuse`, always with `--by` the owner or superuser who decided. All
    branches of a person are decided together. "Allow all" does not exist.
-4. `migrate`.
+5. Show the list again to the owner. **Only after their approval:** `migrate`, which
+   runs 0024 and everything else that waits.
 
-`deploy/backend-rollout.sh` runs `migrate` before it touches the web instances.
-If 0024 stops, the old version keeps running on the new table, unchanged; steps 2
-and 3 are done with the new image, then the rollout is run again.
+Steps 2 to 4 are done with the new image while the old version serves.
+`deploy/backend-rollout.sh` runs a plain `migrate`, so it belongs to step 5: with
+nobody undecided it goes straight through 0024, without asking. Run too early it
+stops at 0024 with 0023 in place and the old version running; go on with step 3.
 
 ## Going back
 

@@ -1,4 +1,5 @@
-"""List who can give refunds, at which branch and why; record a decision.
+"""List who can give refunds or cancel orders, at which branch and why; record a
+decision about refunds. Needs the table of migration 0023.
 
     manage.py refund_access [--tenant ID] [--json]          reads only
     manage.py refund_access --allow MEMBER/BRANCH ... --refuse MEMBER ... --by EMAIL_OR_PHONE
@@ -23,7 +24,7 @@ from accounts.models import User
 
 
 class Command(BaseCommand):
-    help = "List who can give refunds, where and why. Changes nothing without --allow, --refuse or --rest."
+    help = "List who can give refunds or cancel orders, where and why. Changes nothing without --allow, --refuse or --rest."
 
     def add_arguments(self, parser):
         parser.add_argument("--tenant", help="Only this business (id).")
@@ -41,15 +42,22 @@ class Command(BaseCommand):
         if o["json"]:
             self.stdout.write(json.dumps([asdict(r) for r in rows], ensure_ascii=False, indent=2))
             return
-        self.stdout.write("can | business | person | branch | source | given by | reason | notes | id for a decision")
+        self.stdout.write("refund | cancel | business | person | branch | source | role | role status | member | given by | "
+                          "given on | ends on | reason | notes | id for a decision")
         for r in rows:
             notes = " ".join(n for n, on in (("INDIRECT", r.indirect), ("UNDECIDED", r.undecided)) if on) or "-"
             key = "/".join(x for x in (r.membership_id, r.branch_id) if x) or "-"
-            self.stdout.write(" | ".join(("yes" if r.can_refund else "no", r.business, r.person, r.branch, r.source,
-                                          r.given_by, r.reason, notes, key)))
+            cancel = "-" if r.can_cancel is None else "yes" if r.can_cancel else "no"
+            self.stdout.write(" | ".join(x or "-" for x in (
+                "yes" if r.can_refund else "no", cancel, r.business, r.person, r.branch, r.source, r.role, r.role_status,
+                r.member_status, r.given_by, r.given_on, r.ends_on, r.reason, notes, key)))
         able = {(r.membership_id or r.person, r.branch) for r in rows if r.can_refund}
-        self.stdout.write(f"{len(able)} can give refunds (person and branch); {sum(r.indirect for r in rows)} not given by an "
+        only = {(r.membership_id, r.branch) for r in rows if r.can_cancel and not r.can_refund} - able
+        indirect = sum(r.indirect for r in rows if r.source != "cancel_only")
+        self.stdout.write(f"{len(able)} can give refunds (person and branch); {indirect} not given by an "
                           f"owner or superuser; {len({r.membership_id for r in rows if r.undecided})} people undecided.")
+        self.stdout.write(f"{len(only)} can cancel orders but not give refunds (person and branch): until migration 0024 and "
+                          "the version that goes with it, cancelling gives wallet money back all the same.")
 
     @transaction.atomic
     def decide(self, rows, o):

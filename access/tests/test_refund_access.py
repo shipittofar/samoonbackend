@@ -258,13 +258,57 @@ class MovingTests(Case):
         # An old extra permission no longer counts as such, so it waits for a decision too.
         old, = self.rows(self.waiter)
         self.assertEqual((old.source, old.given_by, old.undecided), ("by_name_everywhere", "owner", True))
-        self.assertFalse(self.rows(self.manager) if self.manager.pk else True)
         before = PermissionAudit.objects.count()
         text = self.out("--tenant", str(self.tenant.pk))
         self.assertIn("3 people undecided", text)
         self.assertNotIn(self.cashier.phone_number, text)
         self.assertEqual(json.loads(self.out("--tenant", str(self.tenant.pk), "--json"))[0]["source"], "owner")
         self.assertEqual((PermissionAudit.objects.count(), BranchPermission.objects.count()), (before, 0))
+
+    def test_dates_and_statuses(self):
+        self.as_before(self.waiter)
+        given, ends = timezone.now() - timedelta(days=40), timezone.now() - timedelta(days=3)
+        StaffAssignment.objects.filter(pk=self.role.pk).update(granted_at=given, valid_until=ends)
+        mine, = self.rows(self.cashier)
+        self.assertEqual((mine.role, mine.role_status, mine.member_status, mine.given_on, mine.ends_on),
+                         ("cashier", "ended by date", "active", f"{given:%Y-%m-%d}", f"{ends:%Y-%m-%d}"))
+        StaffAssignment.objects.filter(pk=self.role.pk).update(valid_until=None)
+        self.assertEqual([(r.role_status, r.ends_on) for r in self.rows(self.cashier)], [("active", "")])
+        today = f"{timezone.now():%Y-%m-%d}"
+        self.assertEqual([r.given_on for r in self.rows(self.waiter)], [today])  # the extra permission's, not the role's
+        self.done(self.put(self.owner, self.role.membership, self.a), 200)
+        by_name = next(r for r in self.rows(self.cashier) if r.source == "by_name")
+        self.assertEqual((by_name.given_on, by_name.given_by), (today, "owner"))
+        StaffMembership.objects.filter(pk=self.role.membership_id).update(status="suspended")
+        self.assertEqual({(r.member_status, r.can_refund, r.can_cancel) for r in self.rows(self.cashier)},
+                         {("suspended", False, False)})
+
+    def test_everybody_who_can_cancel_is_named(self):
+        """Before 0024 cancelling gives wallet money back without this permission."""
+        got = lambda user: [(r.branch, r.source, r.can_refund, r.can_cancel, r.undecided) for r in self.rows(user)]  # noqa: E731
+        a, b = self.a.name, self.b.name
+        self.assertEqual(got(self.manager), [(a, "cancel_only", False, True, False)])
+        self.assertEqual(self.rows(self.manager)[0].role, "manager")
+        self.assertEqual({x[0] for x in got(self.boss)}, {a, b})
+        self.assertEqual(got(self.waiter), [])
+        extra = {"created_by": self.owner, "permission": Permission.objects.get(slug="orders.cancel")}
+        row = PermissionOverride.objects.create(membership=self.member(self.waiter), effect="allow", **extra)
+        self.assertEqual(got(self.waiter), [(a, "cancel_only", False, True, False)])
+        row.delete()
+        PermissionOverride.objects.create(membership=self.member(self.manager), effect="deny", **extra)
+        self.assertEqual(got(self.manager), [(a, "cancel_only", False, False, False)])
+        # Refunds refused, cancelling not: both are said.
+        self.done(self.extra(self.owner, REFUND, self.role.membership, "deny"))
+        self.assertEqual({(r.source, r.can_refund, r.can_cancel) for r in self.rows(self.cashier)},
+                         {("refused", False, None), ("cancel_only", False, True)})
+        # Whoever can cancel according to the application is in the list, and nobody else.
+        from access.authorization.console_workspace import user_has_console_permissions
+
+        listed = {(r.membership_id, r.branch_id) for r in refund_access.people(self.tenant.pk) if r.membership_id and r.can_cancel}
+        real = {(str(m.pk), str(br.pk)) for m in StaffMembership.objects.filter(tenant=self.tenant) for br in (self.a, self.b)
+                if user_has_console_permissions(user=m.user, tenant_id=self.tenant.pk, branch_id=br.pk, permission_slugs=("orders.cancel",))}
+        self.assertEqual(listed, real)
+        self.assertIn("can cancel orders but not give refunds", self.out("--tenant", str(self.tenant.pk)))
 
     def test_it_waits_for_the_decision(self):
         self.as_before(self.waiter)
