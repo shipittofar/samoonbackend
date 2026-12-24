@@ -193,7 +193,8 @@ class Branch(WebPImageMixin, models.Model):
     # --- location ---
     address = models.TextField(blank=True)
     # The street line in the other language, from the pin (tenants.services.branch_address).
-    address_lines = models.JSONField(default=dict, blank=True, editable=False)
+    # Also a default in the database: older versions add branches without naming it.
+    address_lines = models.JSONField(default=dict, db_default={}, blank=True, editable=False)
     # City and province text are the canonical (Persian) names of `geo_city`,
     # kept in step on save (geo.services.normalize_location); APIs show the
     # name in the viewer's language from the id.

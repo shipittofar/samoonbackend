@@ -105,8 +105,12 @@ permission without a decision by name**: neither keeping nor removing is assumed
 1. Backup.
 2. `python manage.py migrate access 0023`, and nothing further. The next step reads
    its table and fails without it. It brings what it depends on: `access 0022`,
-   `tenants 0037` and `0038`. Refund and cancel rights stay as they are; 0022 adds
+   `tenants 0037` to `0039`. Refund and cancel rights stay as they are; 0022 adds
    the stock permissions to the roles, which the old version does not use.
+   `tenants 0039` has to be in the list (`--plan` shows it): without it the old
+   version cannot add a branch, because 0037 made `branch.address_lines` required
+   and only the new code knew what to put there. Now the database fills in `{}`,
+   "not looked up yet": viewers see the owner's own words.
 3. `python manage.py refund_access` (reads only): one line per person and branch:
    whether they can refund and cancel orders, business, person, branch, source
    (owner, superuser, role, by name, refused, cancel only), role and its status,
@@ -138,6 +142,10 @@ stops at 0024 with 0023 in place and the old version running; go on with step 3.
 | Old code, cancelled in the Django admin | the same, for everybody: that version does not say who did it |
 | Old code, customer cancels or nobody accepts | works, money goes back |
 | Old code, or anything else, putting it into another role or giving it as an extra permission | refused by the database (trigger `refund_by_name`) |
+
+Adding and changing branches works in the old version as long as `tenants 0039` is
+in place; undoing 0039 breaks adding one again. When the old version changes an
+address, a line looked up earlier no longer fits and is not shown.
 
 So to return to the previous version, leave the database as it is. Lifting the
 guard takes a new migration: a decision that can be read in the history.
