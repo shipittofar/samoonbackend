@@ -5,6 +5,9 @@ import tempfile
 # The production settings refuse to start with DEBUG off and no secret key.
 # Tests run in debug mode so they need no environment setup.
 os.environ.setdefault("DJANGO_DEBUG", "True")
+# Tests cover the inventory base too, which is not installed by default.
+# INVENTORY_INSTALLED=0 tests what a release without it does.
+os.environ.setdefault("INVENTORY_INSTALLED", "1")
 
 from SmartRestaurant.settings import *  # noqa: E402, F403
 

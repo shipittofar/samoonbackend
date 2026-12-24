@@ -201,9 +201,16 @@ INSTALLED_APPS = [
     'analytics.apps.AnalyticsConfig',
     'ai.apps.AiConfig',
     'monitoring.apps.MonitoringConfig',
-    'bizcore.apps.BizcoreConfig',
-    'inventory.apps.InventoryConfig',
 ]
+
+# The inventory base (bizcore, inventory): in the code, not installed. Off means
+# no tables, no migrations, no admin pages and no addresses (urls.py). It goes
+# live in a release of its own, see docs/INVENTORY_BASE_VALIDATION.md. Tests and
+# docker-compose.dev.yml switch it on. Not a switch for daily use: once it was
+# on for a while, turning it off hides tables that stay in the database.
+INVENTORY_INSTALLED = _bool_setting("INVENTORY_INSTALLED", False)
+if INVENTORY_INSTALLED:
+    INSTALLED_APPS += ['bizcore.apps.BizcoreConfig', 'inventory.apps.InventoryConfig']
 
 # Server status page (monitoring app). Set per web container in
 # docker-compose.yml; empty (tests, development, Celery) = nothing is counted.

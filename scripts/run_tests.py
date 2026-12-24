@@ -3,6 +3,7 @@
     python scripts/run_tests.py                     # everything, in parallel
     python scripts/run_tests.py inventory           # some apps
     python scripts/run_tests.py --report DIR        # keep the report and logs there
+    python scripts/run_tests.py --without-inventory # as released: inventory base not installed
 
 Needs a PostgreSQL server of exactly production's version on this machine that
 may be thrown away (TEST_PG_HOST / TEST_PG_PORT / TEST_PG_USER /
@@ -52,6 +53,8 @@ GROUPS = (
     ("inventory", "bizcore"),
     ("accounts", "reservations", "floorplans", "appointments", "notifications", "referrals", "search_history", "geo"),
 )
+# Not installed in a release for now (settings.INVENTORY_INSTALLED).
+INVENTORY = ("inventory", "bizcore")
 GOOD = {"passed", "expected_failure"}
 
 
@@ -157,6 +160,9 @@ def markdown(r: dict) -> str:
            "| ran | passed | failed: known cause | failed: clock or disk | failed: NEW | skipped | exit code |",
            "|---|---|---|---|---|---|---|",
            f"| {n['ran']} | {n['passed']} | {n['known']} | {n['surroundings']} | {n['new']} | {n['skipped']} | {r['exit_code']} |", ""]
+    if r.get("not_installed"):
+        out += [f"**Not installed, so not tested here:** {', '.join(r['not_installed'])}. The run without "
+                "--without-inventory tests them.", ""]
     for text in r["troubles"]:
         out += [f"**Group not trusted:** {text}", ""]
 
@@ -222,10 +228,11 @@ def check_version(number: int) -> None:
         sys.exit(2)
 
 
-def child(name: str, results: Path | None = None) -> dict:
+def child(name: str, results: Path | None = None, *, inventory: bool = True) -> dict:
     # Some tests start "python" themselves; it must be this one.
     path = f"{Path(sys.executable).parent}{os.pathsep}{os.environ.get('PATH', '')}"
-    env = {**os.environ, "PATH": path, "TEST_PG_NAME": name, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONIOENCODING": "utf-8"}
+    env = {**os.environ, "PATH": path, "TEST_PG_NAME": name, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONIOENCODING": "utf-8",
+           "INVENTORY_INSTALLED": "1" if inventory else "0"}  # said openly, whatever the shell or .env has
     env.pop("TEST_RESULTS_FILE", None)
     return env | ({"TEST_RESULTS_FILE": str(results)} if results else {})
 
@@ -234,13 +241,19 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Every backend test on PostgreSQL " + POSTGRES)
     parser.add_argument("apps", nargs="*")
     parser.add_argument("--report", type=Path, help="folder for the report and the logs (default: a temporary one)")
+    parser.add_argument("--without-inventory", action="store_true",
+                        help="as released: bizcore and inventory are not installed, their own tests do not run")
     args = parser.parse_args()
+    inventory = not args.without_inventory
+    left_out = [] if inventory else list(INVENTORY)
+    if wrong := set(args.apps) & set(left_out):
+        parser.error(f"not installed with --without-inventory: {', '.join(sorted(wrong))}")
     listed = json.loads(LIST.read_text(encoding="utf-8"))
     folder = args.report.resolve() if args.report else Path(tempfile.mkdtemp(prefix="samoon-tests-"))
     folder.mkdir(parents=True, exist_ok=True)
     started, prefix, con = time.time(), f"test_run{os.getpid()}", server()
     template = f"{prefix}_tpl"
-    parts = groups(args.apps or test_apps())
+    parts = groups(args.apps or [a for a in test_apps() if a not in left_out])
     names = [f"{prefix}_{i}" for i in range(len(parts))]
     rows, troubles, running = [], [], []
     try:
@@ -250,7 +263,7 @@ def main() -> int:
             # test run (the city data, for example, is only loaded outside tests).
             made = subprocess.run(
                 [*MANAGE, "test", "access.tests.test_rbac_seed", SETTINGS, "--keepdb", "--noinput"],
-                cwd=ROOT, env=child(template), stdout=log, stderr=subprocess.STDOUT)
+                cwd=ROOT, env=child(template, inventory=inventory), stdout=log, stderr=subprocess.STDOUT)
         if made.returncode:
             troubles.append("An empty database could not be prepared (migrations, or the role list test): "
                             + (folder / "0-migrations.log").read_text(encoding="utf-8")[-3000:])
@@ -264,7 +277,7 @@ def main() -> int:
                 log = open(folder / f"{i}-{apps[0]}.log", "w", encoding="utf-8")
                 running.append((apps, results, log, subprocess.Popen(
                     [*MANAGE, "test", *apps, SETTINGS, "--keepdb", "--noinput"],
-                    cwd=ROOT, env=child(name, results), stdout=log, stderr=subprocess.STDOUT)))
+                    cwd=ROOT, env=child(name, results, inventory=inventory), stdout=log, stderr=subprocess.STDOUT)))
         for apps, results, log, process in running:
             code = process.wait()
             log.close()
@@ -285,7 +298,7 @@ def main() -> int:
     judged = judge(rows, listed)
     counts = {k: len(judged[k]) for k in ("passed", "known", "surroundings", "new", "skipped")}
     return finish({
-        "postgres": POSTGRES, "seconds": round(time.time() - started), "counts": {"ran": sum(counts.values()), **counts},
+        "postgres": POSTGRES, "not_installed": left_out, "seconds": round(time.time() - started), "counts": {"ran": sum(counts.values()), **counts},
         "exit_code": int(bool(judged["new"] or troubles)), "troubles": troubles, **judged,
         "passed": [r["test"] for r in judged["passed"]],
     }, folder)

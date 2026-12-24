@@ -8,7 +8,7 @@ permissions:
 jobs:
   postgres:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     services:
       postgres:
         image: postgres:17.2 # the same as docker-compose
@@ -26,10 +26,17 @@ jobs:
       - run: python manage.py makemigrations --check --dry-run --settings=SmartRestaurant.pg_test_settings
         env:
           DJANGO_DEBUG: "True"
+      - run: python manage.py makemigrations --check --dry-run --settings=SmartRestaurant.pg_test_settings
+        env:
+          DJANGO_DEBUG: "True"
+          INVENTORY_INSTALLED: "0"
       # Anything that is not in scripts/known_test_failures.json, with exactly
       # the error written there, fails this step. It also refuses to start on
       # another PostgreSQL than 17.2.
-      - run: python scripts/run_tests.py --report test-report
+      - run: python scripts/run_tests.py --report test-report/everything
+      # What a release installs: without the inventory base.
+      - run: python scripts/run_tests.py --without-inventory --report test-report/release
+        if: always()
       - uses: actions/upload-artifact@v4
         if: always()
         with:

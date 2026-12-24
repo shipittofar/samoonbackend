@@ -52,6 +52,27 @@ An earlier version of this file said a manager could not get refunds themselves.
 That was wrong: two managers working together could. Closed (not committed yet),
 see `docs/ACCESS_GRANTS_AND_REFUNDS.md`.
 
+## Not installed in a release for now
+
+`INVENTORY_INSTALLED` (environment, default off; `SmartRestaurant/settings.py`)
+decides whether `bizcore` and `inventory` are installed. Off: none of their
+tables, migrations, admin pages or addresses (`/api/modules/`, `/api/approvals/`,
+`/api/inventory/`). Tests and `docker-compose.dev.yml` switch it on;
+`scripts/run_tests.py --without-inventory` tests what a release installs. CI is
+set up to do both.
+
+- A release from `fe9a99b` then runs ten migrations: wallet 0006, orders 0018 and
+  0019, tenants 0038 and 0039, access 0022 to 0024, menu 0029, settlement 0003.
+  The other seven (bizcore 0001-0003, inventory 0001-0004) run when it is switched on.
+- `access 0022` stays: `access 0023` builds on it. So the stock permissions and the
+  two stock roles exist, without anything they open. They show in the console's
+  permission list. Do not leave them out of the catalogue the server sends: the
+  role editor saves what it finds there as the whole role, so permissions missing
+  from it would be taken from a role without anybody seeing it.
+- Do not switch it off again on a server where it was on: the tables stay, and
+  deleting a business, branch or person that they point to is then refused by the
+  database.
+
 ## Release blockers
 
 None of these is done. Do not release the inventory base before all three are.

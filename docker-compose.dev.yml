@@ -3,18 +3,24 @@
 # One web instance is enough here; add web2 to try two.
 services:
   migrate:
+    environment: &dev-environment
+      INVENTORY_INSTALLED: "1" # the inventory base; not installed in production
     volumes:
       - .:/app
   web:
     command: watchmedo auto-restart --directory=./ --pattern=*.py --recursive -- daphne -b 0.0.0.0 -p 8000 SmartRestaurant.asgi:application
+    environment: *dev-environment
     volumes:
       - .:/app
   celery:
+    environment: *dev-environment
     volumes:
       - .:/app
   celery-heavy:
+    environment: *dev-environment
     volumes:
       - .:/app
   celery-beat:
+    environment: *dev-environment
     volumes:
       - .:/app
