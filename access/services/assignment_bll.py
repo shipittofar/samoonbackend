@@ -14,6 +14,7 @@ from access.models import (
     StaffAssignmentLocation,
     StaffMembership,
 )
+from access.services import grant_scope
 from access.services.permission_audit_bll import permission_audit_bll
 from access.services.rbac_bll import rbac_bll
 from tenants.models import Branch
@@ -67,6 +68,16 @@ class AssignmentBusinessLogicLayer:
 
         try:
             with transaction.atomic():
+                if granted_by_id is not None:
+                    grant_scope.lock_people(
+                        tenant_id=membership.tenant_id, membership_id=membership.id, actor_id=granted_by_id
+                    )
+                    grant_scope.check_role_grant(
+                        actor_id=granted_by_id,
+                        membership=membership,
+                        role=role,
+                        branches=None if resolved_all_locations else resolved_branch_ids,
+                    )
                 assignment.save()
                 self._sync_scope_after_save(
                     assignment=assignment,
@@ -103,10 +114,46 @@ class AssignmentBusinessLogicLayer:
         valid_until=_UNSET,
         updated_by_id=None,
     ) -> StaffAssignment:
-        assignment = self._get_assignment_or_raise(assignment_id=assignment_id)
+        with transaction.atomic():
+            assignment = self._get_assignment_or_raise(assignment_id=assignment_id)
+            if updated_by_id is not None:
+                grant_scope.lock_people(
+                    tenant_id=assignment.membership.tenant_id,
+                    membership_id=assignment.membership_id,
+                    actor_id=updated_by_id,
+                )
+                assignment = self._get_assignment_or_raise(assignment_id=assignment_id)
+            membership = self._update_assignment(
+                assignment=assignment,
+                role_id=role_id,
+                branch_ids=branch_ids,
+                all_locations=all_locations,
+                mode=mode,
+                valid_from=valid_from,
+                valid_until=valid_until,
+                updated_by_id=updated_by_id,
+            )
+        assignment = self._reload_assignment(assignment_id)
+        rbac_bll.invalidate_effective_permissions_for_membership(membership)
+        return assignment
+
+    def _update_assignment(
+        self,
+        *,
+        assignment,
+        role_id,
+        branch_ids,
+        all_locations,
+        mode,
+        valid_from,
+        valid_until,
+        updated_by_id,
+    ) -> StaffMembership:
         self._ensure_mutable(assignment)
 
         membership = assignment.membership
+        # Read before anything changes: the check compares old and new.
+        stored = StaffAssignment.objects.select_related("role").get(id=assignment.id)
 
         if role_id is not _UNSET:
             new_role = self._get_role_or_raise(role_id=role_id)
@@ -151,6 +198,20 @@ class AssignmentBusinessLogicLayer:
             resolved_branch_ids = None
 
         self._full_clean_or_raise(assignment)
+        if updated_by_id is not None:
+            if resolved_all_locations:
+                reach = None
+            elif scope_update:
+                reach = resolved_branch_ids
+            else:
+                reach = list(stored.locations.values_list("branch_id", flat=True))
+            grant_scope.check_role_grant(
+                actor_id=updated_by_id,
+                membership=membership,
+                role=assignment.role,
+                branches=reach,
+                assignment=stored,
+            )
 
         try:
             with transaction.atomic():
@@ -178,12 +239,12 @@ class AssignmentBusinessLogicLayer:
                     )
                 }
             ) from exc
+        return membership
 
-        assignment = self._reload_assignment(assignment.id)
-        rbac_bll.invalidate_effective_permissions_for_membership(assignment.membership)
-        return assignment
-
-    def revoke_assignment(self, *, assignment_id, revoked_by_id) -> StaffAssignment:
+    def revoke_assignment(
+        self, *, assignment_id, revoked_by_id, already_checked: bool = False
+    ) -> StaffAssignment:
+        """``already_checked``: part of a change the caller has checked as a whole."""
         assignment = self._get_assignment_or_raise(assignment_id=assignment_id)
 
         if assignment.status == AssignmentStatus.REVOKED:
@@ -194,6 +255,16 @@ class AssignmentBusinessLogicLayer:
         assignment.revoked_at = timezone.now()
 
         with transaction.atomic():
+            if revoked_by_id is not None and not already_checked:
+                grant_scope.lock_people(
+                    tenant_id=assignment.membership.tenant_id,
+                    membership_id=assignment.membership_id,
+                    actor_id=revoked_by_id,
+                )
+                grant_scope.check_role_revoke(
+                    actor_id=revoked_by_id,
+                    assignment=self._get_assignment_or_raise(assignment_id=assignment_id),
+                )
             assignment.save(
                 update_fields=["status", "revoked_by_id", "revoked_at", "updated_at"]
             )

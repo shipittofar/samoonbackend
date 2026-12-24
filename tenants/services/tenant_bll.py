@@ -358,6 +358,7 @@ class TenantBusinessLogicLayer:
                 tenant_id=tenant.id,
                 membership_id=membership.id,
                 actor_id=actor_id,
+                already_checked=True,
             )
 
     @staticmethod

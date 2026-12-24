@@ -14,6 +14,7 @@ from access.models import (
 )
 from accounts.models import User
 from access.selectors import membership_selector
+from access.services import grant_scope
 from access.services.assignment_bll import assignment_bll
 from access.services.permission_audit_bll import permission_audit_bll
 from access.services.permission_override_bll import permission_override_bll
@@ -271,10 +272,19 @@ class MembershipBusinessLogicLayer:
             return "***"
         return f"{number[:-7]}***{number[-4:]}"
 
-    def update_membership(self, *, tenant_id, membership_id, **fields) -> StaffMembership:
+    @transaction.atomic
+    def update_membership(
+        self, *, tenant_id, membership_id, actor_id=None, **fields
+    ) -> StaffMembership:
         membership = self._get_membership_in_tenant_or_raise(
             tenant_id=tenant_id, membership_id=membership_id
         )
+        if actor_id is not None:
+            grant_scope.lock_people(
+                tenant_id=tenant_id, membership_id=membership_id, actor_id=actor_id
+            )
+            membership.refresh_from_db()
+            grant_scope.check_member(actor_id=actor_id, membership=membership)
 
         previous_status = membership.status
         if "status" in fields:
@@ -294,9 +304,12 @@ class MembershipBusinessLogicLayer:
         return membership
 
     def remove_membership(
-        self, *, tenant_id, membership_id, actor_id=None
+        self, *, tenant_id, membership_id, actor_id=None, already_checked: bool = False
     ) -> StaffMembership:
         """Soft-remove a membership and revoke non-terminal assignments.
+
+        ``already_checked``: part of a bigger change (deleting the business)
+        whose own permission was checked.
 
         Idempotent: already-removed memberships are returned unchanged.
         StaffAssignment rows and locations are never physically deleted.
@@ -307,6 +320,9 @@ class MembershipBusinessLogicLayer:
 
         if membership.status == MembershipStatus.REMOVED:
             return membership
+
+        if actor_id is not None and not already_checked:
+            grant_scope.check_member(actor_id=actor_id, membership=membership)
 
         was_invite = membership.status == MembershipStatus.PENDING
         with transaction.atomic():
@@ -362,6 +378,7 @@ class MembershipBusinessLogicLayer:
             assignment_bll.revoke_assignment(
                 assignment_id=assignment.id,
                 revoked_by_id=actor_id,
+                already_checked=True,
             )
 
     def _remove_permission_overrides(self, *, membership, actor_id=None) -> None:
@@ -375,6 +392,7 @@ class MembershipBusinessLogicLayer:
                 tenant_id=membership.tenant_id,
                 override_id=override_id,
                 actor_id=actor_id,
+                already_checked=True,
             )
 
     def _get_membership_in_tenant_or_raise(

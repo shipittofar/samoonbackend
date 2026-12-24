@@ -8,7 +8,7 @@ from django.db import transaction
 from bizcore.errors import ReasonRequiredException
 from bizcore.services import modules
 from inventory.errors import DiscrepancyException
-from inventory.models import DiscrepancyFinding, DiscrepancyStatus, Finding, StockDiscrepancy
+from inventory.models import DiscrepancyFinding, DiscrepancyStatus, Finding, StockDiscrepancy, StockMove
 from inventory.services.access import authorize_site
 from inventory.services.ledger import QTY, _exact
 
@@ -20,6 +20,8 @@ def _change(user, tenant_id, site_id, discrepancy_id, reason):
     row = StockDiscrepancy.objects.select_for_update().filter(pk=discrepancy_id, site_id=site_id).first()
     if row is None:
         raise DiscrepancyException("Difference not found.")
+    if StockMove.objects.filter(reverses_id=row.move_id).exists():
+        raise DiscrepancyException("The count this came from was undone.")
     return row
 
 

@@ -254,7 +254,12 @@ class StockDocument(UuidModel):
 
     class Meta:
         db_table = "stock_document"
-        indexes = [models.Index(fields=["site", "-occurred_at"], name="stock_document_time")]
+        indexes = [
+            models.Index(fields=["site", "-occurred_at"], name="stock_document_time"),
+            # Drafts only exist while they are being posted; the database looks
+            # them up whenever a total changes.
+            models.Index(fields=["id"], condition=Q(status="draft"), name="stock_document_draft"),
+        ]
         constraints = [
             models.UniqueConstraint(fields=["site", "type", "number"], name="stock_document_number"),
             models.CheckConstraint(
@@ -269,6 +274,29 @@ class StockDocument(UuidModel):
                 condition=~Q(type__in=["waste", "count_adjust", "cost_correction", "reversal"]) | ~Q(reason=""),
                 name="stock_document_reason"),
         ]
+
+
+class ReviewOutcome(models.TextChoices):
+    FINE = "fine", "Looked at, fine"
+    PROBLEM = "problem", "Not right"  # put right by a reversal, never by a change
+
+
+class StockReview(AppendOnlyModel):
+    """Someone looked at a document that was recorded at once (``needs_review``).
+    The document itself never changes, so the answer stands next to it: waiting
+    means ``needs_review`` and no review."""
+
+    document = models.OneToOneField(StockDocument, on_delete=models.PROTECT, related_name="review")
+    outcome = models.CharField(max_length=10, choices=ReviewOutcome.choices)
+    note = models.CharField(max_length=500, blank=True, default="")
+    reviewed_by = models.ForeignKey(USER, on_delete=models.PROTECT, related_name="+")
+    # An owner working alone may review their own document; it is said openly.
+    own_document = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "stock_review"
+        constraints = [models.CheckConstraint(condition=Q(outcome="fine") | ~Q(note=""), name="stock_review_note")]
 
 
 class MoveKind(models.TextChoices):

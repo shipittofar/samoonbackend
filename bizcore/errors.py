@@ -59,6 +59,12 @@ class ApprovalClosedException(BaseAppException):
     message = "This approval request is no longer open."
 
 
+class AlreadyReviewedException(BaseAppException):
+    status_code = 409
+    code = "already_reviewed"
+    message = "This does not wait for a review."
+
+
 class SelfApprovalException(BaseAppException):
     status_code = 403
     code = "self_approval"

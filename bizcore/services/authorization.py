@@ -5,6 +5,8 @@ from __future__ import annotations
 from access.authorization.platform import is_platform_superuser
 from access.authorization.tenant_access import TenantOwnerChecker
 from access.constants.tenant_eligibility import is_tenant_rbac_eligible
+from access.models import StaffMembership
+from bizcore.db import hold
 from core.exceptions import PermissionDeniedException
 from tenants.models import Tenant
 
@@ -32,6 +34,14 @@ def allowed(user, tenant_id, site_id, action: str, permission: str) -> bool:
     check = _checks.get(action.partition(".")[0])
     # Something for the whole business is the owner's.
     return bool(check and site_id and check(user, tenant_id, site_id, permission))
+
+
+def hold_people(tenant_id, user_ids) -> None:
+    """Keep these people's roles as they are until the transaction ends: whoever
+    changes someone's roles or permissions locks the same row
+    (``access.services.grant_scope.lock_people``)."""
+    hold("staff_membership", StaffMembership.objects.filter(
+        tenant_id=tenant_id, user_id__in=list(user_ids)).values_list("pk", flat=True))
 
 
 def require_owner(user, tenant_id) -> None:

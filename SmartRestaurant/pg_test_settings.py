@@ -1,4 +1,4 @@
-"""The test settings on PostgreSQL 17, the database production runs.
+"""The test settings on PostgreSQL 17.2, the database production runs.
 
 ``test_settings`` (SQLite in memory) stays the quick way to run a few tests. Row
 locks, triggers and constraint checks do not exist, or differ, on SQLite, so
@@ -24,4 +24,6 @@ DATABASES = {
         "TEST": {"NAME": os.environ.get("TEST_PG_NAME", "test_samoon")},
     }
 }
+# Notes every result for scripts/run_tests.py; without it, Django's own runner.
+TEST_RUNNER = "SmartRestaurant.recording_runner.RecordingRunner"
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]

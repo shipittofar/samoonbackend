@@ -9,6 +9,11 @@ class PermissionDeniedException(BaseAppException):
     message = "You do not have permission to perform this action."
 
 
+class GrantNotAllowedException(PermissionDeniedException):
+    code = "grant_not_allowed"
+    message = "You can only give roles and permissions within your own access."
+
+
 class RoleNotFoundException(BaseAppException):
     status_code = 404
     code = "role_not_found"

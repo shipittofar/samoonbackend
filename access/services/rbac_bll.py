@@ -138,7 +138,26 @@ class RbacBusinessLogicLayer:
         )
         inherited = self._resolve_role_permissions(role_slugs)
         overrides = self._get_membership_overrides(user=user, tenant=tenant)
+        if branch_id is not None and not self._works_at(
+            user=user, tenant=tenant, branch_id=branch_id
+        ):
+            # An extra permission counts where the person works; it does not
+            # open another branch. A refusal counts everywhere.
+            overrides = [o for o in overrides if o.effect != "allow"]
         return inherited, overrides
+
+    def _works_at(self, *, user, tenant, branch_id) -> bool:
+        membership = self.selector.get_active_membership(
+            user_id=user.id, tenant_id=tenant.id
+        )
+        if membership is None:
+            return False
+        rows = StaffAssignment.objects.filter(membership_id=membership.id)
+        if not rows.exists():
+            return True  # never tied to a branch: extra permissions as before
+        return filter_assignments_in_scope(
+            filter_assignments_for_authorization(rows), branch_id=branch_id
+        ).exists()
 
     def _gather_role_slugs(
         self, *, user, tenant, branch_id=None

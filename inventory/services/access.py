@@ -5,6 +5,7 @@ from __future__ import annotations
 from django.db.models import Q
 from django.utils import timezone
 
+from access.services.grant_scope import STAFF_MANAGE
 from access.models import AssignmentMode, AssignmentStatus, PermissionOverride, RolePermission, StaffAssignment
 from access.models import StaffMembershipStatus
 from access.constants.tenant_eligibility import is_tenant_rbac_eligible
@@ -70,6 +71,15 @@ def authorize_site(user, tenant_id, site_id, permission: str, *, allow=modules.R
         raise PermissionDeniedException()
     modules.require(tenant_id, Module.INVENTORY, allow, hold=hold)
     return site
+
+
+def may_decide_at_central(actor, assignment_ids, permissions: set[str]) -> bool:
+    """For ``access.services.grant_scope``: someone else's role that also reaches
+    a central store may be touched only by the owner, or by a person who has been
+    given that store themselves, may manage staff there and holds what they give.
+    Being a branch manager, or a manager of all branches, is not enough."""
+    sites = StockSite.objects.select_related("tenant__owner").filter(access__assignment_id__in=assignment_ids).distinct()
+    return all(is_owner(actor, s.tenant_id) or (permissions | {STAFF_MANAGE}) <= permissions_at(actor, s) for s in sites)
 
 
 def visible_sites(user, tenant_id) -> list[StockSite]:

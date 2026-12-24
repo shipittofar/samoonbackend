@@ -201,5 +201,8 @@ frontend_helper.md
 SmartRestaurant/backend.code-workspace
 celerybeat-schedule*
 
+# scripts/run_tests.py --report
+test-report/
+
 # IP-to-country database, downloaded on the server by deploy/backend-up.sh
 geoip/

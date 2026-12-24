@@ -15,8 +15,8 @@ from bizcore.errors import (
 from bizcore.models import (
     ApprovalDecision, ApprovalMode, ApprovalPolicy, ApprovalRequest, ApprovalStatus,
 )
-from bizcore.services import audit
-from bizcore.services.authorization import allowed, is_owner, require_owner
+from bizcore.services import audit, modules
+from bizcore.services.authorization import allowed, hold_people, is_owner, require_owner
 from core.exceptions import PermissionDeniedException
 
 VALID_FOR = timedelta(days=7)
@@ -68,6 +68,7 @@ def set_policies(*, user, tenant_id, action: str, rows: list[dict], site_id=None
     with transaction.atomic():
         from tenants.models import Tenant
 
+        modules.require(tenant_id, modules.of(action), modules.WRITE, hold=True)
         Tenant.objects.select_for_update(no_key=True).get(pk=tenant_id)  # one change of limits at a time
         old = ApprovalPolicy.objects.filter(tenant_id=tenant_id, site_id=site_id, action=action)
         before = [{"min_value": str(p.min_value), "mode": p.mode, "required_count": p.required_count}
@@ -82,16 +83,33 @@ def set_policies(*, user, tenant_id, action: str, rows: list[dict], site_id=None
     return made
 
 
+def _standing(row) -> list[ApprovalDecision]:
+    """The approvals that still count. Someone who has since left, lost the right
+    to approve here or (for their own request) the ownership no longer approves."""
+    given = list(row.decisions.filter(approved=True).select_related("user").order_by("id"))
+    hold_people(row.tenant_id, [d.user_id for d in given])
+    return [d for d in given if d.user.is_active
+            and (is_owner(d.user, row.tenant_id) if d.user_id == row.requested_by_id
+                 else allowed(d.user, row.tenant_id, row.site_id, row.action, DECIDE))]
+
+
 def ask(*, user, tenant_id, site_id, action, object_id, content_hash, value, reason, required_count=1) -> ApprovalRequest:
     """The caller has already checked that ``user`` may do the thing itself."""
     if not (reason or "").strip():
         raise ReasonRequiredException()
     with transaction.atomic():
+        modules.require(tenant_id, modules.of(action), modules.WRITE, hold=True)
         now = timezone.now()
         # A request nobody answered in time makes room for a new one.
         ApprovalRequest.objects.filter(
             object_id=object_id, status__in=[ApprovalStatus.PENDING, ApprovalStatus.APPROVED], expires_at__lte=now,
         ).update(status=ApprovalStatus.CANCELLED, closed_at=now)
+        # So does an approval that no longer counts (see ``use``).
+        spent = ApprovalRequest.objects.select_for_update().filter(
+            tenant_id=tenant_id, object_id=object_id, status=ApprovalStatus.APPROVED).first()
+        if spent and len(_standing(spent)) < required_count:
+            spent.status, spent.closed_at = ApprovalStatus.CANCELLED, now
+            spent.save(update_fields=["status", "closed_at"])
         try:
             with transaction.atomic():
                 return ApprovalRequest.objects.create(
@@ -118,6 +136,8 @@ def decide(*, user, tenant_id, request_id, approve: bool, note: str = "") -> App
     note = (note or "").strip()
     with transaction.atomic():
         row = _locked(tenant_id, request_id)
+        modules.require(tenant_id, modules.of(row.action), modules.WRITE, hold=True)
+        hold_people(tenant_id, [user.pk])
         if not allowed(user, tenant_id, row.site_id, row.action, DECIDE):
             raise PermissionDeniedException()
         own = row.requested_by_id == user.pk
@@ -133,7 +153,7 @@ def decide(*, user, tenant_id, request_id, approve: bool, note: str = "") -> App
         ApprovalDecision.objects.create(request=row, user=user, approved=approve, note=note, own_request=own)
         if not approve:
             row.status = ApprovalStatus.REJECTED
-        elif row.decisions.filter(approved=True).count() >= row.required_count:
+        elif len(_standing(row)) >= row.required_count:
             row.status = ApprovalStatus.APPROVED
         if row.status != ApprovalStatus.PENDING:
             row.closed_at = timezone.now()
@@ -144,6 +164,7 @@ def decide(*, user, tenant_id, request_id, approve: bool, note: str = "") -> App
 def withdraw(*, user, tenant_id, request_id) -> ApprovalRequest:
     with transaction.atomic():
         row = _locked(tenant_id, request_id)
+        modules.require(tenant_id, modules.of(row.action), modules.WRITE, hold=True)
         if row.requested_by_id != user.pk and not is_owner(user, tenant_id):
             raise PermissionDeniedException()
         if row.status not in (ApprovalStatus.PENDING, ApprovalStatus.APPROVED):
@@ -162,8 +183,8 @@ def use(*, tenant_id, site_id, action, object_id, content_hash, required_count: 
     if (row is None or row.site_id != site_id or row.action != action or row.content_hash != content_hash
             or row.expires_at <= timezone.now()):
         raise ApprovalRequiredException()
-    approvals = list(row.decisions.filter(approved=True).select_related("user").order_by("id"))
-    # The limits may have been tightened since.
+    approvals = _standing(row)
+    # Someone may have lost the right to approve, or the limits were tightened.
     if len(approvals) < required_count:
         raise ApprovalRequiredException()
     row.status = ApprovalStatus.USED

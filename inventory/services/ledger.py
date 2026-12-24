@@ -22,17 +22,18 @@ from django.db import IntegrityError, OperationalError, connection, transaction
 from django.db.models import F
 from django.utils import timezone
 
+from bizcore.db import hold as hold_rows
 from bizcore.errors import ReasonRequiredException
 from bizcore.models import ApprovalMode
 from bizcore.services import approvals, audit, events, modules
-from bizcore.services.authorization import is_owner
+from bizcore.services.authorization import hold_people, is_owner
 from bizcore.services.idempotency import fingerprint, once
 from inventory.errors import (
     AlreadyReversedException, DocumentNotFoundException, InvalidStockLineException, NotReversibleException,
     StockBusyException, StockInsufficientException, StockValueException, TransferPolicyMissingException,
 )
 from inventory.models import (
-    CostState, DocumentStatus, DocumentType as T, MoveKind as K, StockBalance, StockCost, StockCounter,
+    CostState, DiscrepancyFinding, DocumentStatus, DocumentType as T, MoveKind as K, StockBalance, StockCost, StockCounter,
     StockDiscrepancy, StockDocument, StockItem, StockLot, StockMove, StockSite, StorageLocation, Tracking,
 )
 from inventory.services.access import authorize_site
@@ -88,15 +89,11 @@ class Draft:
     reverses_id: uuid.UUID | None = None
 
     def content(self) -> list:
-        """What is approved, and what a request key stands for."""
+        """What was typed in; also what a request key stands for."""
         return [str(self.tenant_id), str(self.site_id), str(self.type), self.occurred_at.isoformat(), self.reason,
                 str(self.reverses_id or ""),
                 [[str(x.item_id), str(x.location_id), str(x.lot_id or ""), str(_exact(x.qty, QTY)),
                   str(_exact(x.value, VALUE)), str(x.cost_state)] for x in self.lines]]
-
-    @property
-    def content_hash(self) -> str:
-        return fingerprint(self.content())
 
     @property
     def size(self) -> Decimal | None:
@@ -116,6 +113,30 @@ def _exact(number, step: Decimal) -> Decimal:
     return fixed + ZERO  # -0 becomes 0
 
 
+def approval_hash(draft: Draft) -> str:
+    """What an approval is for: the document, and everything its numbers mean
+    something by. "5" of an item in grams is not "5" of it in pieces, so if the
+    unit, the name, the lot's date, the pool or its currency changes afterwards,
+    the approval no longer fits."""
+    site = StockSite.objects.select_related("pool").get(pk=draft.site_id, tenant_id=draft.tenant_id)
+    items = {x.pk: x for x in StockItem.objects.filter(
+        tenant_id=draft.tenant_id, pk__in={x.item_id for x in draft.lines})}
+    places = {x.pk: x for x in StorageLocation.objects.filter(
+        site__tenant_id=draft.tenant_id, pk__in={x.location_id for x in draft.lines})}
+    lots = {x.pk: x for x in StockLot.objects.filter(
+        item__tenant_id=draft.tenant_id, pk__in={x.lot_id for x in draft.lines if x.lot_id})}
+    facts = []
+    for x in draft.lines:
+        item, place, lot = items.get(x.item_id), places.get(x.location_id), lots.get(x.lot_id)
+        if item is None or place is None or (x.lot_id and lot is None):
+            raise InvalidStockLineException("Unknown item, location or lot.")
+        facts.append([item.code, item.name, item.kind, item.base_unit, item.tracking, str(place.site_id), place.name,
+                      place.kind, [lot.lot_no, lot.expires_at, lot.status] if lot else None])
+    pool = site.pool
+    return fingerprint([draft.content(), [site.kind, site.branch_id, pool.pk, pool.legal_entity_id, pool.currency,
+                                          pool.method], facts])
+
+
 # ── Asking and posting ───────────────────────────────────────────────────────
 
 
@@ -127,7 +148,7 @@ def ask_approval(*, user, draft: Draft):
     rule = approvals.rule_for(tenant_id=draft.tenant_id, site_id=site.pk, action=action, value=draft.size)
     return approvals.ask(
         user=user, tenant_id=draft.tenant_id, site_id=site.pk, action=action, object_id=draft.id,
-        content_hash=draft.content_hash, value=draft.size, reason=draft.reason or "-",
+        content_hash=approval_hash(draft), value=draft.size, reason=draft.reason or "-",
         required_count=rule.required_count)
 
 
@@ -137,6 +158,10 @@ def post(*, user, draft: Draft, key: str) -> StockDocument:
             if connection.vendor == "postgresql":
                 with connection.cursor() as cursor:
                     cursor.execute("set local lock_timeout = '5s'")
+            hold_people(draft.tenant_id, [user.pk])
+            # Before the key is looked up: a repeat shows the document only to
+            # someone who may still work with it.
+            _authorize_all(user, draft)
             return once(
                 tenant_id=draft.tenant_id, actor=user, action="stock.post", key=key, payload=draft.content(),
                 run=lambda: _post(user, draft), load=lambda pk: StockDocument.objects.get(pk=pk))
@@ -162,7 +187,7 @@ def reversal_of(document: StockDocument, *, reason: str) -> Draft:
 # ── Inside ───────────────────────────────────────────────────────────────────
 
 
-def _authorize(user, draft: Draft, *, hold=False):
+def _authorize(user, draft: Draft, *, allow=modules.WRITE, hold=False):
     if draft.type == T.REVERSAL:
         original = StockDocument.objects.filter(
             pk=draft.reverses_id, tenant_id=draft.tenant_id, site_id=draft.site_id).first()
@@ -175,12 +200,41 @@ def _authorize(user, draft: Draft, *, hold=False):
         permission = RULES[draft.type][2]
     else:
         raise InvalidStockLineException("Unknown kind of document.")
-    site = authorize_site(user, draft.tenant_id, draft.site_id, permission, allow=modules.WRITE, hold=hold)
+    site = authorize_site(user, draft.tenant_id, draft.site_id, permission, allow=allow, hold=hold)
     return site, permission
 
 
+def _authorize_all(user, draft: Draft) -> None:
+    """At every site the document touches. A paused module still answers a repeat."""
+    _, permission = _authorize(user, draft, allow=modules.READ)
+    for other in _sites(draft) - {draft.site_id}:
+        authorize_site(user, draft.tenant_id, other, permission, allow=modules.READ)
+
+
+def _sites(draft: Draft) -> set:
+    return set(StorageLocation.objects.filter(
+        pk__in={x.location_id for x in draft.lines}, site__tenant_id=draft.tenant_id).values_list("site_id", flat=True))
+
+
+def _hold_facts(draft: Draft) -> StockSite:
+    """What the document relies on stays as it is until it is posted: the unit of
+    an item, the pool of a site, the currency of a pool. Read only after the lock."""
+    def mine(model, ids, **scope):
+        hold_rows(model._meta.db_table, model.objects.filter(pk__in=ids, **scope).values_list("pk", flat=True))
+
+    tenant = draft.tenant_id
+    sites = _sites(draft) | {draft.site_id}
+    mine(StockSite, sites, tenant_id=tenant)
+    hold_rows("stock_valuation_pool", set(StockSite.objects.filter(pk__in=sites).values_list("pool_id", flat=True)))
+    mine(StockItem, {x.item_id for x in draft.lines}, tenant_id=tenant)
+    mine(StorageLocation, {x.location_id for x in draft.lines}, site__tenant_id=tenant)
+    mine(StockLot, {x.lot_id for x in draft.lines if x.lot_id}, item__tenant_id=tenant)
+    return StockSite.objects.select_related("tenant__owner", "pool").get(pk=draft.site_id)
+
+
 def _post(user, draft: Draft) -> StockDocument:
-    site, permission = _authorize(user, draft, hold=True)
+    _, permission = _authorize(user, draft, hold=True)
+    site = _hold_facts(draft)
     reason, now = draft.reason.strip(), timezone.now()
     if draft.type in NEEDS_REASON and not reason:
         raise ReasonRequiredException()
@@ -283,7 +337,9 @@ def _checked_reversal(draft: Draft, lines: list[Line]) -> list[StockMove]:
     undone = [(m.item_id, m.location_id, m.lot_id, -m.qty, -m.value) for m in originals]
     if undone != [(x.item_id, x.location_id, x.lot_id, x.qty, x.value) for x in lines]:
         raise InvalidStockLineException("A reversal undoes the whole document exactly.")
-    if StockDiscrepancy.objects.filter(move__in=originals, findings__isnull=False).exists():
+    # Locked, so that nobody starts explaining the difference while it is undone.
+    found = list(StockDiscrepancy.objects.select_for_update().filter(move__in=originals).order_by("pk"))
+    if DiscrepancyFinding.objects.filter(discrepancy__in=found).exists():
         raise NotReversibleException()  # people have already worked with this difference
     return originals
 
@@ -302,7 +358,7 @@ def _approval(user, draft: Draft, site: StockSite):
         return user, False  # the owner decides alone; the record shows the same name twice
     return approvals.use(
         tenant_id=draft.tenant_id, site_id=site.pk, action=action, object_id=draft.id,
-        content_hash=draft.content_hash, required_count=rule.required_count), False
+        content_hash=approval_hash(draft), required_count=rule.required_count), False
 
 
 def _lock_costs(pool_id, item_ids) -> dict:

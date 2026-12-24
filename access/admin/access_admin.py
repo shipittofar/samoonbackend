@@ -17,7 +17,7 @@ from access.models import (
 from access.services.assignment_bll import assignment_bll
 from access.services.membership_bll import membership_service
 from access.authorization.admin_role_protection import filter_roles_queryset_for_viewer
-from core.exceptions import StaffMembershipAlreadyRemovedException
+from core.exceptions import PermissionDeniedException, StaffMembershipAlreadyRemovedException
 from tenants.models import Branch
 
 _STAFF_ASSIGNMENT_WRITE_BLOCKED = (
@@ -274,6 +274,8 @@ class StaffMembershipAdmin(admin.ModelAdmin):
                 membership_id=obj.id,
                 actor_id=getattr(request.user, "id", None),
             )
+        except PermissionDeniedException as exc:
+            raise PermissionDenied(str(exc)) from exc
         except StaffMembershipAlreadyRemovedException:
             self.message_user(
                 request,
@@ -417,6 +419,8 @@ class StaffAssignmentAdmin(admin.ModelAdmin):
                 )
         except DRFValidationError as exc:
             raise _drf_validation_to_django(exc) from exc
+        except PermissionDeniedException as exc:
+            raise PermissionDenied(str(exc)) from exc
 
         # Point Admin at the persisted row without calling obj.save().
         obj.pk = assignment.pk
@@ -460,6 +464,8 @@ class StaffAssignmentAdmin(admin.ModelAdmin):
                     revoked_by_id=request.user.id,
                 )
                 revoked += 1
+            except PermissionDeniedException as exc:
+                raise PermissionDenied(str(exc)) from exc
             except DRFValidationError as exc:
                 self.message_user(
                     request,

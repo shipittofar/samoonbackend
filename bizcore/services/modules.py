@@ -54,6 +54,19 @@ def require(tenant_id, module: str, allow=READ, *, hold: bool = False) -> str:
     return status
 
 
+def of(action: str) -> str:
+    """"inventory.waste" belongs to "inventory"."""
+    return action.partition(".")[0]
+
+
+def readable(tenant_id) -> list[str]:
+    """The modules whose records may be looked at now; an error when there is none."""
+    found = list(BusinessModule.objects.filter(tenant_id=tenant_id, status__in=READ).values_list("module", flat=True))
+    if not found:
+        raise ModuleOffException()
+    return found
+
+
 def set_status(*, user, tenant_id, module: str, status: str, reason: str, version: int, key: str) -> BusinessModule:
     require_owner(user, tenant_id)
     reason = (reason or "").strip()

@@ -137,6 +137,7 @@ class StaffMembershipRetrieveUpdateView(RetrieveUpdateAPIView):
         membership = membership_service.update_membership(
             tenant_id=self.kwargs["tenant_id"],
             membership_id=instance.id,
+            actor_id=request.user.id,
             **serializer.validated_data,
         )
 

@@ -105,6 +105,7 @@ class PoliciesView(APIView):
     def get(self, request, tenant_id):
         member(request.user, tenant_id)
         require_owner(request.user, tenant_id)
+        modules.readable(tenant_id)
         rows = ApprovalPolicy.objects.filter(tenant_id=tenant_id).order_by("action", "min_value")
         return Response({"results": [_policy(p) for p in rows]})
 
@@ -136,6 +137,7 @@ class RequestsView(APIView):
     def get(self, request, tenant_id):
         member(request.user, tenant_id)
         user = request.user
+        modules.readable(tenant_id)
         rows = ApprovalRequest.objects.filter(tenant_id=tenant_id).prefetch_related("decisions")
         wanted = request.query_params.get("status", ApprovalStatus.PENDING)
         if wanted not in ApprovalStatus.values:
