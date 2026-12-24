@@ -136,7 +136,7 @@ class OrderAdmin(admin.ModelAdmin):
         bll = OrdersBusinessLogicLayer()
         for order in queryset:
             try:
-                bll.admin_cancel_order(order=order)
+                bll.admin_cancel_order(order=order, actor=request.user)
             except OrderNotCancellableException:
                 self.message_user(
                     request,

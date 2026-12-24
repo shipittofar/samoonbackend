@@ -13,9 +13,12 @@ from access.models import (
     RolePermission,
     StaffAssignment,
     StaffMembership,
+    StaffMembershipStatus,
 )
 from access.services.assignment_bll import assignment_bll
 from access.services.membership_bll import membership_service
+from access.services.permission_audit_bll import permission_audit_bll
+from access.services.rbac_bll import rbac_bll
 from access.authorization.admin_role_protection import filter_roles_queryset_for_viewer
 from core.exceptions import PermissionDeniedException, StaffMembershipAlreadyRemovedException
 from tenants.models import Branch
@@ -166,14 +169,43 @@ class StaffAssignmentAdminForm(forms.ModelForm):
         return cleaned
 
 
-class RolePermissionInline(admin.TabularInline):
+class SuperuserWritesMixin:
+    """What a role holds applies to every business: the same rule as the API
+    (``CanManageRoleDefinitions``). Others with the Django permission may look."""
+
+    def has_add_permission(self, request, *args):
+        return request.user.is_superuser and super().has_add_permission(request, *args)
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser and super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser and super().has_delete_permission(request, obj)
+
+
+def _role_permission_ids(role) -> list:
+    return list(RolePermission.objects.filter(role_id=role.pk).values_list("permission_id", flat=True))
+
+
+def _role_permissions_changed(request, role, previous) -> None:
+    now = _role_permission_ids(role)
+    if set(now) == set(previous):
+        return
+    permission_audit_bll.record_role_permissions_changed(
+        role=role, actor_id=request.user.pk, permission_ids=now, previous_permission_ids=previous
+    )
+    rbac_bll.invalidate_reference_caches()
+    rbac_bll.invalidate_effective_permissions_for_role(role)
+
+
+class RolePermissionInline(SuperuserWritesMixin, admin.TabularInline):
     model = RolePermission
     extra = 1
     autocomplete_fields = ["permission"]
 
 
 @admin.register(Role)
-class RoleAdmin(admin.ModelAdmin):
+class RoleAdmin(SuperuserWritesMixin, admin.ModelAdmin):
     list_display = ["name", "slug", "system_role", "created_at"]
     list_filter = ["system_role"]
     search_fields = ["name", "slug"]
@@ -181,9 +213,14 @@ class RoleAdmin(admin.ModelAdmin):
     readonly_fields = ["id", "created_at", "updated_at"]
     inlines = [RolePermissionInline]
 
+    def save_related(self, request, form, formsets, change):
+        previous = _role_permission_ids(form.instance)
+        super().save_related(request, form, formsets, change)
+        _role_permissions_changed(request, form.instance, previous)
+
 
 @admin.register(Permission)
-class PermissionAdmin(admin.ModelAdmin):
+class PermissionAdmin(SuperuserWritesMixin, admin.ModelAdmin):
     list_display = ["slug", "resource", "action"]
     list_filter = ["resource"]
     search_fields = ["slug", "resource", "action"]
@@ -192,11 +229,28 @@ class PermissionAdmin(admin.ModelAdmin):
 
 
 @admin.register(RolePermission)
-class RolePermissionAdmin(admin.ModelAdmin):
+class RolePermissionAdmin(SuperuserWritesMixin, admin.ModelAdmin):
     list_display = ["role", "permission"]
     list_filter = ["role"]
     autocomplete_fields = ["role", "permission"]
     search_fields = ["role__name", "permission__slug"]
+
+    def save_model(self, request, obj, form, change):
+        before = RolePermission.objects.select_related("role").filter(pk=obj.pk).first() if change else None
+        roles = {r.pk: r for r in (obj.role, before.role if before else None) if r}
+        previous = {pk: _role_permission_ids(role) for pk, role in roles.items()}
+        super().save_model(request, obj, form, change)
+        for pk, role in roles.items():
+            _role_permissions_changed(request, role, previous[pk])
+
+    def delete_model(self, request, obj):
+        role, previous = obj.role, _role_permission_ids(obj.role)
+        super().delete_model(request, obj)
+        _role_permissions_changed(request, role, previous)
+
+    def delete_queryset(self, request, queryset):
+        for obj in queryset.select_related("role"):
+            self.delete_model(request, obj)
 
 
 class StaffAssignmentInline(admin.TabularInline):
@@ -243,6 +297,36 @@ class StaffMembershipAdmin(admin.ModelAdmin):
     readonly_fields = ["id", "created_at", "updated_at"]
     inlines = [StaffAssignmentInline]
     actions = ["remove_selected_memberships"]
+
+    def get_readonly_fields(self, request, obj=None):
+        # A membership is never handed to someone else with its roles.
+        return [*self.readonly_fields, "user", "tenant"] if obj else self.readonly_fields
+
+    def save_model(self, request, obj, form, change):
+        """Through membership_bll: the same limits and audit as the staff list."""
+        if change and "status" not in form.changed_data:
+            super().save_model(request, obj, form, change)
+            return
+        try:
+            if not change:
+                saved = membership_service.create_membership(
+                    tenant_id=obj.tenant_id, user_id=obj.user_id, status=obj.status, invited_by_id=request.user.pk
+                )
+            elif obj.status == StaffMembershipStatus.REMOVED:
+                saved = membership_service.remove_membership(
+                    tenant_id=obj.tenant_id, membership_id=obj.pk, actor_id=request.user.pk
+                )
+            else:
+                saved = membership_service.update_membership(
+                    tenant_id=obj.tenant_id, membership_id=obj.pk, actor_id=request.user.pk, status=obj.status
+                )
+        except DRFValidationError as exc:
+            raise _drf_validation_to_django(exc) from exc
+        except PermissionDeniedException as exc:
+            raise PermissionDenied(str(exc)) from exc
+        obj.pk = obj.id = saved.pk
+        obj._state.adding = False
+        obj.status, obj.joined_at = saved.status, saved.joined_at
 
     def has_delete_permission(self, request, obj=None):
         return False

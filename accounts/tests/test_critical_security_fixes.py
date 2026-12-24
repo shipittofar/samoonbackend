@@ -251,10 +251,14 @@ class OverrideEscalationTests(TestCase):
             self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN, actor)
         superuser = make_user(is_staff=True, is_superuser=True)
         self.client.force_authenticate(superuser)
-        self.assertEqual(
-            self.client.put(url, {"permission_ids": everything}, format="json").status_code,
-            status.HTTP_200_OK,
-        )
+        # Refunds are given to a person at a branch: not even a superuser puts them in this role.
+        refund = str(Permission.objects.get(slug="payments.refund").id)
+        for ids, expected in ((everything, status.HTTP_403_FORBIDDEN),
+                              ([i for i in everything if i != refund], status.HTTP_200_OK)):
+            self.assertEqual(
+                self.client.put(url, {"permission_ids": ids}, format="json").status_code,
+                expected,
+            )
 
 
 # ── 4. user list ──────────────────────────────────────────────────────────

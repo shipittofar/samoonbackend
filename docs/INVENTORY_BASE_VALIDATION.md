@@ -46,16 +46,11 @@ exit code 1.
 
 Tried on a throwaway test database only.
 
-## Open security decision: refunds through the cashier role
+## Refunds and the chain of managers
 
-The branch manager role has no `payments.refund`, but the cashier role has it,
-and a branch manager may give the cashier role in their own branches. So a
-manager can indirectly let someone else make refunds, although not themselves:
-nobody can give themselves a role.
-
-This is how it worked before. It was **kept on purpose**, as one of the exact
-exceptions in `MAY_ALSO_GIVE` (`access/services/grant_scope.py`), and waits for
-a separate decision of the owner. Do not change it in passing.
+An earlier version of this file said a manager could not get refunds themselves.
+That was wrong: two managers working together could. Closed (not committed yet),
+see `docs/ACCESS_GRANTS_AND_REFUNDS.md`.
 
 ## Release blockers
 

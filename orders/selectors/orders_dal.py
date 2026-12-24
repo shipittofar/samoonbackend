@@ -122,8 +122,13 @@ class OrdersDataAccessLayer:
         search: Optional[str] = None,
         branch_ids=None,
         customer_id: Optional[UUID] = None,
+        refund_due: bool = False,
     ):
+        from orders.services.refunds_due import REFUND_DUE
+
         queryset = Order.objects.filter(branch__tenant_id=tenant_id)
+        if refund_due:
+            queryset = queryset.filter(REFUND_DUE)
         if customer_id is not None:
             queryset = queryset.filter(customer_id=customer_id)
 

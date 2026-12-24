@@ -17,6 +17,8 @@ from .permission_override import (
     PermissionOverrideEffect,
 )
 
+from .branch_permission import BranchPermission
+
 from .permission_audit import (
     PermissionAudit,
     PermissionAuditAction,
@@ -39,6 +41,7 @@ __all__ = [
     "StaffAssignment",
     "StaffAssignmentLocation",
     "PermissionOverride",
+    "BranchPermission",
     "PermissionOverrideEffect",
     "PermissionAudit",
     "PermissionAuditAction",

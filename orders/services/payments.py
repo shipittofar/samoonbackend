@@ -7,9 +7,12 @@
   an amount; also after the order was handed over. Wallet money goes back to the
   wallet; money taken in person goes back in person.
 * Delivery and payment are separate: neither changes the other.
-* Cancelling refunds wallet money at once. Money taken in person is recorded as
-  given back only when the person cancelling may give refunds; otherwise the
-  order stays "to be refunded" (``Order.refund_due_amount``).
+* Cancelling is not a way around ``payments.refund``. When staff cancel, money
+  goes back (wallet) or is recorded as given back (in person) only when that
+  person may give refunds; otherwise the order stays "to be refunded"
+  (``Order.refund_due_amount``) until someone who may does it. A customer who
+  cancels in time, and an order nobody accepted, get the wallet money at once:
+  no member of staff decides there.
 
 Every function that writes expects the order row locked in the caller's
 transaction (``get_order_by_public_id_for_update``) or locks it itself.
@@ -313,15 +316,15 @@ def _refresh_stats(order: Order) -> None:
     transaction.on_commit(run)
 
 
-def refund_cancelled(order: Order, *, actor=None, in_person: bool = False) -> None:
-    """The order was just cancelled. Wallet money goes back now; money taken in
-    person only when ``in_person`` (see the module docstring)."""
+def refund_cancelled(order: Order, *, actor=None, methods=(PaymentMethod.WALLET,)) -> None:
+    """The order was just cancelled: give back what was paid with ``methods``.
+    For a member of staff take them from ``methods_to_refund``."""
     from loyalty.services import on_order_refunded
     from referrals.services import on_order_refunded as referral_refunded
 
     ensure_recorded(order)
     open_payments = [
-        (p, left) for p, left in _open_payments(order) if p.method == PaymentMethod.WALLET or (in_person and p.method in IN_PERSON)
+        (p, left) for p, left in _open_payments(order) if p.method in methods
     ] if refundable(order) > 0 else []
     if open_payments:
         _give_back(
@@ -342,6 +345,11 @@ def may_refund(user, branch) -> bool:
     return user_has_console_permissions(
         user=user, tenant_id=branch.tenant_id, branch_id=branch.id, permission_slugs=("payments.refund",)
     )
+
+
+def methods_to_refund(user, branch) -> tuple:
+    """What a member of staff who cancels an order gives back with it."""
+    return (PaymentMethod.WALLET, *IN_PERSON) if user is not None and may_refund(user, branch) else ()
 
 
 def _locked(order_id) -> Order:

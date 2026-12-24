@@ -43,6 +43,7 @@ from orders.models import (
     PaymentStatus,
     RefundReason,
 )
+from orders.services.refunds_due import DUE_AMOUNT, REFUND_DUE
 from reservations.models import Reservation
 from reservations.models.reservation import ReservationStatus
 from tenants.models import Branch, Tenant
@@ -289,6 +290,9 @@ def money_received(scope: Scope) -> dict:
     unpaid = scope.orders().filter(status__in=HANDED_OVER, payment_status=PaymentStatus.PENDING, total__gt=0).aggregate(
         value=Sum(F("total") - F("paid_amount")), count=Count("id")
     )
+    due = Order.objects.filter(
+        REFUND_DUE, branch__in=scope.branches, created_at__gte=scope.start, created_at__lt=scope.end
+    ).aggregate(value=Sum(DUE_AMOUNT), count=Count("id"))
     return {
         "collected": _money(sum((m["collected"] for m in by_method.values()), Decimal("0"))),
         "refunded": _money(sum((m["refunded"] for m in by_method.values()), Decimal("0"))),
@@ -298,6 +302,10 @@ def money_received(scope: Scope) -> dict:
         ],
         "outstanding": _money(unpaid["value"]),
         "outstandingOrders": unpaid["count"],
+        # Received for orders of the period that were cancelled, and still to go
+        # back: part of "collected", in neither the revenue nor "refunded".
+        "refundDue": _money(due["value"]),
+        "refundDueOrders": due["count"],
         "hasEstimated": payments.filter(estimated=True).exists() or refunds.filter(estimated=True).exists(),
     }
 

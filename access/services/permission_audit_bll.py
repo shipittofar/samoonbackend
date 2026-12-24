@@ -3,6 +3,28 @@ from __future__ import annotations
 from access.models import PermissionAudit, PermissionAuditAction
 
 
+def given_as(actor_id, tenant_id) -> str | None:
+    """In what capacity the person acted: owner, superuser, or their role."""
+    from access.services.grant_scope import GrantScope
+    from accounts.models import User
+
+    actor = User.objects.filter(pk=actor_id).first() if actor_id else None
+    return GrantScope(actor=actor, tenant_id=tenant_id).standing() if actor else None
+
+
+def assignment_state(assignment) -> dict:
+    """What a role grant gives, where and until when."""
+    return {
+        "role_slug": assignment.role.slug,
+        "status": assignment.status,
+        "mode": assignment.mode,
+        "all_locations": assignment.all_locations,
+        "branch_ids": sorted(str(b) for b in assignment.locations.values_list("branch_id", flat=True)),
+        "valid_from": assignment.valid_from.isoformat() if assignment.valid_from else None,
+        "valid_until": assignment.valid_until.isoformat() if assignment.valid_until else None,
+    }
+
+
 class PermissionAuditBusinessLogicLayer:
     @staticmethod
     def _audit_metadata(**kwargs) -> dict:
@@ -74,10 +96,8 @@ class PermissionAuditBusinessLogicLayer:
                 role_id=str(assignment.role_id),
                 role_slug=assignment.role.slug,
                 status=assignment.status,
-                new_value={
-                    "role_slug": assignment.role.slug,
-                    "status": assignment.status,
-                },
+                given_as=given_as(actor_id, membership.tenant_id),
+                new_value=assignment_state(assignment),
             ),
         )
 
@@ -88,6 +108,7 @@ class PermissionAuditBusinessLogicLayer:
             "role_id": str(assignment.role_id),
             "role_slug": assignment.role.slug,
             "status": assignment.status,
+            "given_as": given_as(actor_id, membership.tenant_id),
         }
         if metadata:
             base.update(metadata)
@@ -100,7 +121,7 @@ class PermissionAuditBusinessLogicLayer:
             metadata=base,
         )
 
-    def record_assignment_revoked(self, *, assignment, actor_id) -> PermissionAudit:
+    def record_assignment_revoked(self, *, assignment, actor_id, previous_status="active") -> PermissionAudit:
         membership = assignment.membership
         return self.record(
             action=PermissionAuditAction.ASSIGNMENT_REVOKED,
@@ -112,7 +133,8 @@ class PermissionAuditBusinessLogicLayer:
                 target_user=str(membership.user_id),
                 role_id=str(assignment.role_id),
                 role_slug=assignment.role.slug,
-                old_value={"status": "active"},
+                given_as=given_as(actor_id, membership.tenant_id),
+                old_value={**assignment_state(assignment), "status": previous_status},
                 new_value={"status": assignment.status},
             ),
         )
@@ -128,6 +150,7 @@ class PermissionAuditBusinessLogicLayer:
             metadata=self._audit_metadata(
                 target_user=str(membership.user_id),
                 permission_slug=override.permission.slug,
+                given_as=given_as(actor_id, membership.tenant_id),
                 new_value={"effect": override.effect},
             ),
         )
@@ -143,6 +166,7 @@ class PermissionAuditBusinessLogicLayer:
             metadata=self._audit_metadata(
                 target_user=str(membership.user_id),
                 permission_slug=override.permission.slug,
+                given_as=given_as(actor_id, membership.tenant_id),
                 old_value={"effect": previous_effect},
                 new_value={"effect": override.effect},
             ),
@@ -159,7 +183,28 @@ class PermissionAuditBusinessLogicLayer:
             metadata=self._audit_metadata(
                 target_user=str(membership.user_id),
                 permission_slug=override.permission.slug,
+                given_as=given_as(actor_id, membership.tenant_id),
                 old_value={"effect": override.effect},
+            ),
+        )
+
+    def record_branch_permission(self, *, row, actor_id, given: bool, why: str | None = None) -> PermissionAudit:
+        membership = row.membership
+        state = {"branch_id": str(row.branch_id), "given_by": str(row.created_by_id)}
+        return self.record(
+            action=(PermissionAuditAction.BRANCH_PERMISSION_GIVEN if given
+                    else PermissionAuditAction.BRANCH_PERMISSION_ENDED),
+            tenant_id=membership.tenant_id,
+            actor_id=actor_id,
+            membership_id=row.membership_id,
+            permission_id=row.permission_id,
+            metadata=self._audit_metadata(
+                target_user=str(membership.user_id),
+                permission_slug=row.permission.slug,
+                branch_id=str(row.branch_id),
+                given_as=given_as(actor_id, membership.tenant_id),
+                reason=why,
+                **{"new_value" if given else "old_value": state},
             ),
         )
 
@@ -205,6 +250,33 @@ class PermissionAuditBusinessLogicLayer:
                 new_owner=str(new_owner_id),
                 old_value={"owner_id": str(old_owner_id)},
                 new_value={"owner_id": str(new_owner_id)},
+            ),
+        )
+
+    def record_membership_added(self, *, membership, actor_id=None) -> PermissionAudit:
+        return self.record(
+            action=PermissionAuditAction.MEMBERSHIP_ADDED,
+            tenant_id=membership.tenant_id,
+            actor_id=actor_id,
+            membership_id=membership.id,
+            metadata=self._audit_metadata(
+                target_user=str(membership.user_id),
+                given_as=given_as(actor_id, membership.tenant_id),
+                new_value={"status": membership.status},
+            ),
+        )
+
+    def record_membership_status(self, *, membership, previous_status, actor_id=None) -> PermissionAudit:
+        return self.record(
+            action=PermissionAuditAction.MEMBERSHIP_STATUS_CHANGED,
+            tenant_id=membership.tenant_id,
+            actor_id=actor_id,
+            membership_id=membership.id,
+            metadata=self._audit_metadata(
+                target_user=str(membership.user_id),
+                given_as=given_as(actor_id, membership.tenant_id),
+                old_value={"status": previous_status},
+                new_value={"status": membership.status},
             ),
         )
 

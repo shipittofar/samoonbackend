@@ -7,7 +7,6 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from access.models import Permission, PermissionOverride, RolePermission, StaffAssignment, StaffMembership
-from access.services.grant_scope import MAY_ALSO_GIVE
 from access.services.rbac_bll import rbac_bll
 from access.tests.helpers import create_canonical_assignment, get_role, make_branch, make_membership, make_tenant, make_user
 
@@ -66,7 +65,7 @@ class RoleGrantTests(GrantCase):
         self.done(self.give(self.root, "admin"))
 
     def test_a_branch_manager_staffs_their_own_branch(self):
-        for role in ("manager", "cashier", "waiter", "kitchen", "marketing", "support", "storekeeper"):
+        for role in ("manager", "cashier", "waiter", "kitchen", "support", "storekeeper"):
             to = make_membership(user=make_user(), tenant=self.tenant)
             self.done(self.give(self.manager, role, self.a, to=to))
 
@@ -79,6 +78,7 @@ class RoleGrantTests(GrantCase):
 
     def test_and_no_role_above_their_own(self):
         self.refused(self.give(self.manager, "inventory_manager", self.a))
+        self.refused(self.give(self.manager, "marketing", self.a))  # analytics, loyalty and promotions are not theirs
         self.refused(self.give(self.manager, "admin", self.a), "admin_role_access_denied")
         self.refused(self.give(self.boss, "inventory_manager"))
 
@@ -120,7 +120,7 @@ class RoleGrantTests(GrantCase):
     def test_a_denied_permission_cannot_be_given(self):
         PermissionOverride.objects.create(
             membership=StaffMembership.objects.get(user=self.manager), effect="deny", created_by=self.owner,
-            permission=Permission.objects.get(slug="payments.refund"))
+            permission=Permission.objects.get(slug="orders.cancel"))
         self.refused(self.give(self.manager, "cashier", self.a))
         self.done(self.give(self.manager, "waiter", self.a))
 
@@ -138,13 +138,7 @@ class RoleGrantTests(GrantCase):
         self.refused(self.give(user, "waiter", self.b))
         self.done(self.give(user, "waiter", self.a))
 
-    def test_the_exceptions_are_exact(self):
-        """What a manager may give beyond their own rights is listed one by one:
-        a permission added to a role later is not covered silently."""
-        for giver, roles in MAY_ALSO_GIVE.items():
-            own = set(rbac_bll.get_permissions_for_role_slug(giver))
-            for role, listed in roles.items():
-                self.assertEqual(set(rbac_bll.get_permissions_for_role_slug(role)) - own, set(listed))
+    def test_a_role_that_grew_is_no_longer_theirs_to_give(self):
         RolePermission.objects.create(role=get_role("waiter"), permission=Permission.objects.get(slug="billing.manage"))
         self.refused(self.give(self.manager, "waiter", self.a))
 
@@ -215,7 +209,7 @@ class ExtraPermissionTests(GrantCase):
 
     def test_not_what_they_do_not_hold(self):
         person = self.waiters_role.membership
-        for slug in ("inventory.correct_cost", "payments.refund", "tenant.manage"):
+        for slug in ("inventory.correct_cost", "tenant.manage"):
             self.refused(self.extra(self.manager, slug, person))
         for user in (self.owner, self.root):
             self.refused(self.extra(user, "rbac.manage_roles", person), "permission_denied")
@@ -231,13 +225,14 @@ class ExtraPermissionTests(GrantCase):
 
     def test_lifting_a_refusal_is_giving(self):
         cashier, role = self.staff("cashier", self.a)
+        slug = "orders.cancel"  # the manager holds this one, and still may not lift the owner's refusal
         row = PermissionOverride.objects.create(membership=role.membership, effect="deny", created_by=self.owner,
-                                                permission=Permission.objects.get(slug="payments.refund"))
+                                                permission=Permission.objects.get(slug=slug))
         path = f"memberships/{role.membership_id}/permission-overrides/{row.pk}/"
         self.refused(self.call(self.manager, "delete", path))
-        self.assertFalse(self.held(cashier, "payments.refund", self.a))
+        self.assertFalse(self.held(cashier, slug, self.a))
         self.done(self.call(self.owner, "delete", path), 204)
-        self.assertTrue(self.held(cashier, "payments.refund", self.a))
+        self.assertTrue(self.held(cashier, slug, self.a))
 
     def test_an_extra_permission_does_not_outlive_the_branch(self):
         self.done(self.extra(self.owner, "orders.delete", self.waiters_role.membership))

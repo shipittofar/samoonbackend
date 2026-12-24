@@ -6,6 +6,7 @@ GET  /orders/console-orders/<order>/                                one order (o
 POST /orders/console-orders/<order>/items/                          add items (orders.edit)
 POST /orders/console-orders/<order>/paid/                           paid in person (payments.process)
 POST /orders/console-orders/<order>/payments/                       part or split payments (payments.process)
+GET  /orders/console-orders/tenants/<t>/refunds-due/[?branch_id=]     cancelled orders whose money still has to go back (orders.view)
 POST /orders/console-orders/<order>/refunds/                        money back: all, dishes or an amount (payments.refund)
 """
 from drf_spectacular.utils import extend_schema
@@ -22,7 +23,7 @@ from orders.api.serializers.request.orders import (
 )
 from orders.api.serializers.response import OrderResponseSerializer
 from orders.api.serializers.response.orders import _person_name
-from orders.services import payments, staff_orders
+from orders.services import payments, refunds_due, staff_orders
 from orders.services.idempotency import once
 
 TAGS = ["Orders - Console"]
@@ -59,6 +60,10 @@ class ConsoleOrderDetailResponseSerializer(OrderResponseSerializer):
     status_history = serializers.SerializerMethodField()
     payments = serializers.SerializerMethodField()
     refunds = serializers.SerializerMethodField()
+    can_refund = serializers.SerializerMethodField(help_text="Whether the person asking may give refunds at this branch.")
+
+    def get_can_refund(self, obj) -> bool:
+        return payments.may_refund(self.context["user"], obj.branch)
 
     def get_payments(self, obj):
         back: dict = {}
@@ -111,7 +116,7 @@ class ConsoleOrderDetailResponseSerializer(OrderResponseSerializer):
         return [{"status": h.status, "timestamp": h.timestamp, "note": h.note} for h in obj.status_history.all()]
 
     class Meta(OrderResponseSerializer.Meta):
-        fields = [*OrderResponseSerializer.Meta.fields, "status_history", "payments", "refunds"]
+        fields = [*OrderResponseSerializer.Meta.fields, "status_history", "payments", "refunds", "can_refund"]
 
 
 @extend_schema(tags=TAGS, summary="One order (console)", responses={200: ConsoleOrderDetailResponseSerializer})
@@ -120,7 +125,7 @@ class ConsoleOrderDetailView(APIView):
 
     def get(self, request, order_id):
         order = staff_orders.console_order(user=request.user, order_id=order_id)
-        return Response(ConsoleOrderDetailResponseSerializer(order).data)
+        return Response(ConsoleOrderDetailResponseSerializer(order, context={"user": request.user}).data)
 
 
 @extend_schema(tags=TAGS, summary="Add items to an open order", request=StaffOrderItemsRequestSerializer,
@@ -167,7 +172,19 @@ class StaffOrderPaymentsView(APIView):
             run=lambda: payments.take_payments(user=request.user, order_id=order_id,
                                                rows=body.validated_data["payments"]),
         )
-        return Response(ConsoleOrderDetailResponseSerializer(order).data)
+        return Response(ConsoleOrderDetailResponseSerializer(order, context={"user": request.user}).data)
+
+
+@extend_schema(tags=TAGS, summary="Cancelled orders whose money still has to go back")
+class RefundsDueView(APIView):
+    """Totals by currency and branch, and who may give it back. The orders
+    themselves: the console order list with ``?refund_due=1``."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, tenant_id):
+        return Response(refunds_due.summary(
+            user=request.user, tenant_id=tenant_id, branch_id=request.query_params.get("branch_id") or None))
 
 
 @extend_schema(tags=TAGS, summary="Give money back", request=OrderRefundRequestSerializer,
@@ -189,7 +206,7 @@ class StaffOrderRefundsView(APIView):
             run=lambda: payments.refund(user=request.user, order_id=order_id, note=data["note"],
                                         method=data.get("method"), **what),
         )
-        return Response(ConsoleOrderDetailResponseSerializer(order).data)
+        return Response(ConsoleOrderDetailResponseSerializer(order, context={"user": request.user}).data)
 
 
 @extend_schema(tags=TAGS, summary="Kitchen display queue (accepted, preparing, ready)")

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from django.core.exceptions import ObjectDoesNotExist, ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
@@ -71,11 +72,15 @@ class MembershipBusinessLogicLayer:
                         # Re-invitation reuses the same row; prior assignments stay
                         # revoked. Like a first invite it waits for the person to
                         # accept, unless the caller asks for ACTIVE.
+                        previous_status = existing.status
                         existing.status = status
                         if status == MembershipStatus.ACTIVE and existing.joined_at is None:
                             existing.joined_at = timezone.now()
                         existing.save(
                             update_fields=["status", "invited_by", "joined_at", "updated_at"]
+                        )
+                        permission_audit_bll.record_membership_status(
+                            membership=existing, previous_status=previous_status, actor_id=invited_by_id
                         )
                         self._schedule_effective_permissions_invalidation(existing)
                         self._notify_member(existing, self._created_notification(status))
@@ -90,6 +95,9 @@ class MembershipBusinessLogicLayer:
                     invited_by_id=invited_by_id,
                     status=status,
                     joined_at=timezone.now() if status == MembershipStatus.ACTIVE else None,
+                )
+                permission_audit_bll.record_membership_added(
+                    membership=membership, actor_id=invited_by_id
                 )
                 self._schedule_effective_permissions_invalidation(membership)
                 self._notify_member(membership, self._created_notification(status))
@@ -144,6 +152,9 @@ class MembershipBusinessLogicLayer:
             if membership.joined_at is None:
                 membership.joined_at = timezone.now()
             membership.save(update_fields=["status", "joined_at", "updated_at"])
+            permission_audit_bll.record_membership_status(
+                membership=membership, previous_status=MembershipStatus.PENDING, actor_id=user.id
+            )
             self._schedule_effective_permissions_invalidation(membership)
             self._notify_inviter(membership, "staff_invite_accepted")
         return membership
@@ -157,6 +168,9 @@ class MembershipBusinessLogicLayer:
             )
             membership.status = MembershipStatus.REMOVED
             membership.save(update_fields=["status", "updated_at"])
+            permission_audit_bll.record_membership_status(
+                membership=membership, previous_status=MembershipStatus.PENDING, actor_id=user.id
+            )
             self._revoke_non_terminal_assignments(membership=membership, actor_id=user.id)
             self._schedule_effective_permissions_invalidation(membership)
             self._notify_inviter(membership, "staff_invite_declined")
@@ -284,7 +298,11 @@ class MembershipBusinessLogicLayer:
                 tenant_id=tenant_id, membership_id=membership_id, actor_id=actor_id
             )
             membership.refresh_from_db()
-            grant_scope.check_member(actor_id=actor_id, membership=membership)
+            grant_scope.check_member(
+                actor_id=actor_id,
+                membership=membership,
+                activates=fields.get("status") == MembershipStatus.ACTIVE,
+            )
 
         previous_status = membership.status
         if "status" in fields:
@@ -297,6 +315,10 @@ class MembershipBusinessLogicLayer:
 
         with transaction.atomic():
             membership.save()
+            if membership.status != previous_status:
+                permission_audit_bll.record_membership_status(
+                    membership=membership, previous_status=previous_status, actor_id=actor_id
+                )
             self._schedule_effective_permissions_invalidation(membership)
             if membership.status != previous_status and membership.status == MembershipStatus.SUSPENDED:
                 self._notify_member(membership, "staff_suspended")
@@ -313,7 +335,14 @@ class MembershipBusinessLogicLayer:
 
         Idempotent: already-removed memberships are returned unchanged.
         StaffAssignment rows and locations are never physically deleted.
+        A permission refused by someone else (the owner) stays refused when a
+        manager removes the person: inviting them again must not undo it.
         """
+        checked = actor_id is not None and not already_checked
+        if checked:
+            grant_scope.lock_people(
+                tenant_id=tenant_id, membership_id=membership_id, actor_id=actor_id
+            )
         membership = self._get_membership_in_tenant_or_raise(
             tenant_id=tenant_id, membership_id=membership_id, lock=True
         )
@@ -321,7 +350,7 @@ class MembershipBusinessLogicLayer:
         if membership.status == MembershipStatus.REMOVED:
             return membership
 
-        if actor_id is not None and not already_checked:
+        if checked:
             grant_scope.check_member(actor_id=actor_id, membership=membership)
 
         was_invite = membership.status == MembershipStatus.PENDING
@@ -335,7 +364,7 @@ class MembershipBusinessLogicLayer:
                 membership=membership, actor_id=actor_id
             )
             self._remove_permission_overrides(
-                membership=membership, actor_id=actor_id
+                membership=membership, actor_id=actor_id, keep_refusals=checked
             )
             workspace_bll.delete_preferred_branch_for_tenant(
                 membership.user, membership.tenant_id
@@ -353,7 +382,7 @@ class MembershipBusinessLogicLayer:
 
         return membership
 
-    def restore_membership(self, *, tenant_id, membership_id) -> StaffMembership:
+    def restore_membership(self, *, tenant_id, membership_id, actor_id=None) -> StaffMembership:
         """Re-activate a removed membership. Does not un-revoke assignments."""
         membership = self._get_membership_in_tenant_or_raise(
             tenant_id=tenant_id, membership_id=membership_id, lock=True
@@ -366,6 +395,9 @@ class MembershipBusinessLogicLayer:
         membership.status = MembershipStatus.ACTIVE
         with transaction.atomic():
             membership.save(update_fields=["status", "joined_at", "updated_at"])
+            permission_audit_bll.record_membership_status(
+                membership=membership, previous_status=MembershipStatus.REMOVED, actor_id=actor_id
+            )
             self._schedule_effective_permissions_invalidation(membership)
         return membership
 
@@ -381,12 +413,13 @@ class MembershipBusinessLogicLayer:
                 already_checked=True,
             )
 
-    def _remove_permission_overrides(self, *, membership, actor_id=None) -> None:
-        override_ids = list(
-            PermissionOverride.objects.filter(membership_id=membership.id).values_list(
-                "id", flat=True
-            )
-        )
+    def _remove_permission_overrides(
+        self, *, membership, actor_id=None, keep_refusals: bool = False
+    ) -> None:
+        overrides = PermissionOverride.objects.filter(membership_id=membership.id)
+        if keep_refusals and not grant_scope.is_at_the_top(actor_id, membership.tenant_id):
+            overrides = overrides.exclude(Q(effect="deny") & ~Q(created_by_id=actor_id))
+        override_ids = list(overrides.values_list("id", flat=True))
         for override_id in override_ids:
             permission_override_bll.delete_override(
                 tenant_id=membership.tenant_id,

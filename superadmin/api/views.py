@@ -207,7 +207,7 @@ class TenantDetailView(APIView):
                 "orders": orders.count(),
                 "orders_last_30_days": orders.filter(created_at__gte=month_ago).count(),
                 "revenue_last_30_days": str(
-                    orders.filter(created_at__gte=month_ago).aggregate(
+                    orders.filter(created_at__gte=month_ago).exclude(status="cancelled").aggregate(
                         s=Sum(F("total") - F("refunded_amount"))
                     )["s"] or 0
                 ),

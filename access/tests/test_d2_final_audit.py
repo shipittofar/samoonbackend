@@ -164,6 +164,8 @@ class MigrationAuditTests(TestCase):
         "0020_seed_billing_permission",
         "0021_manager_kitchen_permissions",
         "0022_inventory_roles",
+        "0023_branch_permission",
+        "0024_refund_by_name",
     )
 
     def test_access_migration_chain_is_linear_to_head(self):

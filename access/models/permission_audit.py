@@ -14,8 +14,12 @@ class PermissionAuditAction(models.TextChoices):
     OVERRIDE_CREATED = "override.created", "Override created"
     OVERRIDE_UPDATED = "override.updated", "Override updated"
     OVERRIDE_REMOVED = "override.removed", "Override removed"
+    BRANCH_PERMISSION_GIVEN = "branch_permission.given", "Branch permission given"
+    BRANCH_PERMISSION_ENDED = "branch_permission.ended", "Branch permission ended"
     ROLE_PERMISSIONS_CHANGED = "role.permissions_changed", "Role permissions changed"
     OWNERSHIP_TRANSFERRED = "ownership.transferred", "Ownership transferred"
+    MEMBERSHIP_ADDED = "membership.added", "Membership added"
+    MEMBERSHIP_STATUS_CHANGED = "membership.status_changed", "Membership status changed"
     MEMBERSHIP_REMOVED = "membership.removed", "Membership removed"
     TENANT_DEACTIVATED = "tenant.deactivated", "Tenant deactivated"
 

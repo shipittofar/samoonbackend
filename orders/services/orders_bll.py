@@ -272,8 +272,9 @@ class OrdersBusinessLogicLayer:
 
         return self.dal.get_order_by_id(order.id)
 
-    def admin_cancel_order(self, *, order: Order) -> Order:
-        """Cancel an order from Django Admin without requiring the customer actor."""
+    def admin_cancel_order(self, *, order: Order, actor=None) -> Order:
+        """Cancel an order from Django Admin without requiring the customer actor.
+        Money goes back only when ``actor`` may give refunds."""
         with transaction.atomic():
             locked = self.dal.get_order_by_public_id_for_update(order.id)
             if locked is None:
@@ -287,7 +288,9 @@ class OrdersBusinessLogicLayer:
             self.dal.create_status_history(
                 locked, OrderStatus.CANCELLED, note="Cancelled in Django Admin"
             )
-            payments.refund_cancelled(locked)
+            payments.refund_cancelled(
+                locked, actor=actor, methods=payments.methods_to_refund(actor, locked.branch)
+            )
             schedule_console_order_changed(locked)
             transaction.on_commit(lambda: notify_order_status_change(locked))
             notification_events.order_status_changed(locked)
@@ -383,7 +386,7 @@ class OrdersBusinessLogicLayer:
                 order.items.filter(kitchen_ready_at__isnull=True).update(kitchen_ready_at=timezone.now())
             if new_status == OrderStatus.CANCELLED:
                 payments.refund_cancelled(
-                    order, actor=user, in_person=payments.may_refund(user, order.branch)
+                    order, actor=user, methods=payments.methods_to_refund(user, order.branch)
                 )
             else:
                 # Done (served / delivered / picked up / completed): commission
@@ -458,6 +461,7 @@ class OrdersBusinessLogicLayer:
         status: Optional[str] = None,
         search: Optional[str] = None,
         customer_id: Optional[str] = None,
+        refund_due: bool = False,
     ):
         from access.authorization.console_workspace import (
             ORDERS_CONSOLE_PERMISSIONS,
@@ -511,6 +515,7 @@ class OrdersBusinessLogicLayer:
             search=search,
             branch_ids=branch_ids,
             customer_id=customer_id or None,
+            refund_due=refund_due,
         )
 
     def list_customers_for_console_tenant(

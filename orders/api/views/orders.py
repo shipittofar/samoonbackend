@@ -231,6 +231,7 @@ class ConsoleTenantOrdersListView(generics.ListAPIView):
             status=self.request.query_params.get("status") or None,
             search=self.request.query_params.get("search") or None,
             customer_id=self.request.query_params.get("customer") or None,
+            refund_due=self.request.query_params.get("refund_due") == "1",
         )
 
 
@@ -354,11 +355,16 @@ class ConsoleOrderListView(generics.ListAPIView):
         return self.bll_class()
 
     def get_queryset(self):
-        return self.get_bll().list_orders_for_console(
+        orders = self.get_bll().list_orders_for_console(
             user=self.request.user,
             tenant_id=self.kwargs["tenant_id"],
             branch_id=self.kwargs["branch_id"],
         )
+        if self.request.query_params.get("refund_due") == "1":
+            from orders.services.refunds_due import REFUND_DUE
+
+            orders = orders.filter(REFUND_DUE)
+        return orders
 
 
 @extend_schema(

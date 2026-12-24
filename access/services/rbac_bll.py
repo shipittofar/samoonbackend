@@ -23,6 +23,8 @@ from access.models import (
     StaffAssignment,
     StaffMembership,
 )
+from access.services import branch_permission_bll
+from access.services.grant_scope import BY_BRANCH
 from access.selectors import membership_selector, permission_selector, role_selector
 from access.services.assignment_scope import (
     filter_assignments_for_authorization,
@@ -137,13 +139,26 @@ class RbacBusinessLogicLayer:
             user=user, tenant=tenant, branch_id=branch_id
         )
         inherited = self._resolve_role_permissions(role_slugs)
-        overrides = self._get_membership_overrides(user=user, tenant=tenant)
+        # Permissions given per branch never come from a role, whatever is in the
+        # table, nor from an ordinary extra permission. Owning the business does.
+        if not self._is_owner(user=user, tenant=tenant):
+            inherited -= BY_BRANCH
+        overrides = [
+            o for o in self._get_membership_overrides(user=user, tenant=tenant)
+            if o.effect != "allow" or self._permission_slug_from_override(o) not in BY_BRANCH
+        ]
         if branch_id is not None and not self._works_at(
             user=user, tenant=tenant, branch_id=branch_id
         ):
             # An extra permission counts where the person works; it does not
             # open another branch. A refusal counts everywhere.
             overrides = [o for o in overrides if o.effect != "allow"]
+        if branch_id is not None:
+            membership = self.selector.get_active_membership(
+                user_id=user.id, tenant_id=tenant.id
+            )
+            if membership is not None:
+                overrides = [*overrides, *branch_permission_bll.at(membership, branch_id)]
         return inherited, overrides
 
     def _works_at(self, *, user, tenant, branch_id) -> bool:

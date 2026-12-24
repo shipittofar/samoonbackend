@@ -239,6 +239,16 @@ class Order(models.Model):
             paid = self.total  # marked paid before payments were recorded
         return max(paid - self.refunded_amount, Decimal("0"))
 
+    @property
+    def refund_state(self) -> str:
+        """A cancelled order's money: "due" (all of it still has to go back),
+        "partly_due", "done", or "" (not cancelled, or never paid)."""
+        if self.status != OrderStatus.CANCELLED:
+            return ""
+        if self.refund_due_amount > 0:
+            return "partly_due" if self.refunded_amount > 0 else "due"
+        return "done" if self.refunded_amount > 0 or self.payment_status == PaymentStatus.REFUNDED else ""
+
     def __str__(self):
         return f"Order {self.order_number} - {self.branch}"
 

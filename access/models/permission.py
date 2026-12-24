@@ -1,5 +1,6 @@
 import uuid
 
+from django.core.exceptions import ValidationError
 from django.db import models
 
 
@@ -50,6 +51,12 @@ class RolePermission(models.Model):
         indexes = [
             models.Index(fields=["permission"]),
         ]
+
+    def clean(self) -> None:
+        from access.constants.rbac_seed import role_may_hold
+
+        if self.role_id and self.permission_id and not role_may_hold(self.role.slug, self.permission.slug):
+            raise ValidationError(f"{self.permission.slug} is given by name, not through a role.")
 
     def __str__(self) -> str:
         return f"{self.role.slug} -> {self.permission.slug}"

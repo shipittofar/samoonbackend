@@ -7,12 +7,14 @@ from access.authorization.admin_role_protection import (
     is_protected_admin_role,
     viewer_may_see_admin_role,
 )
+from access.constants.rbac_seed import role_may_hold
 from access.models import Permission, Role, RolePermission
 from access.selectors import permission_selector
 from access.services.permission_audit_bll import permission_audit_bll
 from access.services.rbac_bll import rbac_bll
 from core.exceptions import (
     AdminRoleAccessDeniedException,
+    GrantNotAllowedException,
     RoleNotFoundException,
     RoleSlugAlreadyExistsException,
     SystemRoleDeleteNotAllowedException,
@@ -24,6 +26,12 @@ from core.exceptions import (
 
 class RoleBusinessLogicLayer:
     selectors = permission_selector
+
+    @staticmethod
+    def _check_may_hold(role: Role, permissions) -> None:
+        held = [p.slug for p in permissions if not role_may_hold(role.slug, p.slug)]
+        if held:
+            raise GrantNotAllowedException(detail=f"Given by name, not through a role: {', '.join(held)}.")
 
     @staticmethod
     def assert_can_modify_role(*, role: Role, actor, can_manage_roles: bool) -> None:
@@ -99,6 +107,7 @@ class RoleBusinessLogicLayer:
         permissions = list(self.selectors.get_permissions_by_slugs(slugs=permission_slugs))
 
         self._validate_all_slugs_found(requested=permission_slugs, found=permissions)
+        self._check_may_hold(role, permissions)
         previous_ids = list(
             RolePermission.objects.filter(role_id=role.id).values_list(
                 "permission_id", flat=True
@@ -152,6 +161,7 @@ class RoleBusinessLogicLayer:
             raise UnknownPermissionIdsException(
                 detail=f"Unknown permission id(s): {', '.join(missing)}."
             )
+        self._check_may_hold(role, permissions)
 
         previous_ids = list(
             RolePermission.objects.filter(role_id=role.id).values_list(

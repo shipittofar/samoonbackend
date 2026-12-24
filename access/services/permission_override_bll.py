@@ -42,6 +42,7 @@ class PermissionOverrideBusinessLogicLayer:
         )
         permission = self._get_permission_or_raise(permission_id=permission_id)
         self._validate_effect(effect)
+        self._refuse_by_branch(permission, effect)
 
         try:
             with transaction.atomic():
@@ -80,6 +81,7 @@ class PermissionOverrideBusinessLogicLayer:
             tenant_id=tenant_id, override_id=override_id
         )
         self._validate_effect(effect)
+        self._refuse_by_branch(override.permission, effect)
 
         with transaction.atomic():
             self._assert_actor_may_set(
@@ -87,10 +89,14 @@ class PermissionOverrideBusinessLogicLayer:
                 permission=override.permission,
                 gives=effect == "allow",
                 actor_id=actor_id,
+                override=override,
             )
             previous_effect = override.effect
-            override.effect = effect
-            override.save(update_fields=["effect", "updated_at"])
+            if effect != previous_effect:
+                # Whoever set it last is the one it came from.
+                override.effect = effect
+                override.created_by_id = actor_id
+                override.save(update_fields=["effect", "created_by", "updated_at"])
             permission_audit_bll.record_override_updated(
                 override=override,
                 actor_id=actor_id,
@@ -117,6 +123,7 @@ class PermissionOverrideBusinessLogicLayer:
                     gives=override.effect == "deny",  # lifting a refusal gives something
                     actor_id=actor_id,
                     platform_only=False,
+                    override=override,
                 )
             permission_audit_bll.record_override_removed(
                 override=override, actor_id=actor_id
@@ -127,13 +134,13 @@ class PermissionOverrideBusinessLogicLayer:
 
     @staticmethod
     def _assert_actor_may_set(
-        *, membership, permission, gives: bool, actor_id, platform_only: bool = True
+        *, membership, permission, gives: bool, actor_id, platform_only: bool = True, override=None
     ) -> None:
         """Guard against privilege escalation through overrides:
         - platform-only permissions are never granted per tenant;
         - the rest is ``grant_scope``: nobody changes their own permissions, and
-          a permission is given only by someone who holds it wherever the person
-          works.
+          a permission is given only by someone who may pass it on wherever the
+          person works.
         """
         if platform_only and permission.slug in PLATFORM_ONLY_PERMISSION_SLUGS:
             raise PermissionDeniedException(
@@ -144,12 +151,20 @@ class PermissionOverrideBusinessLogicLayer:
         grant_scope.lock_people(
             tenant_id=membership.tenant_id, membership_id=membership.id, actor_id=actor_id
         )
+        if override is not None:  # as it is now that nobody else can change it
+            override.refresh_from_db(fields=["effect", "created_by"])
         grant_scope.check_override(
             actor_id=actor_id,
             membership=membership,
             permission_slug=permission.slug,
             gives=gives,
+            override=override,
         )
+
+    @staticmethod
+    def _refuse_by_branch(permission, effect: str) -> None:
+        if effect == "allow" and permission.slug in grant_scope.BY_BRANCH:
+            raise ValidationError({"permission_id": "This permission is given per branch, not as an extra permission."})
 
     @staticmethod
     def _validate_effect(effect: str) -> None:

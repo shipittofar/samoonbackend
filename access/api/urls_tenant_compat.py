@@ -12,6 +12,7 @@ from access.api.views import (
     PermissionOverrideListCreateView,
     PermissionOverrideRetrieveUpdateDestroyView,
 )
+from access.api.views.branch_permissions import MembershipBranchPermissionsView
 from access.api.views.memberships import (
     StaffAssignmentListCreateView,
     StaffAssignmentRetrieveUpdateDestroyView,
@@ -67,6 +68,11 @@ urlpatterns = [
         "<uuid:tenant_id>/memberships/<uuid:membership_id>/permission-overrides/<uuid:override_id>/",
         MembershipPermissionOverrideRetrieveUpdateDestroyView.as_view(),
         name="membership-permission-override-retrieve-update-delete",
+    ),
+    path(
+        "<uuid:tenant_id>/memberships/<uuid:membership_id>/branch-permissions/",
+        MembershipBranchPermissionsView.as_view(),
+        name="membership-branch-permissions",
     ),
     path(
         "<uuid:tenant_id>/permission-audit/",

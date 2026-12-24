@@ -267,7 +267,7 @@ ROLES: tuple[dict[str, str | bool], ...] = (
     {
         "slug": "cashier",
         "name": "Cashier",
-        "description": "Orders, payments, and POS. No kitchen, analytics, or settings access.",
+        "description": "Orders, payments, and POS. No refunds, kitchen, analytics, or settings access.",
         "system_role": True,
     },
     {
@@ -316,11 +316,22 @@ def _without_dashboard(slugs: frozenset[str]) -> frozenset[str]:
 
 _ALL: frozenset[str] = PERMISSION_SLUGS
 
+# No role that can be given to somebody brings these, admin included: they are
+# given by name, at one branch (access.services.branch_permission_bll). "owner"
+# is not given to anybody, it stands for owning the business. The database checks
+# it too (migration 0024), whatever version of the code is running.
+ROLES_ALLOWED_TO_HOLD: dict[str, frozenset[str]] = {"payments.refund": frozenset({"owner"})}
+
+
+def role_may_hold(role_slug: str, permission_slug: str) -> bool:
+    return role_slug in ROLES_ALLOWED_TO_HOLD.get(permission_slug, {role_slug})
+
+
 ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
     "owner": _without_dashboard(_ALL - frozenset({"rbac.manage_roles"})),
     # billing.manage spends money: only the owner by default; the owner can
     # grant it to anyone through a custom role.
-    "admin": _without_dashboard(_ALL - frozenset({"tenant.view", "tenant.manage", "billing.manage"})),
+    "admin": _without_dashboard(_ALL - frozenset({"tenant.view", "tenant.manage", "billing.manage", "payments.refund"})),
     "manager": _without_dashboard(
         frozenset(
             {
@@ -381,6 +392,7 @@ ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
             }
         )
     ),
+    # payments.refund belongs to no role, see ROLES_ALLOWED_TO_HOLD.
     "cashier": _without_dashboard(
         frozenset(
             {
@@ -390,7 +402,6 @@ ROLE_PERMISSIONS: dict[str, frozenset[str]] = {
                 "orders.cancel",
                 "customers.view",
                 "payments.process",
-                "payments.refund",
                 "tables.view",
                 "tables.assign",
                 "notifications.view",

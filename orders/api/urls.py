@@ -24,6 +24,7 @@ from orders.api.views.staff_orders import (
     KitchenQueueView,
     KitchenSettingsView,
     LiveBoardView,
+    RefundsDueView,
     StaffFindCustomerView,
     StaffOrderItemsView,
     StaffOrderPaidView,
@@ -90,6 +91,11 @@ urlpatterns = [
         "console-orders/tenants/<uuid:tenant_id>/branches/",
         ConsoleTenantOrdersListView.as_view(),
         name="console-order-tenant-list",
+    ),
+    path(
+        "console-orders/tenants/<uuid:tenant_id>/refunds-due/",
+        RefundsDueView.as_view(),
+        name="console-refunds-due",
     ),
     path(
         "console-orders/tenants/<uuid:tenant_id>/branches/<uuid:branch_id>/pending-count/",

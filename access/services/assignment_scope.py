@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from django.db.models import Q, QuerySet
+from django.utils import timezone
 
 from access.models import AssignmentStatus, StaffAssignment
 
@@ -15,6 +16,14 @@ def filter_assignments_for_authorization(
 ) -> QuerySet[StaffAssignment]:
     """Assignments that may participate in permission and branch-access resolution."""
     return queryset.filter(status__in=AUTHORIZATION_ASSIGNMENT_STATUSES)
+
+
+def filter_assignments_in_force(queryset: QuerySet[StaffAssignment]) -> QuerySet[StaffAssignment]:
+    """Those above whose dates include this moment. General permission checks do
+    not look at the dates yet (docs/ACCESS_GRANTS_AND_REFUNDS.md, "End dates")."""
+    now = timezone.now()
+    return filter_assignments_for_authorization(queryset).filter(
+        Q(valid_from=None) | Q(valid_from__lte=now), Q(valid_until=None) | Q(valid_until__gt=now))
 
 
 def assignment_is_authorizable(assignment: StaffAssignment) -> bool:

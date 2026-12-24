@@ -14,8 +14,8 @@ from access.models import (
     StaffAssignmentLocation,
     StaffMembership,
 )
-from access.services import grant_scope
-from access.services.permission_audit_bll import permission_audit_bll
+from access.services import branch_permission_bll, grant_scope
+from access.services.permission_audit_bll import assignment_state, permission_audit_bll
 from access.services.rbac_bll import rbac_bll
 from tenants.models import Branch
 
@@ -78,17 +78,17 @@ class AssignmentBusinessLogicLayer:
                         role=role,
                         branches=None if resolved_all_locations else resolved_branch_ids,
                     )
+                branch_permission_bll.end_where_not_working(membership, granted_by_id)
                 assignment.save()
                 self._sync_scope_after_save(
                     assignment=assignment,
                     resolved_all_locations=resolved_all_locations,
                     resolved_branch_ids=resolved_branch_ids,
                 )
-                if granted_by_id:
-                    permission_audit_bll.record_assignment_created(
-                        assignment=assignment,
-                        actor_id=granted_by_id,
-                    )
+                permission_audit_bll.record_assignment_created(
+                    assignment=assignment,
+                    actor_id=granted_by_id,
+                )
         except IntegrityError as exc:
             raise ValidationError(
                 {
@@ -123,6 +123,7 @@ class AssignmentBusinessLogicLayer:
                     actor_id=updated_by_id,
                 )
                 assignment = self._get_assignment_or_raise(assignment_id=assignment_id)
+            branch_permission_bll.end_where_not_working(assignment.membership, updated_by_id)
             membership = self._update_assignment(
                 assignment=assignment,
                 role_id=role_id,
@@ -133,6 +134,7 @@ class AssignmentBusinessLogicLayer:
                 valid_until=valid_until,
                 updated_by_id=updated_by_id,
             )
+            branch_permission_bll.end_where_not_working(membership, updated_by_id)
         assignment = self._reload_assignment(assignment_id)
         rbac_bll.invalidate_effective_permissions_for_membership(membership)
         return assignment
@@ -154,6 +156,7 @@ class AssignmentBusinessLogicLayer:
         membership = assignment.membership
         # Read before anything changes: the check compares old and new.
         stored = StaffAssignment.objects.select_related("role").get(id=assignment.id)
+        before = assignment_state(stored)
 
         if role_id is not _UNSET:
             new_role = self._get_role_or_raise(role_id=role_id)
@@ -226,11 +229,11 @@ class AssignmentBusinessLogicLayer:
                             assignment=assignment,
                             branch_ids=resolved_branch_ids or [],
                         )
-                if updated_by_id:
-                    permission_audit_bll.record_assignment_updated(
-                        assignment=assignment,
-                        actor_id=updated_by_id,
-                    )
+                permission_audit_bll.record_assignment_updated(
+                    assignment=assignment,
+                    actor_id=updated_by_id,
+                    metadata={"old_value": before, "new_value": assignment_state(assignment)},
+                )
         except IntegrityError as exc:
             raise ValidationError(
                 {
@@ -250,6 +253,7 @@ class AssignmentBusinessLogicLayer:
         if assignment.status == AssignmentStatus.REVOKED:
             return self._reload_assignment(assignment.id)
 
+        previous_status = assignment.status
         assignment.status = AssignmentStatus.REVOKED
         assignment.revoked_by_id = revoked_by_id
         assignment.revoked_at = timezone.now()
@@ -271,7 +275,9 @@ class AssignmentBusinessLogicLayer:
             permission_audit_bll.record_assignment_revoked(
                 assignment=assignment,
                 actor_id=revoked_by_id,
+                previous_status=previous_status,
             )
+            branch_permission_bll.end_where_not_working(assignment.membership, revoked_by_id)
 
         assignment = self._reload_assignment(assignment.id)
         rbac_bll.invalidate_effective_permissions_for_membership(assignment.membership)
